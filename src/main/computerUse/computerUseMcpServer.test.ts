@@ -1,3 +1,5 @@
+import '../../../tests/helpers/mockMacOSVersion';
+
 import { app, session } from '@desktop';
 import { type ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import crypto from 'crypto';

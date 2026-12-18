@@ -4,17 +4,17 @@ use std::{cell::RefCell, path::Path, sync::Once};
 use anyhow::{Result, bail};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState, hotkey::HotKey};
-use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use raw_window_handle::HasWindowHandle;
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use raw_window_handle::RawWindowHandle;
 use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
 use serde_json::{Value, json};
 use tray_icon::{
     Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent,
-    dpi::LogicalPosition,
-    menu::{
-        CheckMenuItem, ContextMenu, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem,
-        Submenu,
-    },
+    menu::{CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu},
 };
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use tray_icon::{dpi::LogicalPosition, menu::ContextMenu};
 
 thread_local! {
     static TRAY: RefCell<Option<TrayIcon>> = const { RefCell::new(None) };
@@ -290,6 +290,7 @@ fn popup(msg: &Value, window: Option<&gpui_kit::Window>) -> Result<()> {
     let Some(window) = window else {
         bail!("Missing menu owner")
     };
+    #[cfg(any(target_os = "macos", target_os = "windows"))]
     let point = msg["x"]
         .as_f64()
         .zip(msg["y"].as_f64())
@@ -299,14 +300,15 @@ fn popup(msg: &Value, window: Option<&gpui_kit::Window>) -> Result<()> {
         #[cfg(target_os = "macos")]
         RawWindowHandle::AppKit(handle) => unsafe {
             menu.show_context_menu_for_nsview(handle.ns_view.as_ptr(), point);
+            Ok(())
         },
         #[cfg(target_os = "windows")]
         RawWindowHandle::Win32(handle) => unsafe {
             menu.show_context_menu_for_hwnd(handle.hwnd.get(), point);
+            Ok(())
         },
         _ => bail!("No native popup adapter for this window"),
     }
-    Ok(())
 }
 
 fn install_handlers(respond: impl Fn(Value) + Send + Sync + Clone + 'static) {

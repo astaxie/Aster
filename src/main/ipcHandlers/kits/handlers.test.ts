@@ -1,3 +1,5 @@
+import '../../../../tests/helpers/mockMacOSVersion';
+
 import { app, net } from '@desktop';
 import crypto from 'crypto';
 import fs from 'fs';

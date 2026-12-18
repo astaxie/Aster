@@ -1,4 +1,4 @@
-use gpui_kit::{App, Styled, Window, base::Root, point, px, transparent_black};
+use gpui_kit::{App, Styled, Window, base::Root, transparent_black};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -79,11 +79,17 @@ fn start_windows_drag(window: &Window) {
     }
 }
 
+#[cfg(target_os = "macos")]
 fn position_buttons(window: &Window, value: &Value) {
+    use gpui_kit::{point, px};
+
     if let (Some(x), Some(y)) = (value["x"].as_f64(), value["y"].as_f64()) {
         window.set_traffic_light_position(point(px(x as f32), px(y as f32)));
     }
 }
+
+#[cfg(not(target_os = "macos"))]
+fn position_buttons(_: &Window, _: &Value) {}
 
 pub fn configure(window: &Window, cx: &mut App, msg: &Value) {
     if msg["transparent"] == true {

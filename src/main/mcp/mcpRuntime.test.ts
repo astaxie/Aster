@@ -1,3 +1,5 @@
+import '../../../tests/helpers/mockMacOSVersion';
+
 import fs from 'fs';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
