@@ -8,6 +8,7 @@ import { i18nService } from '../../services/i18n';
 import { reportOnboardingAction } from '../../services/onboardingAnalytics';
 import ChatLoginExperienceModal from '../cowork/ChatLoginExperienceModal';
 import BrowserLoginWaitPanel from './BrowserLoginWaitPanel';
+import { FirstRunStory, FirstRunWelcome } from './FirstRunWelcome';
 import { useBrowserLoginSession } from './useBrowserLoginSession';
 
 interface FirstRunLoginIntroductionProps {
@@ -91,6 +92,7 @@ const FirstRunLoginIntroduction: React.FC<FirstRunLoginIntroductionProps> = ({
     }
   };
 
+  const firstRun = gateReason === AuthGateReason.FirstRun;
   const forcedNoticeKey = forced
     ? gateReason === AuthGateReason.SessionExpired
       ? 'forcedLoginSessionExpiredNotice'
@@ -116,6 +118,7 @@ const FirstRunLoginIntroduction: React.FC<FirstRunLoginIntroductionProps> = ({
       loginPending={session !== null}
       onStart={start}
       onClose={close}
+      showcase={firstRun ? <FirstRunStory /> : undefined}
       showcasePaused={session !== null || (!forced && showGuest)}
       hideClose={forced || session !== null || showGuest}
       dismissOnBackdrop={false}
@@ -140,6 +143,11 @@ const FirstRunLoginIntroduction: React.FC<FirstRunLoginIntroductionProps> = ({
             <button type="button" className="login-first-run-text" disabled={continuing} onClick={close}>{t('firstRunBackToLogin')}</button>
             {continueFailed && <p role="alert" className="login-first-run-note">{t('firstRunContinueFailed')}</p>}
           </div>
+          {agreement}
+        </div>
+      ) : firstRun ? (
+        <div className="login-first-run-panel first-run-welcome" data-testid={forced ? 'forced-login-welcome' : 'first-run-welcome'}>
+          <FirstRunWelcome onStart={start} />
           {agreement}
         </div>
       ) : (

@@ -14,6 +14,7 @@ interface ChatLoginExperienceModalProps {
   onClose: () => void;
   onStart: () => void;
   children?: React.ReactNode;
+  showcase?: React.ReactNode;
   showcasePaused?: boolean;
   hideClose?: boolean;
   dismissOnBackdrop?: boolean;
@@ -25,6 +26,7 @@ const ChatLoginExperienceModal: React.FC<ChatLoginExperienceModalProps> = ({
   onClose,
   onStart,
   children,
+  showcase,
   showcasePaused = false,
   hideClose = false,
   dismissOnBackdrop = true,
@@ -83,7 +85,7 @@ const ChatLoginExperienceModal: React.FC<ChatLoginExperienceModalProps> = ({
         className="login-introduction-content grid h-full outline-none"
         onKeyDown={handleKeyDown}
       >
-        <LoginShowcase paused={showcasePaused} />
+        {showcase ?? <LoginShowcase paused={showcasePaused} />}
         <div className={`login-introduction-welcome flex min-w-0 flex-col justify-between${children ? ' login-introduction-first-run' : ''}`}>
           {children ?? <>
             <div className="relative isolate">
