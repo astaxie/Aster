@@ -1,11 +1,17 @@
-import {
-  ArrowRightIcon, BoltIcon, ClockIcon, ComputerDesktopIcon, DevicePhoneMobileIcon,
-  SparklesIcon, TableCellsIcon,
-} from '@heroicons/react/24/outline';
-import { CheckCircleIcon } from '@heroicons/react/24/solid';
+import { ArrowRightIcon, BoltIcon, ClockIcon, DevicePhoneMobileIcon, SparklesIcon } from '@heroicons/react/24/outline';
 
-import flight from '../../assets/login-showcase/first-flight.webp';
+import cafe from '../../assets/first-run/cafe.webp';
+import host from '../../assets/first-run/host.webp';
+import social from '../../assets/first-run/social.webp';
+import splash from '../../assets/first-run/splash.webp';
 import { i18nService } from '../../services/i18n';
+
+const workflows = [
+  { image: splash, title: 'firstRunVideo', detail: 'firstRunVideoDetail' },
+  { image: host, title: 'firstRunStudio', detail: 'firstRunStudioDetail' },
+  { image: social, title: 'firstRunSocial', detail: 'firstRunSocialDetail' },
+  { image: cafe, title: 'firstRunGrowth', detail: 'firstRunGrowthDetail' },
+] as const;
 
 const features = [
   { icon: BoltIcon, title: 'firstRunPerformance', detail: 'firstRunPerformanceDetail', color: 'bg-blue-50 text-blue-600' },
@@ -17,21 +23,17 @@ const features = [
 export function FirstRunStory() {
   const t = i18nService.t.bind(i18nService);
   return (
-    <figure className="first-run-story" aria-label={t('firstRunExample')}>
-      <img className="absolute inset-0 h-full w-full object-cover" src={flight} alt="" draggable={false} />
-      <div className="first-run-message first-run-request">
-        <p className="first-run-sender"><DevicePhoneMobileIcon aria-hidden="true" />{t('firstRunPhoneRequest')}</p>
-        <p>{t('firstRunReportPrompt')}</p>
-      </div>
-      <div className="first-run-message first-run-reply">
-        <p className="first-run-sender"><ComputerDesktopIcon aria-hidden="true" />{t('firstRunComputerResult')}</p>
-        <p className="flex items-center gap-2 font-medium">
-          <TableCellsIcon className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-          {t('firstRunReportFile')}
-          <CheckCircleIcon className="ml-3 h-5 w-5 text-emerald-600" aria-hidden="true" />
-        </p>
-      </div>
-    </figure>
+    <ul className="first-run-story" aria-label={t('firstRunExample')}>
+      {workflows.map(({ image, title, detail }) => (
+        <li key={title}>
+          <img src={image} alt="" draggable={false} />
+          <div>
+            <h2 className="font-semibold">{t(title)}</h2>
+            <p>{t(detail)}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

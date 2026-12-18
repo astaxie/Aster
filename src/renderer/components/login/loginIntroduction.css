@@ -85,56 +85,41 @@
 .login-first-run-help .login-first-run-text { font-size: 12px; }
 @keyframes login-first-run-spin { to { transform: rotate(360deg); } }
 
-/* The first launch fits all four features beside one static example. */
 .first-run-story {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 16px;
-  overflow: hidden;
   min-width: 0;
-  padding: clamp(20px, 3vw, 38px);
-  border-radius: 16px;
-  background: #2464b8;
-}
-
-.first-run-message {
-  position: relative;
-  max-width: 88%;
-  border-radius: 18px;
-  padding: 14px 18px;
-  font-size: 14px;
-  line-height: 1.55;
-  box-shadow: 0 6px 20px rgb(19 49 109 / 13%);
-}
-
-.first-run-request {
-  align-self: flex-end;
-  border-bottom-right-radius: 5px;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   color: #fff;
-  background: #245ce1;
 }
 
-.first-run-reply {
-  align-self: flex-start;
-  border-bottom-left-radius: 5px;
-  background: #fff;
-  color: #19243b;
+.first-run-story li {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #18253c;
 }
 
-.first-run-sender {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-  color: #e4efff;
-  font-size: 12px;
+.first-run-story img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.first-run-sender svg { width: 15px; height: 15px; }
-.first-run-reply .first-run-sender { color: #56617a; }
+.first-run-story li:first-child img { object-position: 68% center; }
+.first-run-story li:nth-child(2) img { object-position: 46% center; }
+
+.first-run-story li > div {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 64px 17px 18px;
+  background: linear-gradient(transparent, rgb(5 15 35 / 72%) 55%, rgb(5 15 35 / 92%));
+}
+
+.first-run-story h2 { font-size: 18px; line-height: 1.35; letter-spacing: -.015em; }
+.first-run-story p { margin-top: 5px; font-size: 13px; line-height: 1.45; color: #f2f5ff; }
 
 .first-run-welcome { gap: 12px; color: #171c29; }
 .first-run-heading { gap: 10px; font-size: clamp(25px, 2.6vw, 32px); line-height: 1.25; letter-spacing: -.025em; }
@@ -155,12 +140,15 @@
   .first-run-features { gap: 14px; padding: 8px 0; }
   .first-run-features p { line-height: 1.4; margin-top: 2px; }
   .first-run-features li { gap: 12px; }
-  .first-run-message { max-width: 95%; padding: 12px 14px; font-size: 13px; }
-  .first-run-story { padding: 22px; gap: 12px; }
+  .first-run-story { gap: 8px; }
+  .first-run-story li { border-radius: 12px; }
+  .first-run-story li > div { padding: 48px 11px 13px; }
+  .first-run-story h2 { font-size: 15px; }
+  .first-run-story p { font-size: 12px; margin-top: 3px; }
 }
 
 @media (max-width: 640px) {
-  .first-run-story { min-height: 440px; }
+  .first-run-story { min-height: 410px; }
 }
 
 .login-showcase-stage {
