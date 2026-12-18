@@ -6,9 +6,11 @@
 
 **Your AI Workspace. Your Universe.**
 
-**80.7% lower average CPU usage · 31.1% lower peak memory**
+**1.16 s to open the main window · 1.40 s from sending to a complete answer**
 
-[Aster vs. WorkBuddy on the same question · First 10 seconds · Median of three runs](#cpu-and-memory-comparison)
+On the same question, Aster cut the wait by **82.0%** compared with WorkBuddy. In the first 10 seconds after sending, Aster used **80.7% less CPU on average** and **31.1% less peak memory**.
+
+[Compare all nine metrics across three apps](#macos-performance-and-resource-usage)
 
 Keep working on your slides while Aster checks orders, organizes meeting notes and drafts your weekly report in the background.
 
@@ -18,25 +20,33 @@ Keep working on your slides while Aster checks orders, organizes meeting notes a
 
 ![Aster in dark mode showing a sample design festival brief alongside a live preview of the ORBIT event page](docs/res/screenshots/event-page-en.png)
 
-## CPU and memory comparison
+## macOS performance and resource usage
 
-In the 10 seconds after sending the same question, Aster’s average CPU usage was **20.57%**. That’s **80.7% lower than WorkBuddy’s** and **21.9% lower than Youdao LobsterAI’s**.
+Aster led WorkBuddy on all nine metrics in this test. Across all three apps, Aster ranked first on five measures. It opened the main window, showed the input box and answered the question fastest. It also had the lowest average CPU usage in the first 10 seconds after sending and the smallest app bundle by file size.
 
 | Metric | Aster | Youdao LobsterAI | WorkBuddy | Aster vs. WorkBuddy |
 | --- | ---: | ---: | ---: | ---: |
-| **Average CPU over 10 s** | **20.57%** | 26.34% | 106.56% | **80.7% lower** |
-| Peak memory over 10 s | 1,331.32 MiB | **1,173.13 MiB** | 1,932.93 MiB | **31.1% lower** |
-| Idle CPU | 7.50% | **3.71%** | 18.78% | 60.1% lower |
+| Launch to main window | **1.16 s** | 1.95 s | 1.39 s | 16.2% lower |
+| Launch to unobstructed input box | **1.60 s** | 3.23 s | 2.72 s | 41.1% lower |
+| Send to complete answer | **1.40 s** | 2.02 s | 7.77 s | **82.0% lower** |
+| Average CPU in the first 10 s | **20.57%** | 26.34% | 106.56% | **80.7% lower** |
+| Peak memory in the first 10 s | 1,331.32 MiB | **1,173.13 MiB** | 1,932.93 MiB | **31.1% lower** |
+| Average idle CPU | 7.50% | **3.71%** | 18.78% | 60.1% lower |
 | Average idle memory | 993.77 MiB | **819.98 MiB** | 1,194.03 MiB | 16.8% lower |
+| App bundle file size | **738.38 MiB** | 792.41 MiB | 1,018.59 MiB | 27.5% lower |
+| App bundle disk allocation | 816.89 MiB | **802.69 MiB** | 1,031.55 MiB | 20.8% lower |
 
-Each figure is the median of three runs on the same Mac (M5 Pro, 48 GB RAM, macOS 27.0.1). One logical core at full load counts as 100% CPU. Measurements include helper processes.
+Compared with Youdao LobsterAI, Aster opened its main window **0.79 s earlier**, delivered the answer **0.62 s sooner** and averaged **21.9% less CPU** in the first 10 seconds after sending. Aster’s bundle files were **54.03 MiB smaller** in total. The file system allocated **14.20 MiB more disk space** to Aster. LobsterAI had the lowest idle CPU, idle memory and peak memory after sending.
+
+We tested all three apps on one Mac with an M5 Pro, 48 GB of memory and macOS 27.0.1. Timings and resource usage are medians of three runs. Bold values mark the lowest result in each row. Each app used its configured model, so answer times include network and model latency.
 
 <details>
-<summary>Test conditions</summary>
+<summary>Test conditions and measurement methods</summary>
 
-On December 18, 2026, we asked each app to calculate the percentage increase from 1,200 to 1,500 and return only the percentage. All nine answers were correct. Aster 2026.12.11 and Youdao LobsterAI 2026.12.17 displayed `deepseek-flash` in their replies. WorkBuddy 5.13.1 displayed Hy4 flash. Model choice and workload can affect resource use.
-
-Idle sampling started eight seconds after the input box appeared and lasted 15 seconds. We sampled each app’s processes about every 200 ms, summed their physical memory footprints and calculated average CPU usage from CPU time. Relative changes use unrounded medians.
+- **Versions and question.** On December 18, 2026, we tested Aster 2026.12.11, Youdao LobsterAI 2026.12.17 and WorkBuddy 5.13.1. In a new task, we asked each app for the percentage increase from 1,200 to 1,500 units, requesting only the percentage. All nine valid replies were 25%. Aster and LobsterAI displayed `deepseek-flash` in their replies. WorkBuddy displayed Hy4 flash.
+- **Startup and response.** We rotated the launch order and restarted each app with system caches intact. Input time includes dismissing a promotional pop-up in every LobsterAI run. We checked the screen about every 125 ms from sending until the full answer appeared.
+- **CPU and memory.** Idle sampling started eight seconds after the input box appeared and lasted 15 seconds. The 10-second window starts at submission and includes time after the answer appears. We sampled each app’s macOS resource coalition, including helpers, about every 200 ms. One fully occupied logical core counts as 100% CPU. Memory is the sum of physical footprints.
+- **Storage.** We measured the .app bundle alone, counting each regular file once and measuring allocated disk space with `du -sk`. Differences and percentages use unrounded figures.
 
 </details>
 
