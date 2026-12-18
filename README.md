@@ -6,11 +6,21 @@
 
 **Your AI Workspace. Your Universe.**
 
-Open a local project in Aster. Ask an agent to organize files, analyze a spreadsheet or draft a report, then review and edit its work in the same workspace.
+**Run AI tasks in parallel while keeping CPU and memory use low.**
+
+Keep working on your slides while Aster checks orders, organizes meeting notes and drafts your weekly report in the background.
 
 **English** · [简体中文](README_zh.md)
 
 </div>
+
+![Aster in dark mode showing a sample design festival brief alongside a live preview of the ORBIT event page](docs/res/screenshots/event-page-en.png)
+
+## Multitasking on an everyday laptop
+
+On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all need room. Aster uses the system WebView, renders long conversations as you scroll and limits how much preview data it keeps for inactive tasks. With a cloud model, the provider runs inference, keeping model weights out of your laptop’s memory.
+
+**Compare dozens of supplier quotes in parallel.** Split the files into groups and let agents extract prices, delivery dates and payment terms in parallel. Review the first results while the other agents keep working, then combine the results into one spreadsheet.
 
 ## Product roadmap
 
@@ -47,6 +57,10 @@ Open a local project in Aster. Ask an agent to organize files, analyze a spreads
 | **Library** | Unified workspace view of every local artifact and shared file your agents generate across sessions. |
 
 ## Things to try
+
+Which store drove the increase in May? In this example, Aster shows the sales breakdown next to the dashboard so you can check the numbers as you read.
+
+![Aster in light mode with sample sales data, a daily sales chart and a breakdown by store](docs/res/screenshots/sales-dashboard-en.png)
 
 | Scenario | Example prompt |
 | --- | --- |
