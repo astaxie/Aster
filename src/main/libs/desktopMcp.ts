@@ -80,6 +80,7 @@ export class DesktopMcp {
         id: name, name, enabled: true, transportType: DshMcpTransport.StreamableHttp,
         url: 'http://127.0.0.1:' + port + path,
         headers: { [TokenHeader]: endpoint.token, ...(binding ? { [BindingHeader]: binding } : {}) },
+        desktopTools: tools,
         requestTimeoutMs: timeout,
       });
     };

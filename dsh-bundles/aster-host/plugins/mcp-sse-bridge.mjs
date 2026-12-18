@@ -17,7 +17,7 @@ import {
   publicSseToolName,
 } from './mcp-sse-bridge-helpers.mjs';
 
-export { normalizeSseServerEntry, publicSseToolName };
+export { createMcpToolDefinition, normalizeSseServerEntry, publicSseToolName };
 
 /**
  * Create a live legacy-SSE MCP bridge bound to the Cordis plugin context.

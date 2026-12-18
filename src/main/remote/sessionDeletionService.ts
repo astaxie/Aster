@@ -14,24 +14,38 @@ import { captureRemoteTelemetry } from './remoteTelemetry';
 
 /** Shared local record deletion; remote authorization belongs to the deletion control lane. */
 const CleanupPrefix = 'deletionCleanup:';
+const CleanupBatchSize = 10;
 const terminal = new Set<RemoteRunStatusValue>([
   RemoteRunStatus.Succeeded, RemoteRunStatus.Failed, RemoteRunStatus.Cancelled, RemoteRunStatus.Interrupted,
 ]);
 export class SessionDeletionService {
   private cleanupCursor = '';
+  private cleanupTimer?: ReturnType<typeof setTimeout>;
   constructor(private readonly store: CoworkStore, private readonly runtime: CoworkRuntime,
     private readonly cleanup: (sessionId: string) => void, private readonly getOwner: () => RemoteOwner | null,
     private readonly getAccountEpoch?: () => string | number,
     private readonly reconcileSession?: (sessionId: string) => Promise<boolean>) {
-    const timer = setInterval(() => {
+    // Recover interrupted deletions once at startup. Only this service writes
+    // cleanup records, so a later failure can wake an otherwise idle queue.
+    this.scheduleCleanup();
+  }
+
+  private scheduleCleanup(): void {
+    if (this.cleanupTimer) return;
+    this.cleanupTimer = setTimeout(() => {
+      this.cleanupTimer = undefined;
       try {
-        const rows = this.store.remote.entries<{ sessionId: string }>(CleanupPrefix, this.cleanupCursor, 10);
-        for (const row of rows) { this.cleanupCursor = row.key; this.finishCleanup(row.value.sessionId); }
-        if (rows.length < 10) this.cleanupCursor = '';
+        const cursor = this.cleanupCursor;
+        const rows = this.store.remote.entries<{ sessionId: string }>(CleanupPrefix, cursor, CleanupBatchSize);
+        this.cleanupCursor = rows.length === CleanupBatchSize ? rows[rows.length - 1].key : '';
+        for (const row of rows) this.finishCleanup(row.value.sessionId);
+        // Wrap once after pagination to retry failures behind the cursor.
+        if (cursor || this.cleanupCursor) this.scheduleCleanup();
+      } catch {
+        this.scheduleCleanup();
       }
-      catch { /* Store shutdown or local maintenance must not affect running tasks. */ }
-    }, 30000);
-    timer.unref?.();
+    }, 30_000);
+    this.cleanupTimer.unref?.();
   }
 
   async deleteLocal(sessionId: string): Promise<void> { await this.deleteLocalBatch([sessionId]); }
@@ -127,6 +141,10 @@ export class SessionDeletionService {
     // Retried cleanup records have no trusted owner after deletion; do not correlate them with the current account's session IDs.
     const telemetry = captureRemoteTelemetry({ lane: 'control', operation_kind: 'cleanup' });
     try { this.cleanup(sessionId); this.store.remote.remove(`${CleanupPrefix}${sessionId}`); }
-    catch (error) { telemetry.emit(TelemetryEvent.SyncStage, { stage: 'cleanup', outcome: 'deferred', reason: 'LOCAL_IO_FAILED' }); console.warn('[SessionDeletion] Post-commit cleanup deferred', error); }
+    catch (error) {
+      this.scheduleCleanup();
+      telemetry.emit(TelemetryEvent.SyncStage, { stage: 'cleanup', outcome: 'deferred', reason: 'LOCAL_IO_FAILED' });
+      console.warn('[SessionDeletion] Post-commit cleanup deferred', error);
+    }
   }
 }

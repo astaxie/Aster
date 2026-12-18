@@ -6,6 +6,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { registerDesktopMcp } from '../../../dsh-bundles/aster-host/plugins/desktop-mcp.mjs';
 import { BrowserCredentialLoginTool } from '../../shared/browserCredentials/constants';
 import { AgentBrowserMcpServerName } from '../../shared/browserWebAccess/constants';
 import { DshMcpTransport } from '../../shared/dshEngine/hostConstants';
@@ -13,6 +14,13 @@ import { OFFICE_EDITORS } from '../../shared/office/editors';
 import { BrowserScreenshotTool } from './browserMcpTools';
 import { type AsterMcpServerRecord, buildDshMcpServerSpecs } from './dsh/dshProviderSync';
 import { type BrowserToolRequest, McpBridgeServer } from './mcpBridgeServer';
+
+interface LocalTool {
+  name: string;
+  rawName: string;
+  call: (args: Record<string, unknown>) => Promise<unknown>;
+}
+const asTool = (_context: unknown, tool: LocalTool) => tool;
 
 const binding = 'first:in-app';
 const secret = 'persistent-bridge-secret';
@@ -53,6 +61,61 @@ describe('built-in MCP servers on the desktop bridge', () => {
     }));
     return client;
   }
+
+  test('registers local tools without requests and dispatches only on use', async () => {
+    const { servers } = await buildDshMcpServerSpecs(records(), null);
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const definitions = new Map<string, LocalTool>();
+    const context = { get: () => ({ register: (tool: LocalTool) => {
+      definitions.set(tool.name, tool);
+      return () => definitions.delete(tool.name);
+    } }) };
+    const mounted = servers.map(server => registerDesktopMcp(context, server.name, server, asTool));
+    try {
+      expect(fetchSpy).not.toHaveBeenCalled();
+      const tool = definitions.get('mcp__aster-browser__' + pagesTool)!;
+      expect(await tool.call({})).toMatchObject({ content: [{ text: pagesTool }] });
+      expect(browser).toHaveBeenCalledOnce();
+      for (const { id, agent } of OFFICE_EDITORS) {
+        const first = agent.tools[0].name;
+        const entry = definitions.get('mcp__' + agent.serverName + '__' + first)!;
+        expect(await entry.call({})).toMatchObject({ content: [{ text: id + '/' + first }] });
+      }
+      bridge.desktopMcp.clear();
+      await expect(tool.call({})).rejects.toThrow('403');
+    } finally {
+      fetchSpy.mockRestore();
+      for (const dispose of mounted) dispose();
+    }
+    expect(definitions.size).toBe(0);
+  });
+
+  test('unmount aborts an active request and registration failure rolls back previous tools', async () => {
+    const pending = Promise.withResolvers<void>();
+    const cancelled = Promise.withResolvers<void>();
+    bridge.onBrowserTool(request => {
+      request.signal!.addEventListener('abort', () => cancelled.resolve(), { once: true });
+      pending.resolve();
+      return new Promise(() => {});
+    });
+    const [server] = records();
+    const remove = vi.fn();
+    const register = vi.fn((_tool: LocalTool) => remove);
+    const context = { get: () => ({ register }) };
+    const dispose = registerDesktopMcp(context, server.name, server, asTool);
+    const tool = register.mock.calls.find(([item]) => item.rawName === pagesTool)![0];
+    const run = tool.call({});
+    await pending.promise;
+    dispose();
+    await expect(run).rejects.toThrow();
+    await cancelled.promise;
+    remove.mockClear();
+    register.mockReturnValueOnce(remove).mockImplementationOnce(() => { throw new Error('collision'); });
+    expect(() => registerDesktopMcp(context, server.name, server, asTool)).toThrow('collision');
+    expect(remove).toHaveBeenCalledOnce();
+    const remote = { ...server, url: 'https://example.org/desktop-mcp/aster-browser' };
+    expect(() => registerDesktopMcp(context, server.name, remote, asTool)).toThrow('Invalid Aster desktop endpoint');
+  });
 
   test('DSH discovers and calls each Office editor via its original namespace', async () => {
     const { servers } = await buildDshMcpServerSpecs(records(), null);

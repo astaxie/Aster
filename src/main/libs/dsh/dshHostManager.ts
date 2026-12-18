@@ -37,6 +37,7 @@ import {
   WORKSPACES_DIR_NAME,
 } from '../../../shared/dshEngine/hostConstants';
 import type { McpToolFilter } from '../../../shared/mcp/toolFilter';
+import type { OfficeToolDefinition } from '../../../shared/office/core/officeEditor';
 import type { ASTER_REQUEST_OPTIONS_VERSION } from '../../../shared/providers/asterRequestOptions';
 import type { ModelRuntimeProfile } from '../../../shared/providers/modelRuntimeProfiles';
 import type {
@@ -126,6 +127,8 @@ export interface DshHostMcpServerSpec {
   url?: string;
   headers?: Record<string, string>;
   toolFilter?: McpToolFilter;
+  /** Static definitions supplied only by the authenticated desktop bridge. */
+  desktopTools?: readonly OfficeToolDefinition[];
   startupTimeoutMs?: number;
   toolCallTimeoutMs?: number;
 }

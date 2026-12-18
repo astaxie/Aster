@@ -638,6 +638,7 @@ export interface AsterMcpServerRecord {
   cwd?: string;
   url?: string;
   headers?: Record<string, string>;
+  desktopTools?: DshHostMcpServerSpec['desktopTools'];
   oauthEnabled?: boolean;
   mainAgentOnly?: boolean;
   toolFilter?: McpToolFilter;
@@ -877,6 +878,7 @@ export async function buildDshMcpServerSpecs(
       transport,
       url: validatedUrl,
       headers,
+      ...(rec.desktopTools ? { desktopTools: rec.desktopTools } : {}),
       ...(toolFilter ? { toolFilter } : {}),
       ...timeoutFields,
     };
