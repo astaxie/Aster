@@ -6,7 +6,9 @@
 
 **Your AI Workspace. Your Universe.**
 
-**Run AI tasks in parallel while keeping CPU and memory use low.**
+**80.7% lower average CPU usage · 31.1% lower peak memory**
+
+[Aster vs. WorkBuddy on the same question · First 10 seconds · Median of three runs](#cpu-and-memory-comparison)
 
 Keep working on your slides while Aster checks orders, organizes meeting notes and drafts your weekly report in the background.
 
@@ -15,6 +17,28 @@ Keep working on your slides while Aster checks orders, organizes meeting notes a
 </div>
 
 ![Aster in dark mode showing a sample design festival brief alongside a live preview of the ORBIT event page](docs/res/screenshots/event-page-en.png)
+
+## CPU and memory comparison
+
+In the 10 seconds after sending the same question, Aster’s average CPU usage was **20.57%**. That’s **80.7% lower than WorkBuddy’s** and **21.9% lower than Youdao LobsterAI’s**.
+
+| Metric | Aster | Youdao LobsterAI | WorkBuddy | Aster vs. WorkBuddy |
+| --- | ---: | ---: | ---: | ---: |
+| **Average CPU over 10 s** | **20.57%** | 26.34% | 106.56% | **80.7% lower** |
+| Peak memory over 10 s | 1,331.32 MiB | **1,173.13 MiB** | 1,932.93 MiB | **31.1% lower** |
+| Idle CPU | 7.50% | **3.71%** | 18.78% | 60.1% lower |
+| Average idle memory | 993.77 MiB | **819.98 MiB** | 1,194.03 MiB | 16.8% lower |
+
+Each figure is the median of three runs on the same Mac (M5 Pro, 48 GB RAM, macOS 27.0.1). One logical core at full load counts as 100% CPU. Measurements include helper processes.
+
+<details>
+<summary>Test conditions</summary>
+
+On December 18, 2026, we asked each app to calculate the percentage increase from 1,200 to 1,500 and return only the percentage. All nine answers were correct. Aster 2026.12.11 and Youdao LobsterAI 2026.12.17 displayed `deepseek-flash` in their replies. WorkBuddy 5.13.1 displayed Hy4 flash. Model choice and workload can affect resource use.
+
+Idle sampling started eight seconds after the input box appeared and lasted 15 seconds. We sampled each app’s processes about every 200 ms, summed their physical memory footprints and calculated average CPU usage from CPU time. Relative changes use unrounded medians.
+
+</details>
 
 ## Multitasking on an everyday laptop
 
