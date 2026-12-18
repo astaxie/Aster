@@ -87,8 +87,8 @@ jobs:
           elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
             git diff --name-only -z --diff-filter=ACMR "${BEFORE_SHA}...HEAD" -- '*.ts' '*.tsx' > "$FILE_LIST"
           else
-            echo "BEFORE_SHA unavailable, falling back to HEAD~1"
-            git diff --name-only -z --diff-filter=ACMR HEAD~1 -- '*.ts' '*.tsx' > "$FILE_LIST"
+            # A new branch may start with a root commit that has no parent.
+            git diff-tree --root --no-commit-id -r --name-only -z --diff-filter=ACMR HEAD -- '*.ts' '*.tsx' > "$FILE_LIST"
           fi
           if [ -s "$FILE_LIST" ]; then
             echo "has_typescript=true" >> "$GITHUB_OUTPUT"

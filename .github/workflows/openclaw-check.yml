@@ -58,9 +58,13 @@ jobs:
             const pkg = require('./package.json');
             if (pkg.dsh) {
               const runtimes = pkg.dsh.runtimes;
-              if (!runtimes || typeof runtimes !== 'object' || Object.keys(runtimes).length === 0) {
-                console.error('❌ Invalid dsh.runtimes configuration: must be a non-empty object');
+              if (!runtimes || typeof runtimes !== 'object' || Array.isArray(runtimes)) {
+                console.error('❌ Invalid dsh.runtimes configuration: expected a target map');
                 process.exit(1);
+              }
+              if (Object.keys(runtimes).length === 0) {
+                console.log('DSH will be built locally from the pinned npm package.');
+                process.exit(0);
               }
               let hasError = false;
               for (const [target, meta] of Object.entries(runtimes)) {

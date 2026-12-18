@@ -24,11 +24,10 @@ jobs:
           fetch-depth: 0
       
       - name: Run TruffleHog
+        # Let the action handle the all-zero base SHA on a branch's first push.
         uses: trufflesecurity/trufflehog@v3.88.30
         with:
           path: ./
-          base: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-          head: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           extra_args: --only-verified
 
   # ========== 依赖漏洞扫描 ==========
