@@ -22,20 +22,7 @@
 
 **几十份报价单，可以分组并行核对。** 让多个智能体各自处理一组文件，提取单价、交期和付款条件。哪一组先完成，你就先核对哪一组，其他任务继续跑，最后再汇总成一张比价表。
 
-## 产品规划
-
-| 产品 | 用途 |
-| --- | --- |
-| **Aster Desktop** | 桌面 AI 办公客户端，在同一个窗口处理会话、项目和文档。 |
-| **Aster Agent** | 智能体工作引擎，负责任务执行、上下文和权限审批。 |
-| **Aster Skills** | 办公技能体系，复用文档处理、表格分析和调研流程。 |
-| **Aster Connect** | 通过 MCP 接入外部工具和服务。 |
-| **Aster Cloud** | 多设备同步与远程协作，需对接账号和后端服务。 |
-
-> [!NOTE]
-> **公开开源构建说明：** `apps/ios`（`ASTER_BUILD=public`）与 `apps/android`（`-Paster.build=public`）均可仅凭公开依赖直接编译，且默认关闭客户端行为统计。公开版支持以访客模式启动并体验完整界面、会话渲染、远控协议实现与单元测试/设备测试；账号登录已通过 `LoginProviding`（iOS）与 `auth-api` / `auth-public`（Android）解耦抽象，设备发现与在线远程控制需要接入已鉴权的后端服务（Android 同时支持通过 `ASTER_TEST_API_ORIGIN` 指向你自己的 HTTPS 测试服务）。
-
-### 完整能力一览
+## 完整能力一览
 
 | 能力 | 说明 |
 | --- | --- |
@@ -148,6 +135,9 @@ npm run dev
 
 - 可用 `DSH_NPM_REGISTRY=<地址>` 覆盖拉取 `@deepseek-ai/dsh` 的 npm registry，用 `DSH_FORCE_BUILD=1` 强制重建运行时。
 - 调整运行时或补丁后，可依次执行验证：`npm run dsh:runtime:verify` · `npm run dsh:upgrade-check` · `npm run dsh:e2e`。
+
+> [!NOTE]
+> **公开开源构建说明：** `apps/ios`（`ASTER_BUILD=public`）与 `apps/android`（`-Paster.build=public`）均可仅凭公开依赖直接编译，且默认关闭客户端行为统计。公开版支持以访客模式启动并体验完整界面、会话渲染、远控协议实现与单元测试/设备测试；账号登录已通过 `LoginProviding`（iOS）与 `auth-api` / `auth-public`（Android）解耦抽象，设备发现与在线远程控制需要接入已鉴权的后端服务（Android 同时支持通过 `ASTER_TEST_API_ORIGIN` 指向你自己的 HTTPS 测试服务）。
 
 ### iOS 客户端（`apps/ios`）
 

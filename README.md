@@ -22,20 +22,7 @@ On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all ne
 
 **Compare dozens of supplier quotes in parallel.** Split the files into groups and let agents extract prices, delivery dates and payment terms in parallel. Review the first results while the other agents keep working, then combine the results into one spreadsheet.
 
-## Product roadmap
-
-| Product | Purpose |
-| --- | --- |
-| **Aster Desktop** | The desktop workspace for conversations, projects and documents. |
-| **Aster Agent** | Executes tasks, manages context and requests approvals. |
-| **Aster Skills** | Reusable workflows for documents, spreadsheets and research. |
-| **Aster Connect** | Connects external tools and services through MCP. |
-| **Aster Cloud** | Multi-device sync and remote collaboration, requiring an account service and backend. |
-
-> [!NOTE]
-> **Open-source public build scope:** Both `apps/ios` (`ASTER_BUILD=public`) and `apps/android` (`-Paster.build=public`) build cleanly from public dependencies with client telemetry disabled by default. Out of the box, public builds run in guest mode so you can explore the full UI, conversation rendering, remote protocol implementation, and unit/device test suites. Account sign-in is cleanly abstracted behind `LoginProviding` (iOS) and `auth-api` / `auth-public` (Android); live device discovery and remote desktop sessions require an authenticated backend integration (Android also supports pointing `ASTER_TEST_API_ORIGIN` to your own HTTPS service).
-
-### Everything in the box
+## Everything in the box
 
 | Capability | What you get |
 | --- | --- |
@@ -148,6 +135,9 @@ npm run dev
 
 - Set `DSH_NPM_REGISTRY=<url>` to override the npm registry when fetching `@deepseek-ai/dsh`, or `DSH_FORCE_BUILD=1` to force a runtime rebuild.
 - Verify the runtime and privacy guard after runtime or patch changes: `npm run dsh:runtime:verify` · `npm run dsh:upgrade-check` · `npm run dsh:e2e`.
+
+> [!NOTE]
+> **Open-source public build scope:** Both `apps/ios` (`ASTER_BUILD=public`) and `apps/android` (`-Paster.build=public`) build cleanly from public dependencies with client telemetry disabled by default. Out of the box, public builds run in guest mode so you can explore the full UI, conversation rendering, remote protocol implementation, and unit/device test suites. Account sign-in is cleanly abstracted behind `LoginProviding` (iOS) and `auth-api` / `auth-public` (Android); live device discovery and remote desktop sessions require an authenticated backend integration (Android also supports pointing `ASTER_TEST_API_ORIGIN` to your own HTTPS service).
 
 ### iOS (`apps/ios`)
 
