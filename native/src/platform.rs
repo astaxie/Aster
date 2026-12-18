@@ -81,12 +81,41 @@ fn shortcut(msg: &Value) -> Result<Value> {
 }
 
 #[cfg(target_os = "macos")]
+fn displays() -> Option<Vec<Value>> {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::NSScreen;
+    use objc2_foundation::{NSNumber, NSRect, NSString};
+
+    let screens = NSScreen::screens(MainThreadMarker::new()?);
+    let primary = screens.firstObject()?.frame();
+    // AppKit uses a bottom-left origin. Desktop bounds start at the primary screen's top left.
+    let top = primary.origin.y + primary.size.height;
+    let bounds = |rect: NSRect| {
+        json!({
+            "x": rect.origin.x, "y": top - rect.origin.y - rect.size.height,
+            "width": rect.size.width, "height": rect.size.height,
+        })
+    };
+    let key = NSString::from_str("NSScreenNumber");
+    screens.iter().map(|screen| {
+        let number = screen.deviceDescription().objectForKey(&key)?;
+        let id = number.downcast_ref::<NSNumber>()?.unsignedIntValue();
+        let frame = screen.frame();
+        Some(json!({
+            "id": id, "scaleFactor": screen.backingScaleFactor(),
+            "bounds": bounds(frame), "workArea": bounds(screen.visibleFrame()),
+            "size": {"width": frame.size.width, "height": frame.size.height},
+        }))
+    }).collect()
+}
+
+#[cfg(target_os = "macos")]
 fn observe_system(respond: impl Fn(Value) + Send + Sync + Clone + 'static) {
     use block2::RcBlock;
     use objc2::runtime::{NSObject, NSObjectProtocol};
     use objc2_app_kit::NSWorkspace;
     use objc2_foundation::{
-        NSDistributedNotificationCenter, NSNotification, NSNotificationCenter, NSString,
+        NSDistributedNotificationCenter, NSNotification, NSNotificationCenter, NSOperationQueue, NSString,
     };
     use std::ptr::NonNull;
 
@@ -94,6 +123,27 @@ fn observe_system(respond: impl Fn(Value) + Send + Sync + Clone + 'static) {
     SETUP.call_once(|| {
         let workspace = NSWorkspace::sharedWorkspace().notificationCenter();
         let distributed = NSDistributedNotificationCenter::defaultCenter();
+        let application = NSNotificationCenter::defaultCenter();
+        let main_queue = NSOperationQueue::mainQueue();
+        let send_displays = {
+            let send = respond.clone();
+            move || send(json!({"type": "displays", "displays": displays()}))
+        };
+        let update = send_displays.clone();
+        let changed = RcBlock::new(move |_: NonNull<NSNotification>| update());
+        for (center, name) in [
+            (&application, "NSApplicationDidChangeScreenParametersNotification"),
+            (&workspace, "NSWorkspaceActiveSpaceDidChangeNotification"),
+            (&workspace, "NSWorkspaceDidWakeNotification"),
+        ] {
+            // SAFETY: the centers retain the block, and NSScreen is queried on the main queue.
+            unsafe {
+                center.addObserverForName_object_queue_usingBlock(
+                    Some(&NSString::from_str(name)), None, Some(&main_queue), &changed,
+                );
+            }
+        }
+        send_displays();
         let notifications: &[(&NSNotificationCenter, &str, &str)] = &[
             (&workspace, "NSWorkspaceWillSleepNotification", "suspend"),
             (&workspace, "NSWorkspaceDidWakeNotification", "resume"),
@@ -383,6 +433,8 @@ pub fn handle(
             observe_system(respond.clone());
             Ok(Value::Null)
         }
+        #[cfg(target_os = "macos")]
+        "observe-file-drag" => crate::file_drag::observe(msg, respond.clone()),
         #[cfg(target_os = "macos")]
         "dock" => dock(msg),
         #[cfg(target_os = "macos")]

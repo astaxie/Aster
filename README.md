@@ -28,7 +28,7 @@ These five selected metrics show where Aster led in this test. The main window a
 | Launch to main window | **1.16 s** | 1.95 s | 1.39 s | 40.3% | 16.2% |
 | Launch to unobstructed input box | **1.60 s** | 3.23 s | 2.72 s | 50.4% | 41.1% |
 | Send to complete answer | **1.40 s** | 2.02 s | 7.77 s | 30.8% | 82.0% |
-| App bundle file size | **738.38 MiB** | 792.41 MiB | 1,018.59 MiB | 6.8% | 27.5% |
+| App bundle file size | **596.72 MiB** | 792.41 MiB | 1,018.59 MiB | 24.7% | 41.4% |
 
 We tested all three apps on one Mac with an M5 Pro, 48 GB of memory and macOS 27.0.1. Timings and CPU usage are medians of three runs. Each app used its configured model, so answer times include network and model latency.
 
@@ -38,13 +38,13 @@ We tested all three apps on one Mac with an M5 Pro, 48 GB of memory and macOS 27
 - **Versions and question.** On December 18, 2026, we tested Aster 2026.12.11, Youdao LobsterAI 2026.12.17 and WorkBuddy 5.13.1. In a new task, we asked each app for the percentage increase from 1,200 to 1,500 units, requesting only the percentage. All nine valid replies were 25%. Aster and LobsterAI displayed `deepseek-flash` in their replies. WorkBuddy displayed Hy4 flash.
 - **Startup and response.** We rotated the launch order and restarted each app with system caches intact. Input time includes dismissing a promotional pop-up in every LobsterAI run. We checked the screen about every 125 ms from sending until the full answer appeared.
 - **CPU sampling** We sampled each app’s macOS resource coalition, including helpers, about every 200 ms for 10 seconds after sending. This window includes time after the answer appeared. One fully occupied logical core counts as 100% CPU.
-- **App bundle file size** We summed the byte sizes of regular files in each .app bundle, counting each file once, and converted the total to MiB. Reductions use unrounded measurements.
+- **App bundle file size** We measured the Apple Silicon build of Aster 2026.12.18 for size and used 2026.12.11 for startup and question timing. We summed the byte sizes of regular files in each .app bundle, counting each file once, and converted the total to MiB. Reductions use unrounded measurements.
 
 </details>
 
 ## Multitasking on an everyday laptop
 
-On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all need room. Aster uses the system WebView, renders long conversations as you scroll and limits how much preview data it keeps for inactive tasks. With a cloud model, the provider runs inference, keeping model weights out of your laptop’s memory.
+On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all need room. The browser, Word, Excel and PowerPoint tools share Aster’s desktop service, eliminating four background processes. Aster uses the system WebView, renders long conversations as you scroll and limits how much preview data it keeps for inactive tasks. With a cloud model, the provider runs inference, keeping model weights out of your laptop’s memory.
 
 **Compare dozens of supplier quotes in parallel.** Split the files into groups and let agents extract prices, delivery dates and payment terms in parallel. Review the first results while the other agents keep working, then combine the results into one spreadsheet.
 

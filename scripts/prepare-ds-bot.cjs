@@ -84,4 +84,4 @@ function prepareDsBot() {
 }
 
 if (require.main === module) prepareDsBot();
-module.exports = { prepareDsBot };
+module.exports = { buildDsBotClient, prepareDsBot };

@@ -292,7 +292,7 @@ export function apply(ctx) {
       }
     }
     const browsers = servers.filter(entry => entry?.enabled !== false && entry?.name === 'aster-browser');
-    const browserBinding = browsers[0]?.env?.ASTER_DESKTOP_BROWSER_BINDING;
+    const browserBinding = browsers[0]?.headers?.['x-aster-browser-binding'] ?? browsers[0]?.env?.ASTER_DESKTOP_BROWSER_BINDING;
     state.remoteBrowserInApp = browsers.length === 1 && activeRegistered.has('aster-browser')
       && typeof browserBinding === 'string' && browserBinding.endsWith(':in-app');
     state.reconcileToolDisclosure?.();

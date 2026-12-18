@@ -22,6 +22,7 @@ import {
   MediaConfirmationReason,
   VideoReferenceKind,
 } from '../../shared/media/confirmation';
+import type { OfficeEditorSpec } from '../../shared/office/core/officeEditor';
 import {
   isComputerUseKitInstalled,
   isComputerUseSkillEnabled,
@@ -505,6 +506,14 @@ export class McpRuntime {
   setEditorToolHandler(route: string, editorName: string, handler: EditorToolHandler): void {
     this.editorToolHandlers.set(route, { editorName, handler });
     this.bridgeServer?.onEditorTool(route, editorName, handler);
+  }
+
+  revokeDesktopMcpServers(): void {
+    this.bridgeServer?.desktopMcp.clear();
+  }
+
+  getDesktopMcpServers(editors: readonly OfficeEditorSpec[], browserBinding: string) {
+    return this.bridgeServer?.desktopMcp.servers(editors, browserBinding) ?? [];
   }
 
   getEditorCallbackUrl(route: string): string | null {

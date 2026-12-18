@@ -5,6 +5,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { DshImageMediaType } from '../../../shared/attachments/constants';
 import { DshOpsAction } from '../../../shared/dshEngine/hostConstants';
 import {
+  consumeDshHttpBody,
   defaultHttpRequester,
   type DshHttpRequester,
   DshRemoteError,
@@ -1000,6 +1001,17 @@ function createFakeHttpRequest(
   });
   return request as unknown as typeof http.request;
 }
+
+test('releases DSH HTTP chunks after decoding, including split UTF-8 characters', () => {
+  const body = JSON.stringify({ text: '中文🙂' });
+  const bytes = Buffer.from(body);
+  const split = bytes.indexOf('🙂') + 1;
+  for (const chunks of [[bytes], [bytes.subarray(0, split), bytes.subarray(split)]]) {
+    expect(consumeDshHttpBody(chunks)).toBe(body);
+    expect(chunks).toHaveLength(0);
+  }
+  expect(consumeDshHttpBody([])).toBe('');
+});
 
 describe('defaultHttpRequester loopback EACCES retry', () => {
   const makeConnectEacces = () => Object.assign(

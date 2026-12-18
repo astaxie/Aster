@@ -1,5 +1,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod capture;
+#[cfg(target_os = "macos")]
+mod file_drag;
 mod host;
 mod page;
 mod platform;

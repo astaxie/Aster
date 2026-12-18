@@ -59,7 +59,7 @@ import {
   shouldStripDshInheritedEnvKey,
   writeDshCliShim,
 } from './dshProfileManager';
-import { DshTypertClient } from './dshTypertClient';
+import { consumeDshHttpBody, DshTypertClient } from './dshTypertClient';
 
 export const DshHostErrorCode = {
   HostStopping: 'host/stopping',
@@ -1852,7 +1852,7 @@ function readRequestBody(req: http.IncomingMessage, maxBytes: number): Promise<s
       }
       chunks.push(chunk);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => resolve(consumeDshHttpBody(chunks)));
     req.on('error', reject);
   });
 }

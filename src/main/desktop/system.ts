@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 
 import { Clipboard } from '@napi-rs/clipboard';
 import koffi from 'koffi';
@@ -145,11 +145,33 @@ function cursorReader(): () => Point {
 class Screen extends EventEmitter {
   private current?: Display[];
   private cursor?: () => Point;
+  private poll?: NodeJS.Timeout;
+  private receivesUpdates = false;
+
+  constructor() {
+    super();
+    if (!mac) return;
+    incoming.on('displays', ({ displays }: { displays: Display[] | null }) => {
+      this.receivesUpdates = true;
+      if (!displays?.length) {
+        // AppKit can briefly have no active screens during wake or a display transition.
+        if (this.current) this.startPolling();
+        return;
+      }
+      this.update(displays);
+    });
+  }
+
+  private startPolling(): void {
+    if (process.env.ASTER_EXECUTABLE) this.poll ??= setInterval(() => this.refresh(), 15_000).unref();
+  }
 
   getAllDisplays(): Display[] {
     if (!this.current) {
+      // Synchronous first access can precede the host's initial snapshot. Hosts
+      // without display notifications continue polling for subsequent changes.
       this.refresh();
-      if (process.env.ASTER_EXECUTABLE) setInterval(() => this.refresh(), 15_000).unref();
+      if (!this.receivesUpdates) this.startPolling();
     }
     return this.current ?? [];
   }
@@ -157,22 +179,30 @@ class Screen extends EventEmitter {
     try {
       const next = listDisplays();
       if (next.length === 0) throw new Error('No active displays');
-      const old = this.current;
-      this.current = next;
-      if (!old) return;
-      for (const display of old) {
-        if (!next.some(item => item.id === display.id)) this.emit('display-removed', {}, display);
-      }
-      for (const display of next) {
-        const previous = old.find(item => item.id === display.id);
-        if (!previous) this.emit('display-added', {}, display);
-        else if (JSON.stringify(display) !== JSON.stringify(previous)) this.emit('display-metrics-changed', {}, display);
-      }
+      this.update(next);
     } catch (error) {
+      if (this.receivesUpdates) this.startPolling();
       if (this.current) return;
       console.warn('[Screen] Could not resolve active displays', error);
       const bounds = { x: 0, y: 0, width: 1280, height: 800 };
       this.current = [{ id: 0, bounds, workArea: bounds, size: bounds, scaleFactor: 1 }];
+    }
+  }
+  private update(next: Display[]): void {
+    if (this.receivesUpdates) {
+      clearInterval(this.poll);
+      this.poll = undefined;
+    }
+    const old = this.current;
+    this.current = next;
+    if (!old) return;
+    for (const display of old) {
+      if (!next.some(item => item.id === display.id)) this.emit('display-removed', {}, display);
+    }
+    for (const display of next) {
+      const previous = old.find(item => item.id === display.id);
+      if (!previous) this.emit('display-added', {}, display);
+      else if (!isDeepStrictEqual(display, previous)) this.emit('display-metrics-changed', {}, display);
     }
   }
   getPrimaryDisplay(): Display { return this.getAllDisplays()[0]; }

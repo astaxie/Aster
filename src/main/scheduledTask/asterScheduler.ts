@@ -133,6 +133,9 @@ interface RunRow {
 }
 
 const DEFAULT_TICK_INTERVAL_MS = 15_000;
+// Keep the indexed expression identical at lookup time. An unreadable legacy
+// state must not prevent other tasks from being indexed or dispatched.
+const NEXT_RUN_SQL = "CASE WHEN json_valid(state_json) THEN json_extract(state_json, '$.nextRunAtMs') END";
 const MAX_CRON_SEARCH_YEARS = 8;
 const MAX_CRON_SEARCH_MS = MAX_CRON_SEARCH_YEARS * 366 * 24 * 60 * 60_000;
 const MAX_CRON_ITERATIONS = 32_000;
@@ -556,6 +559,7 @@ function defaultState(nextRunAtMs: number | null): TaskState {
 
 export class AsterScheduler extends EventEmitter {
   private readonly db: Database.Database;
+  private readonly dueTasks: Database.Statement<[number], { id: string; nextRunAtMs: number }>;
   private readonly ownership?: AutomationOwnershipPort;
   private toolContext?: { sessionId?: string; actor: RemoteOwner | null };
   private executor: AsterSchedulerExecutor | null;
@@ -575,6 +579,10 @@ export class AsterScheduler extends EventEmitter {
     this.now = options.now ?? (() => Date.now());
     this.skipMissedJobs = options.skipMissedJobs ?? true;
     this.ensureSchema();
+    this.dueTasks = this.db.prepare(`
+      SELECT id, ${NEXT_RUN_SQL} AS nextRunAtMs FROM aster_scheduled_tasks
+      WHERE enabled = 1 AND ${NEXT_RUN_SQL} <= ? ORDER BY created_at DESC
+    `);
   }
 
   setExecutor(executor: AsterSchedulerExecutor | null): void {
@@ -618,6 +626,8 @@ export class AsterScheduler extends EventEmitter {
         FOREIGN KEY (task_id) REFERENCES aster_scheduled_tasks(id) ON DELETE CASCADE
       );
 
+      CREATE INDEX IF NOT EXISTS idx_aster_scheduled_tasks_next_run
+        ON aster_scheduled_tasks(${NEXT_RUN_SQL}) WHERE enabled = 1;
       CREATE INDEX IF NOT EXISTS idx_aster_scheduled_runs_task_started
         ON aster_scheduled_task_runs(task_id, started_at DESC);
     `);
@@ -1155,12 +1165,13 @@ export class AsterScheduler extends EventEmitter {
   async tick(): Promise<string[]> {
     const nowMs = this.now();
     const firedIds: string[] = [];
-    for (const candidate of this.listTasks()) {
-      if (!candidate.enabled || candidate.state.nextRunAtMs === null || candidate.state.nextRunAtMs > nowMs) continue;
+    // Capture only this account's due slots before awaiting any executions.
+    const due = this.dueTasks.all(nowMs).filter(row => this.canAccess(row.id));
+    for (const candidate of due) {
       if (this.runningControllers.has(candidate.id)) continue;
       // Another tick or manual run may have finished while a preceding task was awaited.
       const task = this.getTask(candidate.id);
-      if (!task?.enabled || task.state.nextRunAtMs !== candidate.state.nextRunAtMs) continue;
+      if (!task?.enabled || task.state.nextRunAtMs !== candidate.nextRunAtMs) continue;
       firedIds.push(task.id);
       await this.startTaskExecution(task, { manual: false }).completion;
     }

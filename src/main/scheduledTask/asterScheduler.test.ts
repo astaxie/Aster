@@ -413,6 +413,22 @@ test('startup closes an interrupted manual run of a disabled task without replay
   }
 });
 
+test('a malformed legacy state cannot block startup of the due index or a valid scheduled run', async () => {
+  const db = createMemoryDb();
+  let clock = 100_000;
+  const seed = new AsterScheduler({ db, now: () => clock });
+  const input = { ...recurringJob, enabled: true };
+  seed.createTask(input, 'damaged');
+  seed.createTask(input, 'due');
+  seed.createTask({ ...input, schedule: { kind: 'every', everyMs: 120_000 } }, 'later');
+  db.exec('DROP INDEX idx_aster_scheduled_tasks_next_run');
+  db.prepare('UPDATE aster_scheduled_tasks SET state_json = ? WHERE id = ?').run('{', 'damaged');
+  const scheduler = new AsterScheduler({ db, now: () => clock, executor: async () => ({}) });
+  clock += 60_000;
+  expect(await scheduler.tick()).toEqual(['due']);
+  expect(await scheduler.tick()).toEqual([]);
+});
+
 test('overlapping ticks do not replay a job completed while another job was pending', async () => {
   let clock = 100_000;
   const completions = new Map<string, () => void>();

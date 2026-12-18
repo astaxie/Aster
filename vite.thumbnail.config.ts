@@ -27,7 +27,7 @@ export default defineConfig({
     // The main renderer build runs first and owns the dist directory.
     emptyOutDir: false,
     sourcemap: true,
-    minify: false,
+    minify: 'esbuild',
     rollupOptions: {
       input: {
         thumbnail: path.resolve(__dirname, 'library-thumbnail.html'),

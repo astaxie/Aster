@@ -17,7 +17,9 @@ export function remoteFileCacheDirectory(root: string, owner: RemoteOwner): stri
   return path.join(root, createHash('sha256').update(owner.userId).digest('hex'), createHash('sha256').update(owner.scopeKey).digest('hex'));
 }
 const Work = { Capture: 'capture', Verify: 'verify', Input: 'input', HtmlReferences: 'htmlReferences', HtmlBundle: 'htmlBundle' } as const;
+const FILE_WORKER_IDLE_MS = 30_000;
 let worker: Worker | null = null;
+let idleTimer: ReturnType<typeof setTimeout> | undefined;
 let workerTelemetry: ReturnType<typeof captureRemoteTelemetry> | null = null;
 let terminating = false;
 let active: number | null = null;
@@ -48,10 +50,13 @@ function exited(current: Worker): void {
   if (active !== null) settle(active, unavailable());
   pump();
 }
-function failWorker(current: Worker, reason: string): void {
+function terminateWorker(current: Worker, failureReason?: string): void {
   if (worker !== current || terminating) return;
-  terminating = true; remoteDiagnostics.record('worker.failed');
-  workerTelemetry?.emit(TelemetryEvent.WorkerExit, { role: 'file', phase: 'cancelling', reason, outcome: 'failed' });
+  terminating = true;
+  if (failureReason) {
+    remoteDiagnostics.record('worker.failed');
+    workerTelemetry?.emit(TelemetryEvent.WorkerExit, { role: 'file', phase: 'cancelling', reason: failureReason, outcome: 'failed' });
+  }
   // Keep the worker and its active allocation fenced until actual exit. Unsent jobs retain their own queue budget.
   void current.terminate().then(() => exited(current), () => {
     // A rejected terminate is not proof of exit. The exit listener remains the only release path.
@@ -73,7 +78,7 @@ function getWorker(): Worker {
     const error = reply.error ? reply.transient ? new RemoteFileRequestError(reply.error) : new Error(reply.error) : null;
     settle(reply.id, error, reply.value); pump();
   });
-  current.on('error', () => failWorker(current, 'WORKER_SPAWN_ERROR'));
+  current.on('error', () => terminateWorker(current, 'WORKER_SPAWN_ERROR'));
   current.on('exit', () => exited(current));
   return current;
 }
@@ -83,10 +88,22 @@ function cancel(id: number): void {
   if (active !== id) { settle(id, unavailable()); pump(); return; }
   clearInterval(item.guard); clearTimeout(item.timer);
   // Cooperative cancellation is task-local. Terminate only when the running job cannot acknowledge it.
-  item.timer = setTimeout(() => { if (worker && active === id) failWorker(worker, 'WORKER_WATCHDOG'); }, 1000);
+  item.timer = setTimeout(() => { if (worker && active === id) terminateWorker(worker, 'WORKER_WATCHDOG'); }, 1000);
 }
 function pump(): void {
-  if (terminating || active !== null || !pending.size) return;
+  if (terminating || active !== null) return;
+  clearTimeout(idleTimer);
+  idleTimer = undefined;
+  if (!pending.size) {
+    const current = worker;
+    if (current) {
+      idleTimer = setTimeout(() => {
+        if (active === null && !pending.size) terminateWorker(current);
+      }, FILE_WORKER_IDLE_MS);
+      idleTimer.unref();
+    }
+    return;
+  }
   const [id, item] = pending.entries().next().value!;
   try { item.assertAllowed(); }
   catch (error) { settle(id, error instanceof Error ? error : unavailable()); pump(); return; }
@@ -97,7 +114,7 @@ function pump(): void {
   remoteDiagnostics.gauge('files.queueWaitMs', item.started - item.enqueued);
   item.timer = setTimeout(() => cancel(id), 30000);
   try { current.postMessage({ id, kind: item.kind, args: item.args, cancel: item.cancel }); }
-  catch { failWorker(current, 'WORKER_IPC_FAILURE'); }
+  catch { terminateWorker(current, 'WORKER_IPC_FAILURE'); }
 }
 function run(kind: typeof Work[keyof typeof Work], args: unknown, assertAllowed: () => void, bytes = 0, cleanupPath?: string): Promise<unknown> {
   assertAllowed();
