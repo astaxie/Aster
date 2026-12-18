@@ -2,21 +2,24 @@ import { ArrowRightIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline
 import { ExpertUiEvent } from '@shared/agent/presets';
 import type { BotTeamMember, BotTeamTemplate } from '@shared/bots/teams';
 import React, { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 import { i18nService } from '../../services/i18n';
 import { loadMarketplaceCatalogs, type MarketplaceCatalogs, matchesMarketplaceQuery, memberSearchText, teamSearchText } from '../../services/marketplace';
 import { getConnectorSearchText, getRegistryEntryDisplayName, getRegistryEntryLocalizedDescription } from '../../services/mcpRegistryPresentation';
 import { resolveLocalizedText, skillService } from '../../services/skill';
+import type { RootState } from '../../store';
 import type { MarketplaceKit } from '../../types/kit';
 import type { MarketplaceSkill } from '../../types/skill';
 import AgentAvatarIcon from '../agent/AgentAvatarIcon';
 import KitIcon from '../kits/KitIcon';
 import { McpIconTile } from '../mcp/McpCard';
 import SkillIconTile from '../skills/SkillIconTile';
+import { connectorPicks, marketplaceSkillSearchText, selectMarketplacePicks, skillPicks } from './marketplacePicks';
 import { SKILLS_CONNECTORS_SECTION_LABEL_KEYS, SkillsConnectorsSection as Section } from './sections';
 
 export interface MarketplaceSelection {
-  section: typeof Section.Skills | typeof Section.Kits | typeof Section.Connectors | typeof Section.Teams;
+  section: Section;
   team?: BotTeamTemplate;
   member?: BotTeamMember;
   skill?: MarketplaceSkill;
@@ -27,7 +30,6 @@ export interface MarketplaceSelection {
 interface DiscoverProps {
   query: string;
   onQueryChange: (query: string) => void;
-  onBrowse: (section: Section) => void;
   onSelect: (item: MarketplaceSelection) => void;
 }
 
@@ -37,6 +39,7 @@ interface Card {
   description: string;
   keywords: string;
   icon: React.ReactNode;
+  status?: string;
   open: () => void;
 }
 
@@ -44,7 +47,8 @@ function searchableText(value?: string | { zh: string; en: string }): string {
   return typeof value === 'string' ? value : `${value?.zh ?? ''} ${value?.en ?? ''}`;
 }
 
-const MarketplaceDiscover: React.FC<DiscoverProps> = ({ query, onQueryChange, onSelect, onBrowse }) => {
+const MarketplaceDiscover: React.FC<DiscoverProps> = ({ query, onQueryChange, onSelect }) => {
+  const installedSkills = useSelector((state: RootState) => state.skill.skills);
   const [data, setData] = useState<MarketplaceCatalogs>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -57,7 +61,45 @@ const MarketplaceDiscover: React.FC<DiscoverProps> = ({ query, onQueryChange, on
   const t = (key: string) => i18nService.t(key);
   if (!data) return <p role="status" className="py-20 text-center text-sm text-secondary">{t('loading')}</p>;
 
-  const groups: Array<{ section: Section; items: Card[] }> = [
+  const search = query.trim();
+  const skills = search ? data.skills : selectMarketplacePicks(data.skills, skillPicks);
+  const connectors = search ? data.connectors : selectMarketplacePicks(data.connectors, connectorPicks);
+  const groups: Array<{ section: Section; title?: string; items: Card[] }> = [
+    {
+      section: Section.Skills,
+      title: t('marketplaceSkillPicks'),
+      items: skills.map(skill => {
+        const pick = skillPicks.get(skill.id);
+        const installed = installedSkills.find(item => item.id === skill.id);
+        return {
+          id: skill.id,
+          title: skillService.getLocalizedSkillName(skill.id, skill.name),
+          description: pick ? t(pick.example) : resolveLocalizedText(skill.description),
+          status: installed && t(installed.enabled ? 'skillInstalled' : 'disabled'),
+          keywords: marketplaceSkillSearchText(skill),
+          icon: <SkillIconTile skillId={skill.id} icon={skill.icon} />,
+          open: () => onSelect({ section: Section.Skills, skill }),
+        };
+      }),
+    },
+    {
+      section: Section.Connectors,
+      title: t('marketplaceConnectorPicks'),
+      items: connectors.map(entry => {
+        const example = connectorPicks.get(entry.id);
+        return {
+          id: entry.id,
+          title: getRegistryEntryDisplayName(entry, language),
+          description: example ? t(example) : getRegistryEntryLocalizedDescription(entry, language) || t(entry.descriptionKey),
+          keywords: [getConnectorSearchText(entry, i18nService), example && t(example)].join(' '),
+          icon: <McpIconTile icon={entry.icon} className="h-10 w-10 rounded-xl" />,
+          open: () => onSelect({ section: Section.Connectors, connectorId: entry.id }),
+        };
+      }),
+    },
+  ];
+  // Other sections remain in the tab bar and participate in full-catalog search.
+  if (search) groups.push(
     {
       section: Section.Experts,
       items: [...data.experts].reverse().sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew)).map(expert => ({
@@ -97,28 +139,6 @@ const MarketplaceDiscover: React.FC<DiscoverProps> = ({ query, onQueryChange, on
       ],
     },
     {
-      section: Section.Skills,
-      items: data.skills.map(skill => ({
-        id: skill.id,
-        title: skillService.getLocalizedSkillName(skill.id, skill.name),
-        description: resolveLocalizedText(skill.description),
-        keywords: `${skill.name} ${searchableText(skill.displayName)} ${skill.tags?.join(' ') ?? ''}`,
-        icon: <SkillIconTile icon={skill.icon} />,
-        open: () => onSelect({ section: Section.Skills, skill }),
-      })),
-    },
-    {
-      section: Section.Connectors,
-      items: [...data.connectors].reverse().map(entry => ({
-        id: entry.id,
-        title: getRegistryEntryDisplayName(entry, language),
-        description: getRegistryEntryLocalizedDescription(entry, language) || t(entry.descriptionKey),
-        keywords: getConnectorSearchText(entry, i18nService),
-        icon: <McpIconTile icon={entry.icon} />,
-        open: () => onSelect({ section: Section.Connectors, connectorId: entry.id }),
-      })),
-    },
-    {
       section: Section.Kits,
       items: data.kits.map(kit => ({
         id: kit.id,
@@ -129,14 +149,14 @@ const MarketplaceDiscover: React.FC<DiscoverProps> = ({ query, onQueryChange, on
         open: () => onSelect({ section: Section.Kits, kit }),
       })),
     },
-  ];
-  const search = query.trim();
-  const results = groups.map(({ section, items }) => ({
+  );
+  const results = groups.map(({ section, title, items }) => ({
     section,
-    items: items.filter(item => matchesMarketplaceQuery(
+    title: search ? t(SKILLS_CONNECTORS_SECTION_LABEL_KEYS[section]) : title,
+    items: search ? items.filter(item => matchesMarketplaceQuery(
       section === Section.Connectors ? item.keywords : [item.id, item.title, item.keywords, item.description].join(' '),
       search,
-    )),
+    )) : items,
   })).filter(group => group.items.length);
 
   return (
@@ -155,23 +175,26 @@ const MarketplaceDiscover: React.FC<DiscoverProps> = ({ query, onQueryChange, on
         <button type="button" onClick={() => setAttempt(value => value + 1)} className="ml-2 text-primary hover:underline">{t('retry')}</button>
       </div>}
       {!results.length && <p role="status" className="py-12 text-center text-sm text-secondary">{t('marketplaceNoMatches')}</p>}
-      {results.map(({ section, items }) => (
+      {results.map(({ section, title, items }) => (
         <section key={section}>
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-foreground">{t(SKILLS_CONNECTORS_SECTION_LABEL_KEYS[section])}
-              <span className="ml-2 text-sm font-normal tabular-nums text-muted">{items.length}</span>
+            <h2 className="font-semibold text-foreground">{title}
+              {search && <span className="ml-2 text-sm font-normal tabular-nums text-muted">{items.length}</span>}
             </h2>
-            <button type="button" onClick={() => onBrowse(section)} className="inline-flex items-center gap-1 text-sm text-secondary hover:text-primary">
+            <button type="button" onClick={() => onSelect({ section })} className="inline-flex items-center gap-1 text-sm text-secondary hover:text-primary">
               {t('marketplaceViewAll')}<ArrowRightIcon aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3">
-            {(search ? items : items.slice(0, 3)).map(item => (
+            {items.map(item => (
               <button key={item.id} type="button" onClick={item.open}
                 className="group flex min-w-0 items-start gap-3 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:border-primary/40 hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-primary/50">
                 {item.icon}
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-foreground group-hover:text-primary">{item.title}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">{item.title}</span>
+                    {item.status && <span className="shrink-0 text-xs text-muted">{item.status}</span>}
+                  </span>
                   <span className="mt-1 line-clamp-2 text-sm leading-5 text-secondary">{item.description}</span>
                 </span>
               </button>

@@ -48,6 +48,7 @@ import PlusCircleIcon from '../icons/PlusCircleIcon';
 import SearchIcon from '../icons/SearchIcon';
 import TrashIcon from '../icons/TrashIcon';
 import AsterMailConnectionDialog from '../mail/AsterMailConnectionDialog';
+import { connectorPicks, MarketplaceFilter, selectMarketplacePicks } from '../skillsAndConnectors/marketplacePicks';
 import Toast, { ToastPlacement } from '../Toast';
 import {
   getFormAnalyticsParams,
@@ -144,13 +145,13 @@ type DetailTarget =
   | { kind: 'registryGroup'; registryId: string }
   | { kind: 'marketplace'; entryId: string };
 
-/** "All" leads and resolves via i18n; catalog categories carry their own names. */
+/** Catalog categories carry their own localized names. */
 const buildCategoryOptions = (
   categories: McpMarketplaceCategoryInfo[],
 ): Array<{ id: string; key: string; name_zh?: string; name_en?: string }> => [
-  { id: 'all', key: 'mcpCategoryAll' },
+  { id: MarketplaceFilter.All, key: 'mcpCategoryAll' },
   ...categories
-    .filter(category => category.id !== 'all')
+    .filter(category => category.id !== MarketplaceFilter.All)
     .map(category => ({
       id: category.id,
       key: '',
@@ -174,10 +175,11 @@ const MCP_DETAIL_ACTION_CLASS =
 
 interface McpManagerProps {
   initialConnectorId?: string;
+  initialShowAll?: boolean;
   onReturnToTask?: (sessionId: string) => Promise<void>;
 }
 
-const McpManager: React.FC<McpManagerProps> = ({ initialConnectorId, onReturnToTask }) => {
+const McpManager: React.FC<McpManagerProps> = ({ initialConnectorId, initialShowAll, onReturnToTask }) => {
   const dispatch = useDispatch<AppDispatch>();
   const servers = useSelector((state: RootState) => state.mcp.servers);
   const wecomRecovery = useSelector((state: RootState) => state.mcp.wecomRecovery);
@@ -191,7 +193,7 @@ const McpManager: React.FC<McpManagerProps> = ({ initialConnectorId, onReturnToT
   const [serversLoaded, setServersLoaded] = useState(false);
 
   const [activeTab, setActiveTab] = useState<McpTab>(MCP_TAB_ORDER[0]);
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialShowAll ? MarketplaceFilter.All : MarketplaceFilter.Picks);
   const [searchQuery, setSearchQuery] = useState('');
   const [actionError, setActionError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<DeleteTarget | null>(null);
@@ -258,8 +260,13 @@ const McpManager: React.FC<McpManagerProps> = ({ initialConnectorId, onReturnToT
     return [...dynamicRegistry, ...supportedMarketplaceEntries.filter(entry => !listedIds.has(entry.id))];
   }, [dynamicRegistry]);
   const [dynamicCategories, setDynamicCategories] = useState(() => buildCategoryOptions(bundledMarketplace.categories));
-  const activeCategory = activeTab === McpTab.Marketplace && dynamicCategories.some(category => category.id === selectedCategory)
-    ? selectedCategory : 'all';
+  const pickedConnectors = useMemo(() => selectMarketplacePicks(dynamicRegistry, connectorPicks), [dynamicRegistry]);
+  const filters = [...dynamicCategories];
+  if (!searchQuery.trim() && pickedConnectors.length) {
+    filters.unshift({ id: MarketplaceFilter.Picks, key: 'marketplaceDiscover' });
+  }
+  const activeCategory = activeTab === McpTab.Marketplace && filters.some(category => category.id === selectedCategory)
+    ? selectedCategory : MarketplaceFilter.All;
   const enabledCliIds = useSelector((state: RootState) =>
     cliConnectorIds.filter(id => state.skill.skills.some(skill => skill.id === id && skill.enabled)), shallowEqual);
   const enabledSkills = useMemo(() => new Set<string>(enabledCliIds), [enabledCliIds]);
@@ -552,12 +559,17 @@ const McpManager: React.FC<McpManagerProps> = ({ initialConnectorId, onReturnToT
 
   const registryForTab = activeTab === McpTab.Installed ? installedRegistry : dynamicRegistry;
   const filteredRegistry = useMemo(() => {
-    const entries = activeCategory === 'all'
+    if (activeCategory === MarketplaceFilter.Picks) return pickedConnectors;
+    const entries = activeCategory === MarketplaceFilter.All
       ? registryForTab
       : registryForTab.filter(entry => entry.category === activeCategory);
     if (!searchQuery.trim()) return entries;
-    return entries.filter(entry => matchesMarketplaceQuery(getConnectorSearchText(entry, i18nService), searchQuery));
-  }, [searchQuery, activeCategory, registryForTab]);
+    return entries.filter(entry => {
+      const example = connectorPicks.get(entry.id);
+      const text = [getConnectorSearchText(entry, i18nService), example && i18nService.t(example)].join(' ');
+      return matchesMarketplaceQuery(text, searchQuery);
+    });
+  }, [searchQuery, activeCategory, registryForTab, pickedConnectors]);
 
   const filteredCli = filteredRegistry.filter(entry => entry.transportType === 'skill' && installedCliIds.includes(entry.id));
   const installedResultCount = filteredInstalled.length + filteredCli.length;
@@ -1971,7 +1983,7 @@ const McpManager: React.FC<McpManagerProps> = ({ initialConnectorId, onReturnToT
 
         {activeTab === McpTab.Marketplace && (
           <div role="group" aria-label={i18nService.t('mcpDetailCategory')} className="flex flex-wrap items-center gap-2 py-1">
-            {dynamicCategories.map(category => (
+            {filters.map(category => (
               <button
                 key={category.id}
                 type="button"
@@ -2133,6 +2145,7 @@ const McpManager: React.FC<McpManagerProps> = ({ initialConnectorId, onReturnToT
               </div>
             ) : (
               filteredRegistry.map((entry) => {
+                const example = connectorPicks.get(entry.id);
                 const isInstalled = entry.transportType === 'skill' ? installedCliIds.includes(entry.id) : installedRegistryIds.has(entry.id);
                 const server = servers.find(item => item.registryId === entry.id);
                 const onTry = getConnectorTryAction(entry, server);
@@ -2142,7 +2155,7 @@ const McpManager: React.FC<McpManagerProps> = ({ initialConnectorId, onReturnToT
                   <McpCard
                     key={entry.id}
                     title={getRegistryEntryName(entry)}
-                    description={getRegistryEntryDescription(entry)}
+                    description={example ? i18nService.t(example) : getRegistryEntryDescription(entry)}
                     icon={entry.icon}
                     onOpenDetail={() => openMarketplaceDetail(entry)}
                     onReauthorize={needsWecomAuthorization(entry) ? () => void connectCliEntry(entry) : undefined}

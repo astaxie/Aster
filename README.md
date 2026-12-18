@@ -4,21 +4,19 @@
 
 # Aster
 
-**Your AI Workspace. Your Universe.**
+**Low CPU and memory use · Handpicked skills · A 24/7 desktop assistant**
 
-**1.16 s to open the main window · 1.40 s from sending to a complete answer**
+Give Aster a sales spreadsheet, ask which store contributed most to growth, turn the findings into slides and schedule a report draft for every Friday.
 
-On the same question, Aster cut the wait by **82.0%** compared with WorkBuddy. In the first 10 seconds after sending, Aster used **80.7% less CPU on average** and **31.1% less peak memory**.
+On the same Mac with the same prompt, Aster used **80.7% less CPU on average** and **31.1% less peak memory** than WorkBuddy in the first 10 seconds. The full answer appeared in **1.40 seconds**, an **82.0%** shorter wait.
 
-[Compare all nine metrics across three apps](#macos-performance-and-resource-usage)
-
-Keep working on your slides while Aster checks orders, organizes meeting notes and drafts your weekly report in the background.
+[Compare performance](#macos-performance-and-resource-usage) · [Try handpicked skills](#handpicked-skills) · [Schedule a task](#scheduled-tasks)
 
 **English** · [简体中文](README_zh.md)
 
 </div>
 
-![Aster in dark mode showing a sample design festival brief alongside a live preview of the ORBIT event page](docs/res/screenshots/event-page-en.png)
+![Aster home with four ready-to-use skills and shortcuts to schedule morning briefs and weekly reports](docs/res/screenshots/aster-home-en.png)
 
 ## macOS performance and resource usage
 
@@ -56,7 +54,32 @@ On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all ne
 
 **Compare dozens of supplier quotes in parallel.** Split the files into groups and let agents extract prices, delivery dates and payment terms in parallel. Review the first results while the other agents keep working, then combine the results into one spreadsheet.
 
-## Everything in the box
+## Handpicked skills
+
+Drop in an Excel, Word, PowerPoint or PDF file to get started. Ask Aster which store contributed the most to the increase in sales. In this example, the explanation sits next to a dashboard so you can check the numbers for each store as you read.
+
+![Aster in light mode with sample sales data, a daily sales chart and a breakdown by store](docs/res/screenshots/sales-dashboard-en.png)
+
+To turn the analysis into a presentation, ask for three slides covering what drove growth, which stores need attention and what to try next week.
+
+Open **Skill library** on the home screen for six picks covering spreadsheet analysis, market research, collaborative writing, charts, project handoffs and local knowledge bases. Connect Aster Mail, Feishu or WeCom when you need material from those services. Use **View all** or search to find more skills and connectors.
+
+## Scheduled tasks
+
+Start with **Tech Morning Brief** or **Weekly Report Draft** under **24/7 assistant** on the home screen. Review the instructions, schedule and notification settings, then save. Once a task is running or scheduled, open it from the home screen to see the details.
+
+| Start time | Template | What Aster does |
+| --- | --- | --- |
+| Weekdays at 08:30 | Tech Morning Brief | Picks five to eight highlights from the past 24 hours of tech and product news. |
+| Weekdays at 18:00 | Workday Wrap-up | Summarizes progress, blockers and tomorrow’s tasks. |
+| Fridays at 17:30 | Weekly Report Draft | Turns project notes into a draft covering results, risks and next week’s plans. |
+
+Keep your computer awake and Aster running, with access to the selected model and source material. Check results in the run history or configure a messaging channel and select a direct or group conversation for delivery.
+
+<details>
+<summary>All capabilities</summary>
+
+![Aster in dark mode showing a sample design festival brief alongside a live preview of the ORBIT event page](docs/res/screenshots/event-page-en.png)
 
 | Capability | What you get |
 | --- | --- |
@@ -67,7 +90,7 @@ On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all ne
 | **Built-in browser & search** | An in-app browser the agent can drive, with tabs, saved logins, passkey (WebAuthn) support, visual annotations, and built-in web search. |
 | **Computer use** | Desktop GUI automation so the agent can operate native apps on Windows x64 and macOS 13 or later. |
 | **Multi-agent & delegation** | Create agents with independent personas, models, skills, and working directories; add ready-made experts from the Expert Plaza; spawn subagents or delegate across agents with visible subagent sessions in the sidebar; bind agents to IM channels. |
-| **Skills & Kits** | Role-based kits plus built-in skills for Word, Excel, PowerPoint, PDF, web search, Remotion video, frontend design, stock research, content writing, IMAP/SMTP email, cloud notes, and more. See [`SKILLs/`](SKILLs). |
+| **Skills & Kits** | Built-in skills cover documents, spreadsheets, presentations, PDFs, web search, image processing, frontend design, email and skill creation. Install Remotion video, stock research or long-form writing skills from the marketplace. [`SKILLs/`](SKILLs) |
 | **DSH plugins & ecosystem** | Install, toggle, or remove DeepSeek Harness plugins from **Settings → Plugins** (using bundled `pnpm`), open the DSH Ecosystem View, use official bundles (AgentTeam, Worktree, LiveShare, DeepSeek Chat Import), and access the built-in `dsh` CLI shim. |
 | **MCP connectors** | Add local (`stdio`) or remote (`Streamable HTTP` / `SSE`) MCP servers from the marketplace, sign in with OAuth, and filter which tools each server exposes. |
 | **IM channels & slash commands** | WeChat, WeCom, DingTalk, Feishu/Lark, QQ, Telegram, and Discord via Aster's bundled DSH channels driver, with unified slash commands (`/stop`, `/new`, `/model`, `/permission`, `/compact`, `/status`, `/help`) and per-bot agent routing. |
@@ -77,11 +100,9 @@ On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all ne
 | **Models** | Connect Ollama or LM Studio, or configure API keys for OpenAI, Anthropic, Gemini, xAI, OpenRouter, Doubao, Qianfan, StepFun, MiMo and other compatible providers. Deployments with an account service can also offer managed models. |
 | **Library** | Unified workspace view of every local artifact and shared file your agents generate across sessions. |
 
+</details>
+
 ## Things to try
-
-Which store drove the increase in May? In this example, Aster shows the sales breakdown next to the dashboard so you can check the numbers as you read.
-
-![Aster in light mode with sample sales data, a daily sales chart and a breakdown by store](docs/res/screenshots/sales-dashboard-en.png)
 
 | Scenario | Example prompt |
 | --- | --- |

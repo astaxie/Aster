@@ -2487,6 +2487,8 @@ const App: React.FC = () => {
             ) : (
               <CoworkView
                 onRequestAppSettings={handleShowSettings}
+                onShowScheduledTasks={handleShowScheduledTasks}
+                onShowMarketplace={handleShowMarketplace}
                 onShowSkills={handleShowSkills}
                 onShowKits={handleShowKits}
                 isSidebarCollapsed={isSidebarCollapsed}

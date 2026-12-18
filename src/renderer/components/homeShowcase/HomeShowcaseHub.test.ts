@@ -5,6 +5,7 @@ import { Provider } from 'react-redux';
 import { describe, expect, test, vi } from 'vitest';
 
 import { pptCatalogFixture } from '../../../../tests/fixtures/pptCreation';
+import { ScheduledTaskDataStatus } from '../../../scheduledTask/constants';
 import {
   getAllBuiltinShowcaseExamples,
   getBuiltinShowcaseExamples,
@@ -60,15 +61,16 @@ vi.mock('../pptCreation/usePptCatalog', () => ({
   }),
 }));
 
-function renderWithStore(node: React.ReactElement) {
-  const base = applicationStore.getState();
+function renderWithStore(node: React.ReactElement, status: ScheduledTaskDataStatus = ScheduledTaskDataStatus.Ready) {
+  const initial = applicationStore.getState();
+  const base = { ...initial, scheduledTask: { ...initial.scheduledTask, taskListStatus: status } };
   const store = configureStore({
     reducer: (state = base) => state,
   });
   return renderToStaticMarkup(React.createElement(Provider, { store, children: node }));
 }
 
-describe('HomeShowcaseHub single-row Manus layout & cover image gallery', () => {
+describe('HomeShowcaseHub shortcuts and cover image gallery', () => {
   test('maps a real cover image asset for every single built-in showcase example', () => {
     const allExamples = getAllBuiltinShowcaseExamples();
     expect(allExamples).toHaveLength(40);
@@ -77,17 +79,38 @@ describe('HomeShowcaseHub single-row Manus layout & cover image gallery', () => 
     }
   });
 
-  test('renders single-row 5 cards in exact order: Data, Deep Research, Website, Image, Explore More', () => {
+  test('offers four ready-to-use examples, full discovery and a pair of schedule templates', () => {
+    i18nService.setLanguage('zh', { persist: false });
+    const home = React.createElement(HomeShowcaseHub, {
+      selectedCategoryId: null,
+      onCategorySelect: vi.fn(),
+      onDraftReady: vi.fn(),
+      onShowMarketplace: vi.fn(),
+      onShowScheduledTasks: vi.fn(),
+    });
+    const html = renderWithStore(home);
+    expect(html).toContain('data-home-showcase-hub="overview"');
+    expect(Array.from(html.matchAll(/data-showcase-example="([^"]+)"/g), match => match[1])).toEqual([
+      'data-store-sales', 'research-industry-landscape', 'doc-meeting-minutes', 'ppt-tpl-dark-keynote',
+    ]);
+    expect(html).toContain('更多示例');
+    expect(html).toContain('技能库');
+    expect(html).toContain('管理定时任务');
+    expect(html).toContain('工作日 08:30');
+    expect(html).toContain('周五 17:30');
+    expect(renderWithStore(home, ScheduledTaskDataStatus.Loading)).not.toContain('周五 17:30');
+    expect(renderWithStore(home, ScheduledTaskDataStatus.Error)).toContain('定时任务数据加载失败');
+  });
+
+  test('retains the five category shortcuts in the expanded gallery', () => {
     i18nService.setLanguage('zh', { persist: false });
     const html = renderWithStore(
       React.createElement(HomeShowcaseHub, {
-        selectedCategoryId: null,
+        selectedCategoryId: HOME_SHOWCASE_EXPLORE_MORE_ID,
         onCategorySelect: vi.fn(),
         onDraftReady: vi.fn(),
       }),
     );
-
-    expect(html).toContain('data-home-showcase-hub="overview"');
     expect(html).toContain('md:grid-cols-5');
 
     const dataIdx = html.indexOf('data-home-category-card="data-analysis"');

@@ -11,11 +11,13 @@ import type {
   ScheduledTaskViewMode,
   TaskState,
 } from '../../../scheduledTask/types';
+import type { ScheduledTaskTemplateId } from '../../components/scheduledTasks/taskTemplates';
 import { resetAccountSessionData } from '../accountSessionBoundary';
 
 interface ScheduledTaskState {
   tasks: ScheduledTask[];
   selectedTaskId: string | null;
+  createTemplateId: ScheduledTaskTemplateId | null;
   viewMode: ScheduledTaskViewMode;
   runs: Record<string, ScheduledTaskRun[]>;
   runsHasMore: Record<string, boolean>;
@@ -31,6 +33,7 @@ interface ScheduledTaskState {
 const initialState: ScheduledTaskState = {
   tasks: [],
   selectedTaskId: null,
+  createTemplateId: null,
   viewMode: 'list',
   runs: {},
   runsHasMore: {},
@@ -118,10 +121,17 @@ const scheduledTaskSlice = createSlice({
       }
     },
     selectTask(state, action: PayloadAction<string | null>) {
+      state.createTemplateId = null;
       state.selectedTaskId = action.payload;
       state.viewMode = action.payload ? 'detail' : 'list';
     },
+    createTaskFromTemplate(state, action: PayloadAction<ScheduledTaskTemplateId>) {
+      state.selectedTaskId = null;
+      state.createTemplateId = action.payload;
+      state.viewMode = 'create';
+    },
     setViewMode(state, action: PayloadAction<ScheduledTaskViewMode>) {
+      state.createTemplateId = null;
       state.viewMode = action.payload;
     },
     setRuns(
@@ -207,6 +217,7 @@ export const {
   updateTaskState,
   markTaskRunning,
   selectTask,
+  createTaskFromTemplate,
   setViewMode,
   setRuns,
   appendRuns,

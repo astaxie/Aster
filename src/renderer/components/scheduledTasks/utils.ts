@@ -723,6 +723,19 @@ export function getTaskDisplayStatus(task: ScheduledTask): TaskDisplayStatus {
   return TaskDisplayStatus.Never;
 }
 
+export function getUpcomingTask(tasks: ScheduledTask[], now = Date.now()): ScheduledTask | undefined {
+  let next: ScheduledTask | undefined;
+  for (const task of tasks) {
+    if (task.requiresOriginReview) continue;
+    if (getTaskDisplayStatus(task) === TaskDisplayStatus.Running) return task;
+    const time = task.state.nextRunAtMs;
+    if (task.enabled && time !== null && time >= now && time < (next?.state.nextRunAtMs ?? Infinity)) {
+      next = task;
+    }
+  }
+  return next;
+}
+
 export const taskDisplayStatusLabelKey: Record<TaskDisplayStatus, string> = {
   [TaskDisplayStatus.Running]: 'scheduledTasksStatusRunning',
   [TaskDisplayStatus.Paused]: 'scheduledTasksStatusPaused',

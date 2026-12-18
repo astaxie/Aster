@@ -8,7 +8,7 @@ import { ScheduledTaskDataStatus } from '../../../scheduledTask/constants';
 import { i18nService } from '../../services/i18n';
 import { scheduledTaskService } from '../../services/scheduledTask';
 import { RootState } from '../../store';
-import { selectTask, setViewMode } from '../../store/slices/scheduledTaskSlice';
+import { createTaskFromTemplate, selectTask, setViewMode } from '../../store/slices/scheduledTaskSlice';
 import ManagementSearchHeader from '../common/ManagementSearchHeader';
 import {
   MANAGEMENT_META_TEXT,
@@ -25,7 +25,7 @@ import DeleteConfirmModal from './DeleteConfirmModal';
 import TaskDetail from './TaskDetail';
 import TaskForm from './TaskForm';
 import TaskList from './TaskList';
-import type { ScheduledTaskTemplate } from './taskTemplates';
+import { SCHEDULED_TASK_TEMPLATES, type ScheduledTaskTemplate } from './taskTemplates';
 
 interface ScheduledTasksViewProps {
   isSidebarCollapsed?: boolean;
@@ -60,7 +60,8 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
   const selectedTask = selectedTaskId ? (tasks.find(t => t.id === selectedTaskId) ?? null) : null;
   const [activeTab, setActiveTab] = useState<TabType>('tasks');
   const [searchText, setSearchText] = useState('');
-  const [createTemplate, setCreateTemplate] = useState<ScheduledTaskTemplate | null>(null);
+  const createTemplateId = useSelector((state: RootState) => state.scheduledTask.createTemplateId);
+  const createTemplate = SCHEDULED_TASK_TEMPLATES.find(template => template.id === createTemplateId);
   const [deleteTaskInfo, setDeleteTaskInfo] = useState<DeleteTaskInfo | null>(null);
   const isFormDirtyRef = useRef(false);
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
@@ -149,9 +150,7 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
 
   const handleBackToList = () => {
     const action = () => {
-      setCreateTemplate(null);
       dispatch(selectTask(null));
-      dispatch(setViewMode('list'));
     };
     if (viewMode === 'create' || viewMode === 'edit') {
       requestLeave(action);
@@ -166,7 +165,6 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
       activeTab,
       viewMode,
     });
-    setCreateTemplate(null);
     dispatch(setViewMode('create'));
   }, [activeTab, dispatch, viewMode]);
 
@@ -178,8 +176,7 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
         activeTab,
         viewMode,
       });
-      setCreateTemplate(template);
-      dispatch(setViewMode('create'));
+      dispatch(createTaskFromTemplate(template.id));
     },
     [activeTab, dispatch, viewMode],
   );
@@ -346,10 +343,8 @@ const ScheduledTasksView: React.FC<ScheduledTasksViewProps> = ({
               initialTemplate={createTemplate}
               onCancel={handleBackToList}
               onSaved={newTaskId => {
-                setCreateTemplate(null);
                 if (newTaskId) {
                   dispatch(selectTask(newTaskId));
-                  dispatch(setViewMode('detail'));
                 } else {
                   handleBackToList();
                 }
