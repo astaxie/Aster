@@ -16,6 +16,16 @@ def buildOption = { String name, String fallback ->
 def quoted = { value -> '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"' }
 def internalBuild = gradle.ext.asterBuildMode == 'internal'
 
+def appVersionName = buildOption('aster.versionName', '1.0.2')
+def appVersionCode = buildOption('aster.versionCode', '8')
+// The version name also appears in the release APK filename.
+if (!(appVersionName ==~ /[A-Za-z0-9][A-Za-z0-9._+-]*/)) {
+    throw new GradleException('aster.versionName must be a filename-safe version')
+}
+if (!(appVersionCode ==~ /[1-9][0-9]{0,9}/) || appVersionCode.toLong() > 2100000000L) {
+    throw new GradleException('aster.versionCode must be an integer from 1 to 2100000000')
+}
+
 def testApiOrigin = setting('ASTER_TEST_API_ORIGIN') ?: 'https://example.invalid'
 def originError = 'ASTER_TEST_API_ORIGIN must be an HTTPS origin without credentials, path, query or fragment'
 def origin
@@ -63,8 +73,8 @@ android {
         buildConfigField 'String', 'EXPERT_AVATAR_CATALOG_PATH', quoted(setting('ASTER_EXPERT_AVATAR_CATALOG_PATH'))
         minSdk 24
         targetSdk 36
-        versionCode 8
-        versionName '1.0.2'
+        versionCode appVersionCode.toInteger()
+        versionName appVersionName
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         buildConfigField 'String', 'TERMS_URL', quoted(setting('ASTER_TERMS_URL') ?: 'https://aster.thinkinai.xyz/terms')
         buildConfigField 'String', 'PRIVACY_URL', quoted(setting('ASTER_PRIVACY_URL') ?: 'https://aster.thinkinai.xyz/privacy')

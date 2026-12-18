@@ -1,142 +1,241 @@
 name: Build Platforms
 
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
     inputs:
+      publish:
+        description: Publish all platforms from the default branch using the package.json version
+        type: boolean
+        default: false
       build_macos:
-        description: 'Build macOS'
-        required: true
-        default: true
+        description: Build macOS
         type: boolean
+        default: true
       build_windows:
-        description: 'Build Windows'
-        required: true
-        default: true
+        description: Build Windows
         type: boolean
+        default: true
       build_linux:
-        description: 'Build Linux'
-        required: true
-        default: true
+        description: Build Linux
         type: boolean
-  push:
-    tags:
-      - 'v*'
+        default: true
+      build_android:
+        description: Build Android
+        type: boolean
+        default: true
+      build_ios:
+        description: Build iOS device and simulator
+        type: boolean
+        default: true
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+permissions:
+  contents: read
 
 jobs:
-  # ========== macOS 构建 ==========
-  build-macos:
-    if: ${{ github.event_name == 'push' || inputs.build_macos }}
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.x'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
-          restore-keys: npm-${{ runner.os }}-
-      
-      - run: npm ci
-      
-      - name: Build macOS
-        run: npm run dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos-build
-          path: release/*.dmg
-          retention-days: 7
-
-  # ========== Windows 构建 ==========
-  build-windows:
-    if: ${{ github.event_name == 'push' || inputs.build_windows }}
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.x'
-      - uses: actions/cache@v4
-        with:
-          path: ~\AppData\Local\npm-cache
-          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
-          restore-keys: npm-${{ runner.os }}-
-      
-      - run: npm ci
-      
-      # Windows 需要 Python 运行时
-      - name: Setup Python Runtime
-        run: npm run setup:python-runtime
-        env:
-          ASTER_PORTABLE_PYTHON_ARCHIVE: ${{ secrets.WINDOWS_PYTHON_ARCHIVE }}
-      
-      - name: Install NSIS
-        run: choco install nsis -y
-      - name: Build Windows
-        run: npm run dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-build
-          path: release/*.exe
-          retention-days: 7
-
-  # ========== Linux 构建 ==========
-  build-linux:
-    if: ${{ github.event_name == 'push' || inputs.build_linux }}
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      mobile_version: ${{ steps.plan.outputs.mobile_version }}
+      build_number: ${{ steps.plan.outputs.build_number }}
+      desktops: ${{ steps.plan.outputs.desktops }}
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check versions and select targets
+        id: plan
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: python
+        run: |
+          import json, os, re, tomllib
+          from pathlib import Path
+
+          inputs = json.loads(os.environ['INPUTS']) or {}
+          publish = os.environ['GITHUB_EVENT_NAME'] == 'push' or inputs.get('publish', False)
+          version = json.loads(Path('package.json').read_text())['version']
+          native = tomllib.loads(Path('native/Cargo.toml').read_text())['package']['version']
+          if not re.fullmatch(r'\d{1,4}\.\d{1,2}\.\d{1,2}(?:-[0-9A-Za-z.-]+)?', version) or native != version:
+              raise SystemExit('Use matching versions in package.json and native/Cargo.toml')
+          if inputs.get('publish') and os.environ['GITHUB_REF'] != 'refs/heads/' + os.environ['DEFAULT_BRANCH']:
+              raise SystemExit('Run manual releases from the default branch')
+          if publish and os.environ['GITHUB_REF_TYPE'] == 'tag' and os.environ['GITHUB_REF_NAME'] != 'v' + version:
+              raise SystemExit('The release tag must be v' + version)
+
+          desktops = [
+              dict(name='macos', runner='macos-26', script='dist:mac:arm64', file='*.dmg'),
+              dict(name='windows', runner='windows-latest', script='dist:win', file='*.exe'),
+              dict(name='linux', runner='ubuntu-24.04', script='dist:linux', file='*.tar.gz'),
+          ]
+          selected = [d for d in desktops if publish or inputs.get('build_' + d['name'])]
+          mobile_version = version.split('-')[0]
+          major, minor, patch = map(int, mobile_version.split('.'))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'version={version}', file=output)
+              print(f'mobile_version={mobile_version}', file=output)
+              print(f'build_number={major * 10000 + minor * 100 + patch}', file=output)
+              print('desktops=' + json.dumps(selected), file=output)
+              print('publish=' + json.dumps(publish), file=output)
+
+  desktop:
+    needs: prepare
+    if: needs.prepare.outputs.desktops != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.desktops) }}
+    name: Desktop / ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: '24.x'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
-          restore-keys: npm-${{ runner.os }}-
-      
-      - name: Install Dependencies
+          cache: npm
+      - run: npm install --global npm@11.17.0
+      - run: rustup default stable
+      - name: Install Linux libraries
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libxdo-dev libxkbcommon-x11-dev libfontconfig-dev libssl-dev libasound2-dev libxcb-xkb-dev libwayland-dev libvulkan-dev
-      
-      - run: npm ci
-      
-      - name: Build Linux
-        run: npm run dist
-      
-      - uses: actions/upload-artifact@v4
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libxdo-dev \
+            libxkbcommon-x11-dev libfontconfig-dev libssl-dev libasound2-dev libxcb-xkb-dev libwayland-dev libvulkan-dev
+      - name: Prepare Windows installer tools
+        if: runner.os == 'Windows'
+        run: |
+          git config --global core.longpaths true
+          choco install nsis -y --no-progress
+      - run: npm ci --prefer-offline --no-audit --fund=false
+      - name: Build and verify desktop package
+        run: npm run ${{ matrix.script }}
+        env:
+          CARGO_INCREMENTAL: '0'
+          ASTER_PORTABLE_PYTHON_ARCHIVE: ${{ runner.os == 'Windows' && secrets.WINDOWS_PYTHON_ARCHIVE || '' }}
+      - uses: actions/upload-artifact@v7
         with:
-          name: linux-build
-          path: release/*.tar.gz
+          name: aster-${{ matrix.name }}
+          path: release/${{ matrix.file }}
+          if-no-files-found: error
+          compression-level: 0
           retention-days: 7
 
-  # ========== 创建 Release ==========
-  create-release:
-    needs: [build-macos, build-windows, build-linux]
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+  android:
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true' || inputs.build_android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
     steps:
-      - uses: actions/checkout@v4
-      
-      - name: Download All Artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
         with:
-          path: artifacts
-      
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
+          persist-credentials: false
+      - uses: actions/setup-java@v5
         with:
-          files: |
-            artifacts/macos-build/*.dmg
-            artifacts/windows-build/*.exe
-            artifacts/linux-build/*
-          draft: true
-          prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
-          generate_release_notes: true
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Build and test public Android app
+        working-directory: apps/android
+        run: |
+          ./scripts/audit_open_source.sh
+          ./gradlew --no-daemon -Paster.build=public -Paster.subscriptions.enabled=false \
+            "-Paster.versionName=$VERSION" "-Paster.versionCode=$BUILD_NUMBER" \
+            :app:testDebugUnitTest :app:assembleRelease
+      - name: Sign and verify APK
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PUBLISH: ${{ needs.prepare.outputs.publish }}
+        run: |
+          apk="apps/android/app/build/outputs/apk/release/Aster-$VERSION-$BUILD_NUMBER-official-release.apk"
+          mkdir -p release
+          if [[ -z "$KEYSTORE_BASE64" && "$PUBLISH" != true ]]; then
+            cp "$apk" "release/Aster-$VERSION-android-unsigned.apk"
+            exit 0
+          fi
+          umask 077
+          key="$RUNNER_TEMP/aster-release.p12"
+          trap 'rm -f "$key"' EXIT
+          echo "${KEYSTORE_BASE64:?Missing ANDROID_KEYSTORE_BASE64}" | base64 --decode > "$key"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          output="release/Aster-$VERSION-android.apk"
+          "$signer" sign --ks "$key" --ks-key-alias aster --ks-pass env:KEYSTORE_PASSWORD --out "$output" "$apk"
+          "$signer" verify --verbose --print-certs "$output"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: aster-android
+          path: release/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  ios:
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true' || inputs.build_ios
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      ASTER_BUILD: public
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler: '2.5.23'
+          working-directory: apps/ios
+      - name: Install public iOS dependencies
+        working-directory: apps/ios
+        run: |
+          xcodebuild -version
+          bundle _2.5.23_ install
+          RUBYOPT=-rlogger bundle _2.5.23_ exec pod install --deployment
+      - name: Build unsigned IPA and simulator app
+        env:
+          VERSION: ${{ needs.prepare.outputs.mobile_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+        run: apps/ios/scripts/package-release.sh "$VERSION" "$BUILD_NUMBER" release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: aster-ios
+          path: |
+            release/*-ios-arm64-unsigned.ipa
+            release/*-ios-simulator-arm64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    needs: [prepare, desktop, android, ios]
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release-${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: aster-*
+          path: artifacts
+          merge-multiple: true
+      - name: Check all downloads and publish release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          MOBILE_VERSION: ${{ needs.prepare.outputs.mobile_version }}
+        run: bash scripts/publish-github-release.sh
