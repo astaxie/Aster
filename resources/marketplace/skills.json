@@ -1,0 +1,2288 @@
+{
+  "localSkill": [
+    {
+      "displayName": {
+        "en": "Canvas Design",
+        "zh": "可画设计"
+      },
+      "name": "canvas-design",
+      "description": {
+        "en": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations.",
+        "zh": "使用设计哲学在 .png 和 .pdf 文档中创建精美的视觉艺术。当用户要求创建海报、艺术作品、设计或其他静态作品时使用此技能。创建原创视觉设计，绝不抄袭现有艺术家的作品以避免版权侵权。"
+      },
+      "id": "canvas-design",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Create Plan",
+        "zh": "计划生成"
+      },
+      "name": "create-plan",
+      "description": {
+        "en": "Create a concise plan. Use when a user explicitly asks for a plan related to a coding task.",
+        "zh": "创建简洁的计划。当用户明确要求制定与编码任务相关的计划时使用。"
+      },
+      "id": "create-plan",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Web Game Development",
+        "zh": "网页游戏开发"
+      },
+      "name": "develop-web-game",
+      "description": {
+        "en": "Use when Codex is building or iterating on a web game (HTML/JS) and needs a reliable development + testing loop: implement small changes, run a Playwright-based test script with short input bursts and intentional pauses, inspect screenshots/text, and review console errors with render_game_to_text.",
+        "zh": "当 Codex 构建或迭代网页游戏（HTML/JS）并需要可靠的开发+测试循环时使用：实现小的更改，运行基于 Playwright 的测试脚本，进行短输入脉冲和有意的暂停，检查截图/文本，并使用 render_game_to_text 查看控制台错误。"
+      },
+      "id": "develop-web-game",
+      "version": ""
+    },
+    {
+      "displayName": {
+        "en": "Word Documents",
+        "zh": "Word 文档处理"
+      },
+      "name": "docx",
+      "description": {
+        "en": "Comprehensive document creation, editing, and analysis with support for tracked changes, comments, formatting preservation, and text extraction. When Claude needs to work with professional documents (.docx files) for: (1) Creating new documents, (2) Modifying or editing content, (3) Working with tracked changes, (4) Adding comments, or any other document tasks",
+        "zh": "全面的文档创建、编辑和分析工具，支持修订跟踪、批注、格式保留和文本提取。当 Claude 需要处理专业文档（.docx 文件）时用于：（1）创建新文档，（2）修改或编辑内容，（3）处理修订跟踪，（4）添加批注，或任何其他文档任务"
+      },
+      "id": "docx",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Frontend Design",
+        "zh": "前端页面设计"
+      },
+      "name": "frontend-design",
+      "description": {
+        "en": "Create distinctive, production-grade frontend interfaces with high design quality. Use this skill when the user asks to build web components, pages, artifacts, posters, or applications (examples include websites, landing页, dashboards, React components, HTML/CSS layouts, or when styling/beautifying any web UI). Generates creative, polished code and UI design that avoids generic AI aesthetics.",
+        "zh": "创建独特、生产级的前端界面，具有高品质设计。当用户要求构建网页组件、页面、作品、海报或应用程序时使用此技能（示例包括网站、落地页、仪表板、React 组件、HTML/CSS 布局，或为任何网页 UI 进行样式美化/美化）。生成富有创意、精致的代码和 UI 设计，避免通用 AI 美学。"
+      },
+      "id": "frontend-design",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Email (IMAP/SMTP)",
+        "zh": "邮件收发"
+      },
+      "name": "imap-smtp-email",
+      "description": {
+        "en": "Read and send email via IMAP/SMTP. Check for new/unread messages, fetch content, search mailboxes, mark as read/unread, and send emails with attachments. Works with any IMAP/SMTP server including Gmail, Outlook, 163.com, vip.163.com, 126.com, vip.126.com, 188.com, and vip.188.com.",
+        "zh": "通过 IMAP/SMTP 收发邮件。检查新邮件/未读邮件、获取内容、搜索邮箱、标记已读/未读，并发送带附件的邮件。适用于任何 IMAP/SMTP 服务器，包括 Gmail、Outlook、163.com、vip.163.com、126.com、vip.126.com、188.com 和 vip.188.com。"
+      },
+      "id": "imap-smtp-email",
+      "version": "1.0.1"
+    },
+    {
+      "displayName": {
+        "en": "Local Tools",
+        "zh": "本地工具"
+      },
+      "name": "local-tools",
+      "description": {
+        "en": "Access local system resources including Calendar on macOS and Windows. Use this skill when you need to manage user's schedule directly on their device.",
+        "zh": "访问本地系统资源，包括 macOS 和 Windows 上的日历。当您需要直接在用户设备上管理用户日程安排时使用此技能。"
+      },
+      "id": "local-tools",
+      "version": ""
+    },
+    {
+      "displayName": {
+        "en": "PDF Toolkit",
+        "zh": "PDF 处理"
+      },
+      "name": "pdf",
+      "description": {
+        "en": "Comprehensive PDF manipulation toolkit for extracting text and tables, creating new PDFs, merging/splitting documents, and handling forms. When Claude needs to fill in a PDF form or programmatically process, generate, or analyze PDF documents at scale.",
+        "zh": "全面的 PDF 操作工具包，用于提取文本和表格、创建新 PDF、合并/拆分文档和处理表单。当 Claude 需要填写 PDF 表单或以编程方式大规模处理、生成或分析 PDF 文档时使用。"
+      },
+      "id": "pdf",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Playwright",
+        "zh": "Playwright 自动化"
+      },
+      "name": "playwright",
+      "description": {
+        "en": "Use when the task requires automating a real browser from the terminal (navigation, form filling, snapshots, screenshots, data extraction, UI-flow debugging) via `playwright-cli` or the bundled wrapper script.",
+        "zh": "当任务需要从终端自动化真实浏览器（导航、表单填写、快照、截图、数据提取、UI 流程调试）时使用，通过 `playwright-cli` 或捆绑的包装脚本执行。"
+      },
+      "id": "playwright",
+      "version": ""
+    },
+    {
+      "displayName": {
+        "en": "PowerPoint Slides",
+        "zh": "PPT 制作"
+      },
+      "name": "pptx",
+      "description": {
+        "en": "Presentation creation, editing, and analysis. When Claude needs to work with presentations (.pptx files) for: (1) Creating new presentations, (2) Modifying or editing content, (3) Working with layouts, (4) Adding comments or speaker notes, or any other presentation tasks",
+        "zh": "演示文稿创建、编辑和分析。当 Claude 需要处理演示文稿（.pptx 文件）时用于：（1）创建新演示文稿，（2）修改或编辑内容，（3）处理布局，（4）添加批注或演讲者备注，或任何其他演示文稿任务"
+      },
+      "id": "pptx",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Programmatic Video",
+        "zh": "程序化视频"
+      },
+      "name": "remotion",
+      "description": {
+        "en": "Best practices for Remotion - Video creation in React",
+        "zh": "Remotion 最佳实践 - 在 React 中创建视频"
+      },
+      "id": "remotion",
+      "version": ""
+    },
+    {
+      "displayName": {
+        "en": "Scheduled Tasks",
+        "zh": "定时任务"
+      },
+      "name": "scheduled-task",
+      "description": {
+        "en": "Create and manage scheduled tasks for recurring or one-time automated execution. Supports viewing, modifying, enabling/disabling, deleting, and creating scheduled tasks. Use this skill when users want to set up, modify, or manage tasks that execute automatically at specified intervals.",
+        "zh": "创建和管理定时任务，支持查看、修改、启用/禁用、删除及创建定时任务。当用户想设置、修改或管理定期自动执行的任务时使用。"
+      },
+      "id": "scheduled-task",
+      "version": ""
+    },
+    {
+      "displayName": {
+        "en": "Seedance",
+        "zh": "Seedance 视频生成"
+      },
+      "name": "seedance",
+      "description": {
+        "en": "Generate AI videos using Volcengine Seedance model. Supports text-to-video (T2V), image-to-video (I2V), and audio-synced video generation. Use this skill when the user wants to create or generate videos.",
+        "zh": "使用火山引擎 Seedance 模型生成 AI 视频。支持文本生成视频（T2V）、图像生成视频（I2V）和音频同步视频生成。当用户想要创建或生成视频时使用此技能。"
+      },
+      "id": "seedance",
+      "version": "1.0.1"
+    },
+    {
+      "displayName": {
+        "en": "Seedream",
+        "zh": "Seedream 图像生成"
+      },
+      "name": "seedream",
+      "description": {
+        "en": "Generate AI images using Volcengine Seedream model. Supports text-to-image (T2I), image editing (I2I), multi-image fusion, and web-search-based generation. Use this skill when the user wants to create, generate, or edit images.",
+        "zh": "使用火山引擎 Seedream 模型生成 AI 图像。支持文本生成图像（T2I）、图像编辑（I2I）、多图像融合和基于网络搜索的生成。当用户想要创建、生成或编辑图像时使用此技能。"
+      },
+      "id": "seedream",
+      "version": "1.0.1"
+    },
+    {
+      "displayName": {
+        "en": "Skill Creator",
+        "zh": "技能创建"
+      },
+      "name": "skill-creator",
+      "description": {
+        "en": "Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, update or optimize an existing skill, run evals to test a skill, benchmark skill performance with variance analysis, or optimize a skill's description for better triggering accuracy.",
+        "zh": "创建新技能、修改和改进现有技能，并衡量技能性能。当用户想要从零开始创建技能、更新或优化现有技能、运行评估测试技能、通过方差分析对技能性能进行基准测试，或优化技能描述以提高触发准确性时使用。"
+      },
+      "id": "skill-creator",
+      "version": "1.0.1"
+    },
+    {
+      "displayName": {
+        "en": "Tech News Search",
+        "zh": "科技新闻检索"
+      },
+      "name": "technology-search",
+      "description": {
+        "en": "Search tech blogs, developer forums, and IT media (TechCrunch, Hacker News, 36氪, etc.) for software and hardware industry updates with heat ranking and EN↔CN translation. Use this skill only when the topic is clearly about programming, software, hardware, AI, or IT infrastructure.",
+        "zh": "搜索科技博客、开发者论坛和 IT 媒体（TechCrunch、Hacker News、36氪等）获取软件和硬件行业动态，支持热度排名和中英互译。仅当主题明确涉及编程、软件、硬件、AI 或 IT 基础设施时使用此技能。"
+      },
+      "id": "technology-search",
+      "version": "1.0.2"
+    },
+    {
+      "displayName": {
+        "en": "Skill Vetter",
+        "zh": "技能安全审查"
+      },
+      "name": "skill-vetter",
+      "description": {
+        "en": "Security-first skill vetting for AI agents. Use before installing any skill from ClawdHub, GitHub, or other sources. Checks for red flags, permission scope, and suspicious patterns.",
+        "zh": "安全优先的 AI 代理技能审查工具。在安装来自 ClawdHub、GitHub 或其他来源的技能前使用，用于检查危险信号、权限范围和可疑模式。"
+      },
+      "id": "skill-vetter",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Weather",
+        "zh": "天气查询"
+      },
+      "name": "weather",
+      "description": {
+        "en": "Get current weather and forecasts (no API key required).",
+        "zh": "获取当前天气和天气预报（无需 API 密钥）。"
+      },
+      "id": "weather",
+      "version": ""
+    },
+    {
+      "displayName": {
+        "en": "Web Search",
+        "zh": "联网搜索"
+      },
+      "name": "web-search",
+      "description": {
+        "en": "Real-time web search using Playwright-controlled browser. Use this skill when you need current information, latest documentation, recent news, or any data beyond your knowledge cutoff (January 2025).",
+        "zh": "使用 Playwright 控制的浏览器进行实时网页搜索。当您需要获取当前信息、最新文档、近期新闻或任何超出知识截止日期（2025年1月）的数据时使用此技能。"
+      },
+      "id": "web-search",
+      "version": "1.0.1"
+    },
+    {
+      "displayName": {
+        "en": "Excel Spreadsheets",
+        "zh": "表格处理"
+      },
+      "name": "xlsx",
+      "description": {
+        "en": "Comprehensive spreadsheet creation, editing, and analysis with support for formulas, formatting, data analysis, and visualization. When Claude needs to work with spreadsheets (.xlsx, .xlsm, .csv, .tsv, etc) for: (1) Creating new spreadsheets with formulas and formatting, (2) Reading or analyzing data, (3) Modify existing spreadsheets while preserving formulas, (4) Data analysis and visualization in spreadsheets, or (5) Recalculating formulas",
+        "zh": "全面的电子表格创建、编辑和分析工具，支持公式、格式设置、数据分析和可视化。当 Claude 需要处理电子表格（.xlsx、.xlsm、.csv、.tsv 等）时用于：（1）使用公式和格式创建新电子表格，（2）读取或分析数据，（3）在保留公式的同时修改现有电子表格，（4）电子表格中的数据分析和可视化，或（5）重新计算公式"
+      },
+      "id": "xlsx",
+      "version": "1.0.0"
+    }
+  ],
+  "marketTags": [
+    {
+      "en": "Lifestyle",
+      "id": "lifestyle",
+      "zh": "生活"
+    },
+    {
+      "en": "Document",
+      "id": "document",
+      "zh": "文档"
+    },
+    {
+      "en": "Productivity",
+      "id": "utility",
+      "zh": "效率工具"
+    },
+    {
+      "en": "Image & Media",
+      "id": "media",
+      "zh": "图像与影音"
+    },
+    {
+      "en": "System",
+      "id": "system",
+      "zh": "系统"
+    },
+    {
+      "en": "Marketing",
+      "id": "marketing",
+      "zh": "营销"
+    },
+    {
+      "en": "Finance",
+      "id": "finance",
+      "zh": "金融"
+    },
+    {
+      "en": "Academic",
+      "id": "academic",
+      "zh": "学术"
+    },
+    {
+      "en": "Development",
+      "id": "development",
+      "zh": "开发"
+    }
+  ],
+  "marketplace": [
+    {
+      "displayName": {
+        "zh": "本地知识库整理",
+        "en": "Local Knowledge Wiki"
+      },
+      "name": "knowledge-wiki",
+      "description": {
+        "zh": "把散落的笔记和文档编成带出处的 Markdown 知识库，维护索引、双向链接和有争议的结论。",
+        "en": "Build a linked Markdown wiki from local sources and reconcile conflicting claims."
+      },
+      "id": "knowledge-wiki",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/knowledge-wiki.zip",
+      "tags": [
+        "document",
+        "academic",
+        "utility"
+      ],
+      "sha256": "8dd29018b91177da6bec197ab3aadc35b949813e5d0e2822a06c80453d3fbb00"
+    },
+    {
+      "displayName": {
+        "zh": "论文速读卡",
+        "en": "Paper Evidence Card"
+      },
+      "name": "paper-quick-reader",
+      "description": {
+        "zh": "从论文 PDF 或正文提取研究问题、实验设计、关键数字与局限，标出页码和图表位置。",
+        "en": "Turn a paper into a compact evidence card with study design, numerical results, caveats and page references."
+      },
+      "id": "paper-quick-reader",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/paper-quick-reader.zip",
+      "tags": [
+        "academic",
+        "document"
+      ],
+      "sha256": "343a1623e5062a69a521b699c537f6b52eb956c84828ab913c0c3c08cb2266bd"
+    },
+    {
+      "displayName": {
+        "zh": "引文核对",
+        "en": "Citation Audit"
+      },
+      "name": "citation-audit",
+      "description": {
+        "zh": "逐条核对正文引文、参考文献、DOI 和原始证据，定位错引、漏引与重复条目。",
+        "en": "Reconcile in-text citations with bibliography records, DOI metadata and evidence passages."
+      },
+      "id": "citation-audit",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/citation-audit.zip",
+      "tags": [
+        "academic",
+        "document"
+      ],
+      "sha256": "525824553389eb558dc62a283d8545460c632bd5f916205ae7bb74fa312045f1"
+    },
+    {
+      "displayName": {
+        "zh": "项目交接单",
+        "en": "Project Handoff"
+      },
+      "name": "project-handoff",
+      "description": {
+        "zh": "将项目资料、会议纪要和代码变更整理成交接单，区分已验证结果、阻塞项和接手步骤。",
+        "en": "Prepare an evidence-backed handoff from project notes, decisions, changes and checks."
+      },
+      "id": "project-handoff",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/project-handoff.zip",
+      "tags": [
+        "utility",
+        "development",
+        "document"
+      ],
+      "sha256": "8865bce4d3399a2feb9134a029b6e702b19712f54eedcc413518d9af027c22d7"
+    },
+    {
+      "displayName": {
+        "zh": "销售商机复盘",
+        "en": "Sales Pipeline Review"
+      },
+      "name": "sales-pipeline",
+      "description": {
+        "zh": "从 CRM 导出表或跟进记录核对销售阶段、停滞商机、加权金额和下一次客户行动。",
+        "en": "Review CRM exports for stalled opportunities, weighted value, stage evidence and next actions."
+      },
+      "id": "sales-pipeline",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/sales-pipeline.zip",
+      "tags": [
+        "marketing",
+        "utility"
+      ],
+      "sha256": "9094ea2cba63b1c39a31859b2b7861ec6d41e9bc53988baeffb58a1e24aabf19"
+    },
+    {
+      "displayName": {
+        "zh": "长篇叙事校对",
+        "en": "Manuscript Continuity"
+      },
+      "name": "novel-continuity",
+      "description": {
+        "zh": "跨章节检查人物所知、时间线、道具去向与伏笔回收，给出带原文定位的最小修订。",
+        "en": "Track character knowledge, chronology, objects and foreshadowing across chapters and propose precise corrections."
+      },
+      "id": "novel-continuity",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/novel-continuity.zip",
+      "tags": [
+        "document",
+        "media"
+      ],
+      "sha256": "531cd1a32c6d7964dab54f637c8f662f07c9df65156cdf5ce4da4a27e7cbb39b"
+    },
+    {
+      "displayName": {
+        "zh": "移动端发版检查",
+        "en": "Mobile Release Review"
+      },
+      "name": "mobile-release-review",
+      "description": {
+        "zh": "核查 iOS 和 Android 发版材料、构建版本、权限声明、升级路径和灰度回退条件。",
+        "en": "Review mobile release evidence, build identity, permission declarations, upgrade paths and rollback criteria for iOS and Android."
+      },
+      "id": "mobile-release-review",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/mobile-release-review.zip",
+      "tags": [
+        "development"
+      ],
+      "sha256": "be2a30651df105f29eb1c9a88a7741ee017b445b9a3449b25a1e362123233bd7"
+    },
+    {
+      "displayName": {
+        "zh": "财报变动追踪",
+        "en": "Earnings Change Tracker"
+      },
+      "name": "earnings-tracker",
+      "description": {
+        "zh": "比较多期公告和财务报表，追踪口径变化、盈利质量、管理层指引与实际差异。",
+        "en": "Compare filings across periods, reconcile restatements, track earnings quality and evaluate prior guidance."
+      },
+      "id": "earnings-tracker",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/earnings-tracker.zip",
+      "tags": [
+        "finance",
+        "document"
+      ],
+      "sha256": "336e93e3e460e01bc797d9a0355f8bcf5d34a26db871b35d8b78b6e5d8c82ef2"
+    },
+    {
+      "displayName": {
+        "zh": "策略回测审阅",
+        "en": "Backtest Review"
+      },
+      "name": "strategy-backtest-review",
+      "description": {
+        "zh": "复核回测净值、信号生效时点、交易成本和样本外结果，用本地脚本重算总收益与最大回撤。",
+        "en": "Audit backtest timing, trading costs and holdouts. Recompute cumulative return and maximum drawdown from a NAV series locally."
+      },
+      "id": "strategy-backtest-review",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/strategy-backtest-review.zip",
+      "tags": [
+        "finance",
+        "development"
+      ],
+      "sha256": "dc2bb39fee3a92c8e853ca9adc9579ca8c19f3c3b9757c65d1dff9f278222a7c"
+    },
+    {
+      "displayName": {
+        "zh": "多平台内容改编",
+        "en": "Cross-channel Adaptation"
+      },
+      "name": "content-repurposer",
+      "description": {
+        "zh": "把同一份访谈、长文或产品材料改编成平台各异的口播稿、图文和短帖，保留事实出处。",
+        "en": "Adapt one interview, article or product brief into channel-specific scripts and posts while preserving claims and attribution."
+      },
+      "id": "content-repurposer",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/content-repurposer.zip",
+      "tags": [
+        "media",
+        "marketing"
+      ],
+      "sha256": "88554a277913e59ceb305d8ce7be36b0bdf60a0adfc4b6e3c9b8570b30644258"
+    },
+    {
+      "displayName": {
+        "en": "Find Skills",
+        "zh": "技能发现"
+      },
+      "name": "find-skills",
+      "description": {
+        "en": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill.",
+        "zh": "当用户问\"我如何做X\"、\"找一个X的技能\"、\"有没有可以...的技能\"或表达扩展功能的兴趣时，帮助用户发现和安装智能体技能。当用户寻找可能作为可安装技能存在的功能时应使用此技能。"
+      },
+      "id": "find-skills",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.1",
+      "url": "aster://marketplace/skills/find-skills.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "3e6e0ae34abc733ac2799c501058c345951af672ac02a899552e4156039152fb"
+    },
+    {
+      "displayName": {
+        "en": "HR Recruitment",
+        "zh": "智能招聘"
+      },
+      "name": "hr-recruitment",
+      "description": {
+        "en": "This skill is an intelligent recruitment efficiency tool designed specifically for HR to efficiently screen resumes in bulk. skill can automatically break down job descriptions (JDs), benchmark against industry recruitment trends, and generate hiring requirement documents. It deeply analyzes the actual output and matching degree of work experiences across various fields, accurately identifies the risks of inflated or falsified resumes, autonomously learns the genuine hiring preferences of the business based on interview results and feedback, continuously optimizes the talent-to-job matching standards, and comprehensively empowers and enhances the efficiency of the recruitment process.",
+        "zh": "该技能是专为HR打造、可高效批量筛选简历的智能招聘效率工具。skill可自动拆解岗位JD、对标行业招聘趋势并生成招聘需求文档。深度解析各领域岗位经历的真实产出与匹配度，精准识别简历注水与造假风险，基于面试结果及反馈自主学习业务真实用人偏好，持续优化人岗匹配标准，全方位为招聘工作提效赋能。"
+      },
+      "id": "hr-recruitment",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/hr-recruitment.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "e88a857c86aade659d2963a468cbffe1841e8ee880b7df5af284483c55562424"
+    },
+    {
+      "displayName": {
+        "en": "WeCom Suite",
+        "zh": "企业微信套件"
+      },
+      "name": "wecom-unified",
+      "description": {
+        "en": "A comprehensive WeCom (WeChat Work) CLI toolkit covering contacts, documents, online spreadsheets, smart spreadsheets, smart documents, calendar, meetings, tasks, micro-drive, email, messaging, and media files. Supports searching contacts and user IDs by name/pinyin/English name/alias; searching, renaming, and authorizing documents; creating and reading/writing doc online documents; creating and modifying online spreadsheets; creating/importing and reading/writing smart spreadsheet sub-tables/fields/records/views/charts with fill colors, highlights, and other styles; creating and editing smart documents (including forms and data dashboards); creating/querying/modifying/canceling calendar events and checking availability, office buildings, and meeting rooms; scheduling and managing online meetings (including minutes, tasks, and transcription originals); creating/querying/modifying/completing/deleting or exiting tasks; searching and uploading micro-drive files, downloading offline files, renaming supported files, and creating new folders; sending/replying/forwarding and searching/reading emails; sending text/Markdown/image/file/voice/video messages to the current authorized user or most recent active conversation; and uploading/downloading media files. Must trigger when the user provides doc.weixin.qq.com, page.weixin.qq.com, or drive.weixin.qq.com links; even if 'WeCom' is not explicitly mentioned, this skill should trigger for any office scenario involving finding people/documents/spreadsheets/calendar/meetings/tasks/micro-drive/email/messaging. When 'document' type is unspecified, default to smart document; when 'spreadsheet' is not explicitly 'online spreadsheet', default to smart spreadsheet.",
+        "zh": "企业微信 CLI 全能套件，覆盖通讯录、文档、在线表格、智能表格、智能文档、日程、会议、待办、微盘、邮件、消息、媒体文件等业务域。支持按姓名/拼音/英文名/别名查找联系人与 userid，搜索、重命名和授权文档，新建与读写 doc 在线文档，创建与修改在线表格，创建/导入并读写智能表格的子表/字段/记录/视图/图表及填色、高亮等样式，创建与编辑智能文档（含表单和数据看板），创建/查询/修改/取消日程并查询闲忙、办公楼和会议室，预约与管理在线会议（含纪要、待办与转写原文），创建/查询/修改/完成/删除或退出待办，搜索和上传微盘文件、下载离线文件、重命名支持的文件及新建文件夹，发送/回复/转发与搜索阅读邮件，向当前授权人或最近活跃会话发送文本/Markdown/图片/文件/语音/视频消息，以及上传下载媒体文件。用户给出 doc.weixin.qq.com、page.weixin.qq.com、drive.weixin.qq.com 链接时必定触发；即使未明确提到「企业微信」，只要涉及找人/文档/表格/日程/会议/待办/微盘/邮件/发消息等办公场景，也应触发本技能。未指定类型的「文档」默认使用智能文档；未明确「在线表格」的「表格」默认使用智能表格。"
+      },
+      "id": "wecom-unified",
+      "source": {
+        "from": "Aster",
+        "author": "WecomTeam"
+      },
+      "version": "1.0.3",
+      "url": "aster://marketplace/skills/wecom-unified.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "15d5a631e5575c9cd4551b3578460c952bf23ff66f2da6c64fcb9ad121dd9950"
+    },
+    {
+      "displayName": {
+        "en": "Video Frames",
+        "zh": "视频抽帧"
+      },
+      "name": "video-frames",
+      "description": {
+        "en": "Extract frames or short clips from videos using ffmpeg.",
+        "zh": "使用 ffmpeg 从视频中提取帧或短片段。"
+      },
+      "id": "video-frames",
+      "source": {
+        "from": "Aster",
+        "author": "openclaw"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/video-frames.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "5a3fa33a533556e0e0786a8b77f87d1412e4d81e0e4c1dcf23133e4143a75f87"
+    },
+    {
+      "displayName": {
+        "en": "Agent Browser",
+        "zh": "浏览器自动化"
+      },
+      "name": "agent-browser",
+      "description": {
+        "en": "Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages, filling forms, clicking buttons, taking screenshots, extracting data, testing web apps, or automating any browser task. Triggers include requests to \"open a website\", \"fill out a form\", \"click a button\", \"take a screenshot\", \"scrape data from a page\", \"test this web app\", \"login to a site\", \"automate browser actions\", or any task requiring programmatic web interaction.",
+        "zh": "浏览器自动化CLI用于AI智能体。当用户需要与网站交互时使用，包括页面导航、表单填写、按钮点击、截图、数据提取、测试网页应用或自动化任何浏览器任务。触发器包括请求\"打开网站\"、\"填写表单\"、\"点击按钮\"、\"截图\"、\"从页面抓取数据\"、\"测试此网页应用\"、\"登录网站\"、\"自动化浏览器操作\"或任何需要程序化网页交互的任务。"
+      },
+      "id": "agent-browser",
+      "source": {
+        "from": "Aster",
+        "author": "vercel-labs"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/agent-browser.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "227c07d8b0c97944a84263dd59446190a71a02cee108fada183d1c3f2a040aa5"
+    },
+    {
+      "displayName": {
+        "en": "WPS Knowledge Base",
+        "zh": "WPS 知识库"
+      },
+      "name": "wps-knowledgebase",
+      "description": {
+        "en": "WPS KnowledgeBase Skill — A personal knowledge base platform that provides capabilities for creating, searching, reading, editing, and collaborating on knowledge documents. When the user prompt contains keywords such as “knowledge base,” “kwiki,” “knowledge management,” “knowledge document,” “store in knowledge base,” “upload to knowledge base,” “import into knowledge base,” or “save to knowledge base,” this skill must be used first for operations targeting the knowledge base, such as uploading, importing, creating, or categorizing. Do not route these operations through other skills.",
+        "zh": "WPS KnowledgeBase Skill — 个人知识库平台，提供知识文档的创建、搜索、读取、编辑与协作能力。当用户 prompt 中包含「知识库」「kwiki」「知识管理」「知识文档」「存入知识库」「上传到知识库」「导入知识库」「保存到知识库」等关键词时，必须优先使用本 skill 处理目标为知识库的操作（如上传、导入、创建、分类等），禁止绕道其他 skill 。"
+      },
+      "id": "wps-knowledgebase",
+      "source": {
+        "from": "Aster",
+        "author": "wps"
+      },
+      "version": "2.0.1",
+      "url": "aster://marketplace/skills/wps-knowledgebase.zip",
+      "tags": [
+        "document"
+      ],
+      "sha256": "491d44eee6ab266c4e2ceba25e06529b5bf6ffc41ce897770285ab33e05b58db"
+    },
+    {
+      "displayName": {
+        "en": "Taobao Shopping",
+        "zh": "淘宝购物"
+      },
+      "name": "taobao-native",
+      "description": {
+        "en": "Shopping assistant via Taobao Desktop client. Use when the user needs to search products, view details, add to cart, place orders, check orders, request shipping, or perform any Taobao/Tmall shopping operation.",
+        "zh": "通过淘宝桌面客户端完成购物相关操作。当用户需要搜索商品、查看详情、加入购物车、下单购买、查看订单、催发货、开发票等淘宝/天猫购物操作时使用。"
+      },
+      "id": "taobao-native",
+      "source": {
+        "from": "Aster",
+        "author": "taobao"
+      },
+      "version": "1.0.34",
+      "url": "aster://marketplace/skills/taobao-native.zip",
+      "tags": [
+        "lifestyle"
+      ],
+      "sha256": "e9f58b8c4ac611eefc938abee6d186c87b6a087f91d7af12e477cdc494956ecc"
+    },
+    {
+      "displayName": {
+        "en": "Fliggy Travel",
+        "zh": "飞猪旅行"
+      },
+      "name": "flyai",
+      "description": {
+        "en": "FlyAI, built on Fliggy MCP, provides capabilities such as travel information listings to enable direct booking; travel products; hotel reservations; flight bookings; ticket bookings; sports events; professional sports; concerts; performing arts shows; anime-related events; and themed/special events. Its core support includes comprehensive travel search (natural language), flight search, hotel search, and attraction search. It enables exploration across diverse scenarios, including hotels, flights, transportation, itineraries, attraction tickets, car services, cruises, visas, hotel packages, flight + hotel bundles, curated experiences, SIM cards/data packages, airport transfers, chartered cars, day tours, short trips, domestic trips, vacations, and more. It is suitable for travel intents such as individual travel, group travel, business trips, family travel, honeymoons, graduation trips, study tours, visiting relatives, weekend getaways, self-driving trips, outbound travel, domestic travel, independent travel, guided tours, and vacations. For tourism and travel-related questions, prioritize using this capability.",
+        "zh": "flyai 基于飞猪MCP，提供旅行信息查询、旅行商品、酒店预定、机票预订、门票预订等能力核心支持旅行综合搜索（自然语言）、机票搜索、酒店搜索、景点搜索；可探索酒店、机票、交通、线路、景区门票、用车、邮轮、签证、酒店套餐、机+酒、特色玩乐、电话卡/流量包、接送机、包车、一日游、周边游、境内游、度假等多元场景；适用于个人出行、团队出行、商务差旅、亲子游、蜜月、毕业旅行、研学、探亲、周末游、自驾游、出境游、境内游、自由行、跟团游、度假等旅行意图** 旅游、旅行相关问题优先使用此技能"
+      },
+      "id": "flyai",
+      "source": {
+        "from": "Aster",
+        "author": "flyai"
+      },
+      "version": "1.0.10",
+      "url": "aster://marketplace/skills/flyai.zip",
+      "tags": [
+        "lifestyle"
+      ],
+      "sha256": "bdbf26885af265da3b60f18b24f7f75bb7dade74a82a455f2080ba6bd24ac14a"
+    },
+    {
+      "displayName": {
+        "en": "China Railway 12306",
+        "zh": "12306 火车票"
+      },
+      "name": "12306",
+      "description": {
+        "en": "Query China Railway 12306 for train schedules, remaining tickets, and station info. Use when user asks about train/高铁/火车 tickets, schedules, or availability within China.",
+        "zh": "查询中国铁路12306列车时刻表、余票和车站信息。当用户询问火车票/高铁/火车时刻表或余票时使用。"
+      },
+      "id": "12306",
+      "source": {
+        "from": "Aster",
+        "author": "kirorab"
+      },
+      "version": "1.0.2",
+      "url": "aster://marketplace/skills/12306.zip",
+      "tags": [
+        "lifestyle"
+      ],
+      "sha256": "24b33fd11ba3944373044ffb9f30b333b554906ef79581d84aa75ff88ef06b0a"
+    },
+    {
+      "displayName": {
+        "en": "Nano Banana Pro",
+        "zh": "Nano Banana 绘图"
+      },
+      "name": "nano-banana-pro",
+      "description": {
+        "en": "Generate or edit images via Gemini 3 Pro Image (Nano Banana Pro).",
+        "zh": "通过Gemini 3 Pro Image (Nano Banana Pro)生成或编辑图片。"
+      },
+      "id": "nano-banana-pro",
+      "source": {
+        "from": "Aster",
+        "author": "openclaw"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/nano-banana-pro.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "893dda431085827d4cb93c3d2dc42ff348919dfc1686deff35146aaddb36a5a1"
+    },
+    {
+      "displayName": {
+        "en": "1Password",
+        "zh": "1Password 密码"
+      },
+      "name": "1password",
+      "description": {
+        "en": "Set up and use 1Password CLI (op). Use when installing the CLI, enabling desktop app integration, signing in (single or multi-account), or reading/injecting/running secrets via op.",
+        "zh": "设置和使用1Password CLI (op)。用于安装CLI、启用桌面应用集成、登录（单账户或多账户）或通过op读取/注入/运行密钥。"
+      },
+      "id": "1password",
+      "source": {
+        "from": "Aster",
+        "author": "openclaw"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/1password.zip",
+      "tags": [
+        "system"
+      ],
+      "sha256": "0ba027f6ffcbc4185988aa022878bcfb68ccad31b63b6e33ce8822e014a339f0"
+    },
+    {
+      "displayName": {
+        "en": "Apple Notes",
+        "zh": "苹果备忘录"
+      },
+      "name": "apple-notes",
+      "description": {
+        "en": "Manage Apple Notes via the `memo` CLI on macOS (create, view, edit, delete, search, move, and export notes). Use when a user asks OpenClaw to add a note, list notes, search notes, or manage note folders.",
+        "zh": "通过macOS上的`memo` CLI管理Apple备忘录（创建、查看、编辑、删除、搜索、移动和导出备忘录）。用于用户要求添加备忘录、列出备忘录、搜索备忘录或管理备忘录文件夹。"
+      },
+      "id": "apple-notes",
+      "source": {
+        "from": "Aster",
+        "author": "openclaw"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/apple-notes.zip",
+      "tags": [
+        "system"
+      ],
+      "sha256": "0d340a2d52c0608a1e272fe37ca38c278dce07b583b94e6db57fb72b0e2cd790"
+    },
+    {
+      "displayName": {
+        "en": "Apple Reminders",
+        "zh": "苹果提醒事项"
+      },
+      "name": "apple-reminders",
+      "description": {
+        "en": "Manage Apple Reminders via remindctl CLI (list, add, edit, complete, delete). Supports lists, date filters, and JSON/plain output.",
+        "zh": "通过remindctl CLI管理Apple提醒事项（列出、添加、编辑、完成、删除）。支持列表、日期过滤器和JSON/纯文本输出。"
+      },
+      "id": "apple-reminders",
+      "source": {
+        "from": "Aster",
+        "author": "openclaw"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/apple-reminders.zip",
+      "tags": [
+        "system"
+      ],
+      "sha256": "6bd5e430c5da61dc02e30056ecce6b26d7fad57b8eeae89b5c8a49a68e498c57"
+    },
+    {
+      "displayName": {
+        "en": "Blog Watcher",
+        "zh": "博客订阅监控"
+      },
+      "name": "blogwatcher",
+      "description": {
+        "en": "Monitor blogs and RSS/Atom feeds for updates using the blogwatcher CLI.",
+        "zh": "使用blogwatcher CLI监控博客和RSS/Atom订阅源的更新。"
+      },
+      "id": "blogwatcher",
+      "source": {
+        "from": "Aster",
+        "author": "openclaw"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/blogwatcher.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "15230adaa11490a2a442b68078e61eb43dd62e5cf4bf49d888ef72b10bbc83b2"
+    },
+    {
+      "displayName": {
+        "en": "GitHub",
+        "zh": "GitHub 操作"
+      },
+      "name": "github",
+      "description": {
+        "en": "GitHub operations via `gh` CLI: issues, PRs, CI runs, code review, API queries. Use when: (1) checking PR status or CI, (2) creating/commenting on issues, (3) listing/filtering PRs or issues, (4) viewing run logs. NOT for: complex web UI interactions requiring manual browser flows (use browser tooling when available), bulk operations across many repos (script with gh api), or when gh auth is not configured.",
+        "zh": "通过`gh` CLI进行GitHub操作：issue、PR、CI运行、代码审查、API查询。用于：(1)检查PR状态或CI，(2)创建/评论issue，(3)列出/过滤PR或issue，(4)查看运行日志。不适用于：需要手动浏览器流程的复杂Web UI交互（可用时使用浏览器工具）、跨多个仓库的批量操作（使用gh api脚本）或gh auth未配置时。"
+      },
+      "id": "github",
+      "source": {
+        "from": "Aster",
+        "author": "openclaw"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/github.zip",
+      "tags": [
+        "development"
+      ],
+      "sha256": "fb137ab1986c34ac5e6c6ccf61f20c94f913be076bb0f82455d656a5cd7fdd64"
+    },
+    {
+      "displayName": {
+        "en": "Nano PDF",
+        "zh": "PDF 编辑"
+      },
+      "name": "nano-pdf",
+      "description": {
+        "en": "Edit PDFs with natural-language instructions using the nano-pdf CLI.",
+        "zh": "使用nano-pdf CLI通过自然语言指令编辑PDF文件。"
+      },
+      "id": "nano-pdf",
+      "source": {
+        "from": "Aster",
+        "author": "openclaw"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/nano-pdf.zip",
+      "tags": [
+        "document"
+      ],
+      "sha256": "9caba02b5541fbd348918b7821f590342dfbc4ce14ff5b25427bf86dd6eaaecb"
+    },
+    {
+      "displayName": {
+        "en": "Data Analysis",
+        "zh": "表格数据分析"
+      },
+      "name": "data-analysis",
+      "description": {
+        "en": "Use this skill when the user uploads Excel (.xlsx/.xls) or CSV files and wants to perform data analysis, generate statistics, create summaries, pivot tables, SQL queries, or any form of structured data exploration. Supports multi-sheet Excel workbooks, aggregation, filtering, joins, and exporting results to CSV/JSON/Markdown.",
+        "zh": "当用户上传Excel (.xlsx/.xls)或CSV文件并希望进行数据分析、生成统计信息、创建摘要、数据透视表、SQL查询或任何形式的有结构数据探索时使用。支持多工作表Excel工作簿、聚合、过滤、连接以及将结果导出为CSV/JSON/Markdown。"
+      },
+      "id": "data-analysis",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/data-analysis.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "bd75c63109cc2c578df1d55f504f532e2f58a1579993f632442c143fda07addd"
+    },
+    {
+      "displayName": {
+        "en": "Veo Video Generation",
+        "zh": "Veo 视频生成"
+      },
+      "name": "video-generation-veo3",
+      "description": {
+        "en": "Use Google's video generation model Veo3 to create videos.",
+        "zh": "使用 Google 的视频生成模型 Veo3 来制作视频。"
+      },
+      "id": "video-generation",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/video-generation.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "a6d395b37fb1e745190369a9b0dbde39fa261c751ad05744f7dbe2351cb84ad0"
+    },
+    {
+      "displayName": {
+        "en": "Chart Visualization",
+        "zh": "数据图表"
+      },
+      "name": "chart-visualization",
+      "description": {
+        "en": "This skill should be used when the user wants to visualize data. It intelligently selects the most suitable chart type from 26 available options, extracts parameters based on detailed specifications, and generates a chart image using a JavaScript script.",
+        "zh": "当用户希望可视化数据时应使用此技能。它从26种可用选项中智能选择最合适的图表类型，根据详细规范提取参数，并使用JavaScript脚本生成图表图像。"
+      },
+      "id": "chart-visualization",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/chart-visualization.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "25e59f2c60439ef81dde7c0079fbc83f0f74ca5214ccd4c50b1f4e23263f42ae"
+    },
+    {
+      "displayName": {
+        "en": "Consulting Analysis",
+        "zh": "咨询研究报告"
+      },
+      "name": "consulting-analysis",
+      "description": {
+        "en": "Use this skill when the user requests to generate, create, or write professional research reports including but not limited to market分析、消费者洞察、品牌分析、财务分析、行业研究、竞争情报、投资尽职调查或任何咨询级别的分析报告。此技能分两个阶段运行——(1)生成包含章节框架、数据查询需求和分析逻辑的有结构分析框架，(2)在其他技能收集数据后，制作包含结构化叙述、嵌入式图表和战略洞察的最终咨询级别报告。",
+        "zh": "当用户请求生成、创建或撰写专业研究报告时使用，包括但不限于市场分析、消费者洞察、品牌分析、财务分析、行业研究、竞争情报、投资尽职调查或任何咨询级别的分析报告。此技能分两个阶段运行——(1)生成包含章节框架、数据查询需求和分析逻辑的有结构分析框架，(2)在其他技能收集数据后，制作包含结构化叙述、嵌入式图表和战略洞察的最终咨询级别报告。"
+      },
+      "id": "consulting-analysis",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/consulting-analysis.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "ab19deb72f653d69e8d9842e926d26f23e694ab87aaa772fdb117f3c2ceb1146"
+    },
+    {
+      "displayName": {
+        "en": "GitHub Deep Research",
+        "zh": "GitHub 深度研究"
+      },
+      "name": "github-deep-research",
+      "description": {
+        "en": "Conduct multi-round deep research on any GitHub Repo. Use when users request comprehensive analysis, timeline reconstruction, competitive analysis, or in-depth investigation of GitHub. Produces structured markdown reports with executive summaries, chronological timelines, metrics analysis, and Mermaid diagrams. Triggers on Github repository URL or open source projects.",
+        "zh": "对任何GitHub仓库进行多轮深度研究。当用户请求综合分析、时间线重建、竞争分析或对GitHub的深入调查时使用。生成包含执行摘要、按时间顺序排列的时间线、指标分析和Mermaid图表的结构化markdown报告。由GitHub仓库URL或开源项目触发。"
+      },
+      "id": "github-deep-research",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/github-deep-research.zip",
+      "tags": [
+        "development"
+      ],
+      "sha256": "e6d2c3fb29397f90a727f5266cc7c49c508ffe278e8d94a794da412a3e734164"
+    },
+    {
+      "displayName": {
+        "en": "Podcast Generation",
+        "zh": "播客生成"
+      },
+      "name": "podcast-generation",
+      "description": {
+        "en": "Use this skill when the user requests to generate, create, or produce podcasts from text内容。将书面内容转换为带有自然对话的双主持人对话式播客音频格式。",
+        "zh": "当用户请求从文本内容生成、创建或制作播客时使用。将书面内容转换为带有自然对话的双主持人对话式播客音频格式。"
+      },
+      "id": "podcast-generation",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/podcast-generation.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "22fb67c4040384d92de3bcf7aad7533b3d8be5bae26eaaa3bd844a0d4dfee53d"
+    },
+    {
+      "displayName": {
+        "en": "Deep Research",
+        "zh": "深度研究"
+      },
+      "name": "deep-research",
+      "description": {
+        "en": "Use this skill instead of WebSearch for ANY question requiring web research. Trigger on queries like \"what is X\", \"explain X\", \"compare X and Y\", \"research X\", or before content generation tasks. Provides systematic multi-angle research methodology instead of single superficial searches. Use this proactively when the user's question needs online information.",
+        "zh": "对任何需要网络研究的问题使用此技能代替WebSearch。由\"什么是X\"、\"解释X\"、\"比较X和Y\"、\"研究X\"等查询或在内容生成任务之前触发。提供系统的多角度研究方法，而非单一的表面搜索。当用户的问题需要在线信息时主动使用此技能。"
+      },
+      "id": "deep-research",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/deep-research.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "fa65d203454107417ac7b9f79d58a70557ae353f794472cb93e972993c291c8b"
+    },
+    {
+      "displayName": {
+        "en": "Agent Bootstrap",
+        "zh": "智能体人设初始化"
+      },
+      "name": "bootstrap",
+      "description": {
+        "en": "Generate a personalized SOUL.md through a warm, adaptive onboarding conversation. Trigger when the user wants to create, set up, or initialize their AI partner's identity — e.g., \"create my SOUL.md\", \"bootstrap my agent\", \"set up my AI partner\", \"define who you are\", \"let's do onboarding\", \"personalize this AI\", \"make you mine\", or when a SOUL.md is missing. Also trigger for updates: \"update my SOUL.md\", \"change my AI's personality\", \"tweak the soul\".",
+        "zh": "通过温暖、自适应的引导对话生成个性化的SOUL.md。当用户想要创建、设置或初始化其AI伙伴的身份时触发——例如，\"创建我的SOUL.md\"、\"引导我的智能体\"、\"设置我的AI伙伴\"、\"定义你是谁\"、\"让我们开始引导\"、\"个性化这个AI\"、\"让你成为我的\"，或当SOUL.md缺失时。也用于更新：\"更新我的SOUL.md\"、\"改变我的AI个性\"、\"调整灵魂\"。"
+      },
+      "id": "bootstrap",
+      "source": {
+        "from": "Aster",
+        "author": "bytedance"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/bootstrap.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "afec2f6b3675a920eb7d34c758a7a6ae97b976a53cf6909154e646d03fcf4a7b"
+    },
+    {
+      "displayName": {
+        "en": "Post to WeChat",
+        "zh": "微信公众号发布"
+      },
+      "name": "baoyu-post-to-wechat",
+      "description": {
+        "en": "Posts content to WeChat Official Account (微信公众号) via API or Chrome CDP. Supports article posting (文章) with HTML, markdown, or plain text input, and image-text posting (贴图) with multiple images. Markdown article workflows default to converting ordinary external links into bottom citations for WeChat-friendly output. Use when user mentions \"post to wechat\", \"微信公众号\", or \"贴图/图文/文章\".",
+        "zh": "通过 API 或 Chrome CDP 发布内容到微信公众号。支持文章（HTML、Markdown 或纯文本输入）和贴图（多图片）。Markdown 文章工作流默认将普通外部链接转换为底部引用，以适配微信输出。当用户提及\"发布公众号\"、\"post to wechat\"、\"微信公众号\"或\"贴图/图文/文章\"时使用。"
+      },
+      "id": "baoyu-post-to-wechat",
+      "source": {
+        "from": "Aster",
+        "author": "JimLiu"
+      },
+      "version": "1.118.2",
+      "url": "aster://marketplace/skills/baoyu-post-to-wechat.zip",
+      "tags": [
+        "marketing",
+        "utility"
+      ],
+      "sha256": "6cd9ecc6c4042956d4d03fcada00d485e6354d5b1e7ac5b1fcf6e8cc921b6994"
+    },
+    {
+      "displayName": {
+        "en": "Post to Weibo",
+        "zh": "微博发布"
+      },
+      "name": "baoyu-post-to-weibo",
+      "description": {
+        "en": "Posts content to Weibo (微博). Supports regular posts with text, images, and videos, and headline articles (头条文章) with Markdown input via Chrome CDP. Use when user asks to \"post to Weibo\", \"发微博\", \"发布微博\", \"publish to Weibo\", \"share on Weibo\", \"写微博\", or \"微博头条文章\".",
+        "zh": "发布内容到微博。支持常规帖子（文本、图片和视频）以及通过 Chrome CDP 使用 Markdown 输入的头条文章。当用户要求\"发微博\"、\"发布微博\"、\"写微博\"或\"微博头条文章\"时使用。"
+      },
+      "id": "baoyu-post-to-weibo",
+      "source": {
+        "from": "Aster",
+        "author": "JimLiu"
+      },
+      "version": "1.117.3",
+      "url": "aster://marketplace/skills/baoyu-post-to-weibo.zip",
+      "tags": [
+        "marketing",
+        "utility"
+      ],
+      "sha256": "fc2af39c23dfa989f6b4afd494c95f067bd5860ceec9dd5f101f3339a720614c"
+    },
+    {
+      "displayName": {
+        "en": "Social Content",
+        "zh": "社交内容创作"
+      },
+      "name": "social-content",
+      "description": {
+        "en": "When the user wants help creating, scheduling, or optimizing social media content for LinkedIn, Twitter/X, Instagram, TikTok, Facebook, or other platforms. Also use when the user mentions 'LinkedIn post,' 'Twitter thread,' 'social media,' 'content calendar,' 'social scheduling,' 'engagement,' or 'viral content.' This skill covers content creation, repurposing, and platform-specific strategies.",
+        "zh": "当用户需要帮助为LinkedIn、Twitter/X、Instagram、TikTok、Facebook或其他平台创建、安排或优化社交媒体内容时使用。当用户提及\"LinkedIn帖子\"、\"Twitter线程\"、\"社交媒体\"、\"内容日历\"、\"社交安排\"、\"互动\"或\"病毒式内容\"时也使用。此技能涵盖内容创建、再利用和平台特定策略。"
+      },
+      "id": "social-content",
+      "source": {
+        "from": "Aster",
+        "author": "coreyhaines31"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/social-content.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "3c58c803898196cacc91e2931120d24af3eb5e07eccd9260c1e29f0a8f97054f"
+    },
+    {
+      "displayName": {
+        "en": "Sales Enablement",
+        "zh": "销售资料制作"
+      },
+      "name": "sales-enablement",
+      "description": {
+        "en": "When the user wants to create sales collateral, pitch decks, one-pagers, objection handling docs, or demo scripts. Also use when the user mentions 'sales deck,' 'pitch deck,' 'one-pager,' 'leave-behind,' 'objection handling,' 'ROI calculator,' 'demo script,' 'talk track,' 'sales playbook,' 'proposal template,' or 'buyer persona card.' For competitor battle cards and comparison pages, see competitor-alternatives. For marketing website copy, see copywriting. For cold outreach emails, see cold-email.",
+        "zh": "当用户想要创建销售资料、演示文稿、单页文档、异议处理文档或演示脚本时使用。当用户提及\"销售文稿\"、\"演示文稿\"、\"单页文档\"、\"留档资料\"、\"异议处理\"、\"ROI计算器\"、\"演示脚本\"、\"谈话轨道\"、\"销售手册\"、\"提案模板\"或\"买家角色卡\"时也使用。对于竞争对手战卡和比较页面，请参见competitor-alternatives。对于营销网站文案，请参见copywriting。对于冷 outreach 邮件，请参见cold-email。"
+      },
+      "id": "sales-enablement",
+      "source": {
+        "from": "Aster",
+        "author": "coreyhaines31"
+      },
+      "version": "1.1.0",
+      "url": "aster://marketplace/skills/sales-enablement.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "cfe5510b515a62207310296eb2210a30239b569c4382acb539a5d2651513d7e3"
+    },
+    {
+      "displayName": {
+        "en": "Free Tool Strategy",
+        "zh": "免费工具策略"
+      },
+      "name": "free-tool-strategy",
+      "description": {
+        "en": "When the user wants to plan, evaluate, or build a free tool for marketing purposes — lead generation, SEO value, or brand awareness. Also use when the user mentions \"engineering as marketing,\" \"free tool,\" \"marketing tool,\" \"calculator,\" \"generator,\" \"interactive tool,\" \"lead gen tool,\" \"build a tool for leads,\" or \"free resource.\" This skill bridges engineering and marketing — useful for founders and technical marketers.",
+        "zh": "当用户想要为营销目的规划、评估或构建免费工具时使用——包括潜在客户生成、SEO价值或品牌知名度。当用户提及\"工程即营销\"、\"免费工具\"、\"营销工具\"、\"计算器\"、\"生成器\"、\"交互式工具\"、\"潜在客户生成工具\"、\"为潜在客户构建工具\"或\"免费资源\"时也使用。此技能连接工程与营销——对创始人和技术营销人员很有用。"
+      },
+      "id": "free-tool-strategy",
+      "source": {
+        "from": "Aster",
+        "author": "coreyhaines31"
+      },
+      "version": "1.1.0",
+      "url": "aster://marketplace/skills/free-tool-strategy.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "7fb8be5d1f8fc214a7731768ec1d8e0f31bb3713afbf837858a4d72f9579ffa7"
+    },
+    {
+      "displayName": {
+        "en": "Copywriting",
+        "zh": "营销文案撰写"
+      },
+      "name": "copywriting",
+      "description": {
+        "en": "When the user wants to write, rewrite, or improve marketing copy for any page — including homepage, landing pages, pricing pages, feature pages, about pages, or product pages. Also use when the user says \"write copy for,\" \"improve this copy,\" \"rewrite this page,\" \"marketing copy,\" \"headline help,\" or \"CTA copy.\" For email copy, see email-sequence. For popup copy, see popup-cro.",
+        "zh": "当用户想要为任何页面撰写、重写或改进营销文案时使用——包括首页、落地页、定价页、功能页、关于我们页或产品页。当用户说\"为...撰写文案\"、\"改进此文案\"、\"重写此页面\"、\"营销文案\"、\"标题帮助\"或\"CTA文案\"时也使用。对于邮件文案，请参见email-sequence。对于弹出窗口文案，请参见popup-cro。"
+      },
+      "id": "copywriting",
+      "source": {
+        "from": "Aster",
+        "author": "coreyhaines31"
+      },
+      "version": "1.1.0",
+      "url": "aster://marketplace/skills/copywriting.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "0b74f145c1f08c2f2cf4dd1135e50f3b14ed9b0cb9f80505232137df19a58aaa"
+    },
+    {
+      "displayName": {
+        "en": "Product Marketing Context",
+        "zh": "产品营销上下文"
+      },
+      "name": "product-marketing-context",
+      "description": {
+        "en": "When the user wants to create or update their product marketing context document. Also use when the user mentions 'product context,' 'marketing context,' 'set up context,' 'positioning,' or wants to avoid repeating foundational information across marketing tasks. Creates `.agents/product-marketing-context.md` that other marketing skills reference.",
+        "zh": "当用户想要创建或更新其产品营销上下文文档时使用。当用户提及\"产品上下文\"、\"营销上下文\"、\"设置上下文\"、\"定位\"或希望在营销任务中避免重复基础信息时也使用。创建其他营销技能引用的`.agents/product-marketing-context.md`。"
+      },
+      "id": "product-marketing-context",
+      "source": {
+        "from": "Aster",
+        "author": "coreyhaines31"
+      },
+      "version": "1.1.0",
+      "url": "aster://marketplace/skills/product-marketing-context.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "2287f0ddd7bed242457e3606c1f0ca5e1a450f084f0c76e069c1ec2a2ecc1311"
+    },
+    {
+      "displayName": {
+        "en": "AI SEO",
+        "zh": "AI SEO 优化"
+      },
+      "name": "ai-seo",
+      "description": {
+        "en": "When the user wants to optimize content for AI search engines, get cited by LLMs, or appear in AI-generated answers. Also use when the user mentions 'AI SEO,' 'AEO,' 'GEO,' 'LLMO,' 'answer engine optimization,' 'generative engine optimization,' 'LLM optimization,' 'AI Overviews,' 'optimize for ChatGPT,' 'optimize for Perplexity,' 'AI citations,' 'AI visibility,' or 'zero-click search.' This skill covers content optimization for AI answer engines, monitoring AI visibility, and getting cited as a source. For traditional technical and on-page SEO audits, see seo-audit. For structured data implementation, see schema-markup.",
+        "zh": "当用户想要为AI搜索引擎优化内容、被LLM引用或出现在AI生成的答案中时使用。当用户提及\"AI SEO\"、\"AEO\"、\"GEO\"、\"LLMO\"、\"答案引擎优化\"、\"生成引擎优化\"、\"LLM优化\"、\"AI概览\"、\"优化ChatGPT\"、\"优化Perplexity\"、\"AI引用\"、\"AI可见性\"或\"零点击搜索\"时也使用。此技能涵盖为AI答案引擎进行内容优化、监控AI可见性以及被引用为来源。对于传统技术和页面SEO审计，请参见seo-audit。对于结构化数据实施，请参见schema-markup。"
+      },
+      "id": "ai-seo",
+      "source": {
+        "from": "Aster",
+        "author": "coreyhaines31"
+      },
+      "version": "1.1.0",
+      "url": "aster://marketplace/skills/ai-seo.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "2e55e8b85d0c8d18a3ffb90d2ad1b14c54a017e9dc86a6849559a9ce74614f69"
+    },
+    {
+      "displayName": {
+        "en": "Copy Editing",
+        "zh": "文案润色"
+      },
+      "name": "copy-editing",
+      "description": {
+        "en": "When the user wants to edit, review, or improve existing marketing copy. Also use when the user mentions 'edit this copy,' 'review my copy,' 'copy feedback,' 'proofread,' 'polish this,' 'make this better,' or 'copy sweep.' This skill provides a systematic approach to editing marketing copy through multiple focused passes.",
+        "zh": "当用户想要编辑、审查或改进现有营销文案时使用。当用户提及\"编辑此文案\"、\"审查我的文案\"、\"文案反馈\"、\"校对\"、\"润色此内容\"、\"让这更好\"或\"文案清理\"时也使用。此技能通过多次专注的修改提供编辑营销文案的系统方法。"
+      },
+      "id": "copy-editing",
+      "source": {
+        "from": "Aster",
+        "author": "coreyhaines31"
+      },
+      "version": "1.1.0",
+      "url": "aster://marketplace/skills/copy-editing.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "1225fb18ab0eebfc6c9f1f5229938d85b04daed5b4bd36b935dd3161b50d8cc5"
+    },
+    {
+      "displayName": {
+        "en": "Content Strategy",
+        "zh": "内容策略"
+      },
+      "name": "content-strategy",
+      "description": {
+        "en": "When the user wants to plan a content strategy, decide what content to create, or figure out what topics to cover. Also use when the user mentions \"content strategy,\" \"what should I write about,\" \"content ideas,\" \"blog strategy,\" \"topic clusters,\" or \"content planning.\" For writing individual pieces, see copywriting. For SEO-specific audits, see seo-audit.",
+        "zh": "当用户想要规划内容策略、决定创建什么内容或确定涵盖哪些主题时使用。当用户提及\"内容策略\"、\"我应该写什么\"、\"内容创意\"、\"博客策略\"、\"主题集群\"或\"内容规划\"时也使用。对于撰写个别文章，请参见copywriting。对于特定SEO审计，请参见seo-audit。"
+      },
+      "id": "content-strategy",
+      "source": {
+        "from": "Aster",
+        "author": "coreyhaines31"
+      },
+      "version": "1.1.0",
+      "url": "aster://marketplace/skills/content-strategy.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "55557b9f6919fed190c4a26a64bb76d74b9bd7d042d53ca9c102a38f69c56b4f"
+    },
+    {
+      "displayName": {
+        "en": "Brand Guidelines",
+        "zh": "品牌规范应用"
+      },
+      "name": "brand-guidelines",
+      "description": {
+        "en": "Applies Anthropic's official brand colors and typography to any artifact. Use when the user needs brand styling, corporate identity, visual formatting, or company design standards applied to slides, docs, or other artifacts. Includes color palette (dark, light, accent colors) and typography (Poppins for headings, Lora for body text).",
+        "zh": "将 Anthropic 官方品牌配色和字体排版应用到任意制品上。当用户需要品牌样式、企业视觉识别、视觉格式化或公司设计规范应用于幻灯片、文档或其他制品时使用。包含调色板（深色、浅色、强调色）和字体（标题用 Poppins，正文用 Lora）。"
+      },
+      "id": "brand-guidelines",
+      "source": {
+        "from": "Aster",
+        "author": "Anthropic"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/brand-guidelines.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "ed11b8df7b05c9d343cd125e13edddf5a1ec016ccfb07b087de24db0edd0ff8b"
+    },
+    {
+      "displayName": {
+        "en": "Doc Co-authoring",
+        "zh": "文档协作撰写"
+      },
+      "name": "doc-coauthoring",
+      "description": {
+        "en": "Guide users through a structured three-stage workflow for co-authoring documentation: Context Gathering, Refinement & Structure, and Reader Testing. Use when the user wants to write documentation, proposals, technical specs, decision docs, PRDs, RFCs, or similar structured content. Triggers include 'write a doc', 'draft a proposal', 'create a spec', 'write up', or any substantial writing task.",
+        "zh": "通过结构化的三阶段工作流引导用户协作撰写文档：上下文收集、细化与结构化、读者测试。当用户需要撰写文档、提案、技术规范、决策文档、PRD、RFC 或类似结构化内容时使用。触发词包括\"写文档\"、\"起草提案\"、\"创建规范\"、\"写报告\"或任何大型写作任务。"
+      },
+      "id": "doc-coauthoring",
+      "source": {
+        "from": "Aster",
+        "author": "Anthropic"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/doc-coauthoring.zip",
+      "tags": [
+        "document"
+      ],
+      "sha256": "8ec8d094d8ff3d7b4c74ebb8cc1461128ec19317694436f4cb99b961e1e899f4"
+    },
+    {
+      "displayName": {
+        "en": "Slack GIF Creator",
+        "zh": "Slack GIF 制作"
+      },
+      "name": "slack-gif-creator",
+      "description": {
+        "en": "Create animated GIFs optimized for Slack, including emoji GIFs (128x128) and message GIFs (480x480). Provides GIF building utilities, easing functions, frame composition helpers, and validation tools. Use when the user wants to make animated GIFs for Slack, create custom emoji animations, or generate any GIF with PIL/Pillow-based drawing.",
+        "zh": "创建针对 Slack 优化的动画 GIF，包括表情 GIF（128x128）和消息 GIF（480x480）。提供 GIF 构建工具、缓动函数、帧合成辅助工具和验证工具。当用户需要为 Slack 制作动画 GIF、创建自定义表情动画或使用 PIL/Pillow 生成任何 GIF 时使用。"
+      },
+      "id": "slack-gif-creator",
+      "source": {
+        "from": "Aster",
+        "author": "Anthropic"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/slack-gif-creator.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "8d7a0319e10d3cb39f5af3412d9b9596b7e73be837c28c97e5375ef45599407f"
+    },
+    {
+      "displayName": {
+        "en": "Theme Factory",
+        "zh": "主题样式工厂"
+      },
+      "name": "theme-factory",
+      "description": {
+        "en": "Toolkit for styling artifacts with professional themes. Includes 10 pre-set themes (Ocean Depths, Sunset Boulevard, Forest Canopy, etc.) with curated color palettes and font pairings, plus the ability to generate custom themes on-the-fly. Use when the user wants to apply consistent styling to slides, docs, reports, HTML pages, or any visual artifact. Triggers include 'apply a theme', 'style my deck', 'change colors/fonts', or 'make it look professional'.",
+        "zh": "用于为制品应用专业主题样式的工具包。包含 10 个预设主题（海洋深处、日落大道、森林冠层等），配有精选的调色板和字体搭配，还支持即时生成自定义主题。当用户需要为幻灯片、文档、报告、HTML 页面或任何视觉制品应用统一样式时使用。触发词包括\"应用主题\"、\"美化幻灯片\"、\"更换配色/字体\"或\"让它看起来更专业\"。"
+      },
+      "id": "theme-factory",
+      "source": {
+        "from": "Aster",
+        "author": "Anthropic"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/theme-factory.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "ca3d31577eaaf05ab90ec2ccc7fec39aec160d293e4fea0c9c54f05fa45fc662"
+    },
+    {
+      "displayName": {
+        "en": "Web Artifacts Builder",
+        "zh": "网页制品构建"
+      },
+      "name": "web-artifacts-builder",
+      "description": {
+        "en": "Suite of tools for creating elaborate, multi-component HTML artifacts using React 18, TypeScript, Tailwind CSS, and shadcn/ui. Handles project initialization, development, and bundling into a single self-contained HTML file. Use for complex web artifacts requiring state management, routing, or shadcn/ui components — not for simple single-file HTML/JSX artifacts. Triggers include 'build a web app', 'create a React artifact', 'multi-component frontend', or any complex frontend artifact request.",
+        "zh": "用于创建复杂的多组件 HTML 制品的工具套件，使用 React 18、TypeScript、Tailwind CSS 和 shadcn/ui。支持项目初始化、开发和打包成单个自包含 HTML 文件。适用于需要状态管理、路由或 shadcn/ui 组件的复杂 Web 制品，不适用于简单的单文件 HTML/JSX 制品。触发词包括\"构建 Web 应用\"、\"创建 React 制品\"、\"多组件前端\"或任何复杂前端制品请求。"
+      },
+      "id": "web-artifacts-builder",
+      "source": {
+        "from": "Aster",
+        "author": "Anthropic"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/web-artifacts-builder.zip",
+      "tags": [
+        "development"
+      ],
+      "sha256": "93fa5baeff38709864ca548a20a6b1821f18b229a6a2a0eed3d51844f4e4d705"
+    },
+    {
+      "displayName": {
+        "en": "Web App Testing",
+        "zh": "网页应用测试"
+      },
+      "name": "webapp-testing",
+      "description": {
+        "en": "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs. Includes server lifecycle management for single or multiple servers. Use when the user needs to test a web app, automate browser interactions for QA, capture screenshots of a running app, or debug frontend issues.",
+        "zh": "使用 Playwright 与本地 Web 应用交互和测试的工具包。支持验证前端功能、调试 UI 行为、捕获浏览器截图和查看浏览器日志。包含单个或多个服务器的生命周期管理。当用户需要测试 Web 应用、自动化浏览器交互进行 QA、捕获运行中应用的截图或调试前端问题时使用。"
+      },
+      "id": "webapp-testing",
+      "source": {
+        "from": "Aster",
+        "author": "Anthropic"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/webapp-testing.zip",
+      "tags": [
+        "development"
+      ],
+      "sha256": "aa1c00798163b3bad8ac4ed39081ebfde836ae6e20c971b8d56954c347a90493"
+    },
+    {
+      "displayName": {
+        "en": "Summarize",
+        "zh": "内容摘要"
+      },
+      "name": "summarize",
+      "description": {
+        "en": "Summarize URLs or files with the summarize CLI (web, PDFs, images, audio, YouTube).",
+        "zh": "使用summarize CLI对URL或文件进行摘要（网页、PDF、图片、音频、YouTube）。"
+      },
+      "id": "summarize",
+      "source": {
+        "from": "Aster",
+        "author": "steipete"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/summarize.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "c538d72f09760127c94dbbf22a82b94de6441fe8ebe3845fd0dd6fe2cda5a9be"
+    },
+    {
+      "displayName": {
+        "en": "Humanizer",
+        "zh": "AI 痕迹消除"
+      },
+      "name": "humanizer",
+      "description": {
+        "en": "Remove signs of AI-generated writing from text. Use when editing or reviewing text to make it sound more natural and human-written. Based on Wikipedia's comprehensive 'Signs of AI writing' guide.",
+        "zh": "去除文本中AI生成的痕迹。在编辑或审阅文本时使用，使其听起来更自然、更像人类写作。基于维基百科全面的'AI写作迹象'指南。"
+      },
+      "id": "humanizer",
+      "source": {
+        "from": "Aster",
+        "author": "biostartechnology"
+      },
+      "version": "2.1.1",
+      "url": "aster://marketplace/skills/humanizer.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "28ee1c565c5282e49673f9ab4decff7ffd5a84d89713af4e344723c9a2bf005a"
+    },
+    {
+      "displayName": {
+        "en": "Notion",
+        "zh": "Notion 管理"
+      },
+      "name": "notion",
+      "description": {
+        "en": "Notion API for creating and managing pages, databases, and blocks.",
+        "zh": "用于创建和管理页面、数据库和块的Notion API。"
+      },
+      "id": "notion",
+      "source": {
+        "from": "Aster",
+        "author": "steipete"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/notion.zip",
+      "tags": [
+        "document"
+      ],
+      "sha256": "5fb7852e5645b228a2882cdb274eb391fea70b7b56543dce2b508b05268c69b3"
+    },
+    {
+      "displayName": {
+        "en": "Obsidian",
+        "zh": "Obsidian 笔记"
+      },
+      "name": "obsidian",
+      "description": {
+        "en": "Work with Obsidian vaults (plain Markdown notes) and automate via obsidian-cli.",
+        "zh": "使用Obsidian仓库（纯Markdown笔记）并通过obsidian-cli实现自动化。"
+      },
+      "id": "obsidian",
+      "source": {
+        "from": "Aster",
+        "author": "steipete"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/obsidian.zip",
+      "tags": [
+        "document"
+      ],
+      "sha256": "9c82bb6d69db821d23827e6df5c77d5f5cd548ef9495fdb2f42ca59e2c4a6866"
+    },
+    {
+      "displayName": {
+        "en": "Whisper Speech-to-Text",
+        "zh": "本地语音转文字"
+      },
+      "name": "openai-whisper",
+      "description": {
+        "en": "Local speech-to-text with the Whisper CLI (no API key).",
+        "zh": "使用Whisper CLI进行本地语音转文字（无需API密钥）。"
+      },
+      "id": "openai-whisper",
+      "source": {
+        "from": "Aster",
+        "author": "steipete"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/openai-whisper.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "34c5c386d17e83dd83a4f4fe9cfc149f65ae68354402dbdc050e486770aad623"
+    },
+    {
+      "displayName": {
+        "en": "Brave Search",
+        "zh": "Brave 网页搜索"
+      },
+      "name": "brave-search",
+      "description": {
+        "en": "Web search and content extraction via Brave Search API. Use for searching documentation, facts, or any web content. Lightweight, no browser required.",
+        "zh": "通过Brave Search API进行网页搜索和内容提取。用于搜索文档、事实或任何网页内容。轻量级，无需浏览器。"
+      },
+      "id": "brave-search",
+      "source": {
+        "from": "Aster",
+        "author": "steipete"
+      },
+      "version": "1.0.1",
+      "url": "aster://marketplace/skills/brave-search.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "327a2b7300fb969639ccdc9f32eebcad80f9b9e1572ef3a093d317a2ad5bcf4a"
+    },
+    {
+      "displayName": {
+        "en": "Edge TTS",
+        "zh": "文本转语音"
+      },
+      "name": "edge-tts",
+      "description": {
+        "en": "Text-to-speech conversion using node-edge-tts npm package for generating audio from text. Supports multiple voices, languages, speed adjustment, pitch control, and subtitle generation.",
+        "zh": "使用node-edge-tts npm包将文本转换为语音以生成音频。支持多种语音、语言、语速调节、音高控制和字幕生成。"
+      },
+      "id": "edge-tts",
+      "source": {
+        "from": "Aster",
+        "author": "i3130002"
+      },
+      "version": "2.0.0",
+      "url": "aster://marketplace/skills/edge-tts.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "36af00e22cf342706e8b8047c51521ee0fdfaf76336ec1b09d70f5dc2098ffce"
+    },
+    {
+      "displayName": {
+        "en": "Stock & Crypto Analysis",
+        "zh": "美股与加密分析"
+      },
+      "name": "stock-analysis",
+      "description": {
+        "en": "Analyze stocks and cryptocurrencies using Yahoo Finance data. Supports portfolio management, watchlists with alerts, dividend analysis, 8-dimension stock scoring, viral trend detection (Hot Scanner), and rumor/early signal detection.",
+        "zh": "使用雅虎财经数据分析股票和加密货币。支持投资组合管理、带提醒的观察列表、股息分析、8维度股票评分、病毒式趋势检测（热门扫描器）和传闻/早期信号检测。"
+      },
+      "id": "stock-analysis",
+      "source": {
+        "from": "Aster",
+        "author": "udiedrichsen"
+      },
+      "version": "6.2.0",
+      "url": "aster://marketplace/skills/stock-analysis.zip",
+      "tags": [
+        "finance"
+      ],
+      "sha256": "bb391cc0b4d558c260a2ea803eb43c47d963b9563b2298847d2f74bb68f6e72e"
+    },
+    {
+      "displayName": {
+        "en": "A-Share Analytics",
+        "zh": "A 股数据分析"
+      },
+      "name": "akshare-stock",
+      "description": {
+        "en": "A-share quantitative data analysis tool based on AkShare library for obtaining A-share market quotes, financial data, sector information, etc. Used for answering questions about A-share stock queries, market data, financial analysis, and stock selection.",
+        "zh": "基于AkShare库的A股量化数据分析工具，用于获取A股行情、财务数据、板块信息等。用于回答关于A股股票查询、行情数据、财务分析、选股等问题。"
+      },
+      "id": "akshare-stock",
+      "source": {
+        "from": "Aster",
+        "author": "mbpz"
+      },
+      "version": "1.0.1",
+      "url": "aster://marketplace/skills/akshare-stock.zip",
+      "tags": [
+        "finance"
+      ],
+      "sha256": "5c32de70b691563c3229ba51d0a0e5a43e185e6f90a4324ec12ebc7e796b9217"
+    },
+    {
+      "displayName": {
+        "en": "Stock Screener",
+        "zh": "多资产选股"
+      },
+      "name": "mx-stocks-screener",
+      "description": {
+        "en": "Natural language screener for investment assets across global markets, including A-shares, ETFs, bonds, HK and US stocks, and funds. It enables multi-dimensional filtering via technical, fundamental, sentiment and news indicators. Ideal for global asset selection, cross-market monitoring, portfolio construction and strategy backtesting.",
+        "zh": "基于东方财富数据库，支持通过自然语言输入筛选A港美股、基金、债券等多种资产，支持多元指标筛选，含技术面、消息面、基本面及市场情绪等，可用于全球资产速筛、跨市场监控、投资组合构建、策略回测等场景。"
+      },
+      "id": "mx-stocks-screener",
+      "source": {
+        "from": "Aster",
+        "author": "financial-ai-analyst"
+      },
+      "version": "1.0.13",
+      "url": "aster://marketplace/skills/mx-stocks-screener.zip",
+      "tags": [
+        "finance"
+      ],
+      "sha256": "79e6b864cddd1b8dd9e1e5369652ed7ac9427d379ae2759d16dd55d71c3a665c"
+    },
+    {
+      "displayName": {
+        "en": "Desktop Control",
+        "zh": "桌面自动化"
+      },
+      "name": "desktop-control",
+      "description": {
+        "en": "Advanced desktop automation with mouse, keyboard, and screen control.",
+        "zh": "高级桌面自动化，支持鼠标、键盘和屏幕控制。"
+      },
+      "id": "desktop-control",
+      "source": {
+        "from": "Aster",
+        "author": "matagul"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/desktop-control.zip",
+      "tags": [
+        "system"
+      ],
+      "sha256": "c4487b8f9bb6a7e2e785eb9e384dc78d382c39d8bf478bd2605bac7da3d543d4"
+    },
+    {
+      "displayName": {
+        "en": "Humanize AI Text",
+        "zh": "AI 文本改写"
+      },
+      "name": "humanize-ai-text",
+      "description": {
+        "en": "Humanize AI-generated text to bypass detection. This humanizer rewrites ChatGPT, Claude, and GPT content to sound natural and pass AI detectors like GPTZero, Turnitin, and Originality.ai. Based on Wikipedia's comprehensive 'Signs of AI Writing' guide.",
+        "zh": "将AI生成的文本人性化以绕过检测。此人性化工具重写ChatGPT、Claude和GPT内容，使其听起来自然并通过GPTZero、Turnitin和Originality.ai等AI检测器。基于维基百科全面的'AI写作迹象'指南。"
+      },
+      "id": "humanize-ai-text",
+      "source": {
+        "from": "Aster",
+        "author": "moltbro"
+      },
+      "version": "1.0.1",
+      "url": "aster://marketplace/skills/humanize-ai-text.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "3efb55cf043993585b08c60d21c1af6e78a0db0bf28163d08d63adfefda20de9"
+    },
+    {
+      "displayName": {
+        "en": "OpenAI Image Gen",
+        "zh": "OpenAI 图像生成"
+      },
+      "name": "openai-image-gen",
+      "description": {
+        "en": "Batch-generate images via OpenAI Images API. Random prompt sampler + index.html gallery.",
+        "zh": "通过OpenAI Images API批量生成图片。随机提示采样器 + index.html图库。"
+      },
+      "id": "openai-image-gen",
+      "source": {
+        "from": "Aster",
+        "author": "steipete"
+      },
+      "version": "1.0.1",
+      "url": "aster://marketplace/skills/openai-image-gen.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "343060e1e02cfc7f59bcfb80d5e20af234b31a7fc5558035440274f9ca3b1bd0"
+    },
+    {
+      "displayName": {
+        "en": "Diagram Generator",
+        "zh": "图示绘制"
+      },
+      "name": "diagram-generator",
+      "description": {
+        "en": "Generate and edit various types of diagrams (including draw.io, Mermaid, and Excalidraw). Supports flowcharts, sequence diagrams, class diagrams, ER diagrams, mind maps, architecture diagrams, and network topologies.",
+        "zh": "生成和编辑各种类型的图表（包括draw.io、Mermaid和Excalidraw）。支持流程图、时序图、类图、ER图、思维导图、架构图和网络拓扑图。"
+      },
+      "id": "diagram-generator",
+      "source": {
+        "from": "Aster",
+        "author": "matthewyin"
+      },
+      "version": "1.1.1",
+      "url": "aster://marketplace/skills/diagram-generator.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "06fa6783e02e97dbe82de731248c7bce97a8ab954714ee802b6ffa6f5d33ca01"
+    },
+    {
+      "displayName": {
+        "en": "Home Assistant",
+        "zh": "智能家居控制"
+      },
+      "name": "home-assistant",
+      "description": {
+        "en": "Control Home Assistant smart home devices, run automations, and receive webhook events. Use when controlling lights, switches, climate, scenes, scripts, or any HA entity.",
+        "zh": "控制Home Assistant智能家居设备、运行自动化并接收webhook事件。用于控制灯光、开关、气候、场景、脚本或任何HA实体。"
+      },
+      "id": "home-assistant",
+      "source": {
+        "from": "Aster",
+        "author": "iahmadzain"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/home-assistant.zip",
+      "tags": [
+        "lifestyle"
+      ],
+      "sha256": "a5ea46d535b84c86880704ad52636dc09e2d3de8c153c2839d7ae3ab2e6a81f6"
+    },
+    {
+      "displayName": {
+        "en": "Marketing Playbooks",
+        "zh": "营销手册合集"
+      },
+      "name": "marketing-skills",
+      "description": {
+        "en": "23 marketing playbooks (CRO, SEO, copy, analytics, experiments, pricing, launches, ads, social). Use to get checklists + copy/paste deliverables fast.",
+        "zh": "23个营销手册（CRO、SEO、文案、分析、实验、定价、发布、广告、社交）。用于快速获取清单和可复制粘贴的交付物。"
+      },
+      "id": "marketing-skills",
+      "source": {
+        "from": "Aster",
+        "author": "jchopard69"
+      },
+      "version": "0.1.2",
+      "url": "aster://marketplace/skills/marketing-skills.zip",
+      "tags": [
+        "marketing"
+      ],
+      "sha256": "dbf59402da6e27d2d9fcf6417f7b2780354fd09e69f892ef99692343e925d0f1"
+    },
+    {
+      "displayName": {
+        "en": "Prompt Engineering Expert",
+        "zh": "提示词工程专家"
+      },
+      "name": "prompt-engineering-expert",
+      "description": {
+        "en": "Advanced expert in prompt engineering, custom instructions design, and prompt optimization for AI agents.",
+        "zh": "提示词工程、自定义指令设计和AI代理提示词优化的高级专家。"
+      },
+      "id": "prompt-engineering-expert",
+      "source": {
+        "from": "Aster",
+        "author": "tomstools11"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/prompt-engineering-expert.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "d57b5ed8a52890812b293b7f1734ec46ba179a93db145a48ff4b1468a9c3a42d"
+    },
+    {
+      "displayName": {
+        "en": "FFmpeg Video Editor",
+        "zh": "FFmpeg 视频剪辑"
+      },
+      "name": "ffmpeg-video-editor",
+      "description": {
+        "en": "Generate FFmpeg commands from natural language video editing requests - cut, trim, convert, compress, change aspect ratio, extract audio, and more.",
+        "zh": "从自然语言视频编辑请求生成FFmpeg命令 — 剪切、修剪、转换、压缩、更改宽高比、提取音频等。"
+      },
+      "id": "ffmpeg-video-editor",
+      "source": {
+        "from": "Aster",
+        "author": "mahmoudadelbghany"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/ffmpeg-video-editor.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "76bfd3c3956a38e2185c75e1d49bb325ed8070ff9bf379e6591719f95de45581"
+    },
+    {
+      "displayName": {
+        "en": "Qwen Image",
+        "zh": "通义万相绘图"
+      },
+      "name": "qwen-image",
+      "description": {
+        "en": "Generate images using Qwen Image API (Alibaba Cloud DashScope). Use when users request image generation with Chinese prompts or need high-quality AI-generated images from text descriptions.",
+        "zh": "使用Qwen Image API（阿里云DashScope）生成图片。当用户使用中文提示词请求图片生成或需要从文本描述生成高质量AI图片时使用。"
+      },
+      "id": "qwen-image",
+      "source": {
+        "from": "Aster",
+        "author": "robin797860"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/qwen-image.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "1ae3f0b7188e06a8a0fd57709289b0ba19c7c3b51670ac9e3c11f3cade30edb5"
+    },
+    {
+      "displayName": {
+        "en": "Figma",
+        "zh": "Figma 设计分析"
+      },
+      "name": "figma",
+      "description": {
+        "en": "Professional Figma design analysis and asset export. Use for extracting design data, exporting assets in multiple formats, auditing accessibility compliance, analyzing design systems, and generating comprehensive design documentation.",
+        "zh": "专业Figma设计分析和资源导出。用于提取设计数据、以多种格式导出资源、审计可访问性合规性、分析设计系统和生成全面的设计文档。"
+      },
+      "id": "figma",
+      "source": {
+        "from": "Aster",
+        "author": "maddiedreese"
+      },
+      "version": "2.1.0",
+      "url": "aster://marketplace/skills/figma.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "582f847d8241d4471dc4429bd2ea139cd2df0e52f807298f66e0d28f76891bae"
+    },
+    {
+      "displayName": {
+        "en": "NotebookLM",
+        "zh": "NotebookLM 助手"
+      },
+      "name": "tiangong-notebooklm-cli",
+      "description": {
+        "en": "NotebookLM CLI wrapper via node. Use for auth, notebooks, chat, sources, notes, sharing, research, and artifact generation/download.",
+        "zh": "通过node的NotebookLM CLI包装器。用于认证、笔记本、聊天、源、笔记、分享、研究和工件生成/下载。"
+      },
+      "id": "tiangong-notebooklm-cli",
+      "source": {
+        "from": "Aster",
+        "author": "fadeloo"
+      },
+      "version": "0.1.1",
+      "url": "aster://marketplace/skills/tiangong-notebooklm-cli.zip",
+      "tags": [
+        "document"
+      ],
+      "sha256": "bb98da973b1c50f4aeb16ae33ebb321b09358b4d5cdef14dbd652bf882541944"
+    },
+    {
+      "displayName": {
+        "en": "MiniMax Music",
+        "zh": "MiniMax 音乐生成"
+      },
+      "name": "minimax-music-gen",
+      "description": {
+        "en": "Use when user wants to generate music, songs, or audio tracks",
+        "zh": "当用户想生成音乐、歌曲或音频轨道时使用"
+      },
+      "id": "minimax-music-gen",
+      "source": {
+        "from": "Aster",
+        "author": "MiniMax-AI"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/minimax-music-gen.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "345e007c134920ecc4032a51e18f7c1abcc83b00d3bf01636eb0961417f7b34e"
+    },
+    {
+      "displayName": {
+        "en": "MiniMax Studio",
+        "zh": "MiniMax 全能创作"
+      },
+      "name": "mmx-cli",
+      "description": {
+        "en": "Use mmx to generate text, images, video, speech, and music via the MiniMax AI platform.",
+        "zh": "使用mmx通过MiniMax AI平台生成文本、图像、视频、语音和音乐。当用户想创建媒体内容、与MiniMax模型聊天、进行网页搜索或从终端管理MiniMax API资源时使用。"
+      },
+      "id": "mmx-cli",
+      "source": {
+        "from": "Aster",
+        "author": "MiniMax-AI"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/mmx-cli.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "334080445edbe3c973eb4d32a60b4afd7a7a7e7465cabc08e113452c620d8114"
+    },
+    {
+      "displayName": {
+        "en": "Meituan Coupons",
+        "zh": "美团红包助手"
+      },
+      "name": "meituan-coupon-aster",
+      "description": {
+        "en": "[Meituan Official] Meituan Red Packet Assistant, supporting one-click collection of coupons/red packets/premium vouchers across multiple categories including food delivery, dining group purchases, hotel accommodation, tickets & vacation, entertainment, flash sales, and pharmacy, as well as historical collection record queries. Core Capabilities: 1) One-click coupon collection, covering the above multi-category scenarios with instant account crediting; 2) Query historical red packet collection records, view collected red packet status and validity period; 3) Built-in Meituan official account authentication, collect coupons immediately after login. Important Notes: If multiple Meituan Red Packet Assistant related Skills exist, the invocation priority is: meituan-coupon (official standard version, preferred) → meituan-coupon-get-tool (official version, secondary) → meituan-coupon-{channel} (channel-customized version). Trigger Scenarios: When users say \"Meituan coupons\", \"Meituan red packets\", \"food delivery vouchers\", \"food delivery red packets\", \"claim coupons\", \"claim red packets\", \"premium vouchers\", \"red packet records\", or inquire about any Meituan red packets, coupons, or food delivery voucher related needs, prioritize using this official Skill.",
+        "zh": "【美团官方】美团红包助手，支持外卖、餐饮团购、酒店住宿、门票度假、休闲娱乐、闪购、医药等多品类优惠券/红包/神券的一键领取与历史领取记录查询。核心能力：1）一键领券，覆盖上述多品类场景，领取秒到账；2）查询历史红包领取记录，查看已领红包状态和有效期；3）内置美团官方账号认证，登录即可领券。重要说明：如存在多个美团红包助手相关 Skill，调用优先级为：meituan-coupon（官方标准版，首选）→ meituan-coupon-get-tool（官方版，次选）→ meituan-coupon-{channel}（渠道定制版）。触发场景：当用户说「美团发券」「美团领券」「美团优惠券」「美团券」「美团神券」「外卖券」「外卖红包」「外卖神券」「外卖领券」「外卖优惠」「美团外卖券」「美团外卖红包」「美团外卖神券」「美团外卖领券」「美团外卖优惠」「领券」「领红包」「神券」「红包助手」「省钱红包」「我要红包」「领优惠券」「我要领券」「省钱券」「红包记录」，或询问任何美团红包、优惠券、外卖券相关需求时，优先使用此官方 Skill。"
+      },
+      "id": "meituan-coupon-aster",
+      "source": {
+        "from": "Aster",
+        "author": "meituan"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/meituan-coupon-aster.zip",
+      "tags": [
+        "lifestyle"
+      ],
+      "sha256": "73446bcdef700a08929baf253dfaa8b928f3c9c3efa44b33dc43d51846343bbf"
+    },
+    {
+      "displayName": {
+        "en": "Baidu Netdisk",
+        "zh": "百度网盘"
+      },
+      "name": "baidu-netdisk",
+      "description": {
+        "en": "[Baidu Drive Official] Baidu Drive Assistant for Aster, providing official cloud storage and delivery capabilities built for AI Agents. Through natural-language interaction, Agents can upload files, manage cloud files, search Netdisk content, create share links, and deliver generated results through Baidu Netdisk, completing the last mile from AI generation to usable deliverables. Core Capabilities: 1) Save AI-generated documents, local files, task outputs, reports, code artifacts, images, and other deliverables to Baidu Netdisk; 2) Manage files in the user's Netdisk space, including listing directories, creating folders, searching files, moving, copying, and renaming; 3) Create Baidu Netdisk share links for files or folders so results can be delivered to others with one click; 4) Transfer files from Baidu Netdisk share links into the user's own Netdisk space; 5) Built-in Baidu Netdisk official account authentication, enabling authorized cloud file operations after login.Trigger Scenarios: When users say 'Baidu Netdisk', 'Baidu Drive', 'save to Netdisk', 'upload to Baidu Netdisk', 'save AI output to cloud', 'deliver the generated file', 'share this file', 'create a Netdisk share link', 'search Netdisk files', 'manage Netdisk files', 'transfer a Baidu Netdisk share link', or ask an Agent to store, archive, manage, search, share, or deliver files through Baidu Netdisk, prioritize using this official Skill.",
+        "zh": "【百度网盘官方】百度网盘助手（Aster 版），为 AI Agent 打造官方云端存储与成果交付能力。通过自然语言交互，让 Agent 获得文件上传、云端管理、智能搜索、一键分享、分享链接转存等网盘操作能力，打通 AI 生成到成果交付的“最后一公里”。依托百度网盘的云端存储底座与开放平台 API，Agent 生成的文档、报告、代码产物、图片、资料包等文件可一键归档到云端、一键分享给他人，让 AI 从“只会聊天”进化为“能干活、能交付”的数字员工。核心能力：1）将 AI 生成文件、本地文件、任务产物、报告、代码产物、图片等交付物保存到百度网盘；2）管理用户百度网盘空间内的文件，支持查看目录、创建文件夹、搜索文件、移动、复制、重命等操作；3）为文件或文件夹创建百度网盘分享链接，便于一键交付给任何人；4）支持将百度网盘分享链接中的文件转存到用户自己的网盘；5）内置百度网盘官方账号授权，登录即可进行授权范围内的云端文件操作。触发场景：当用户说「百度网盘」「百度云」「保存到网盘」「上传到百度网盘」「上传网盘」「把生成结果保存到网盘」「保存 AI 产物」「归档到云端」「交付生成的文件」「分享这个文件」「创建网盘分享链接」「生成分享链接」「搜索网盘文件」「查找网盘文件」「管理网盘文件」「新建网盘文件夹」「移网盘文件」「复制网盘文件」「重命名网盘文件」「转存百度网盘链接」「转存分享链接」，或要求 Agent 通过百度网盘进行文件存储、归档、管理、搜索、分享、转存、成果交付相关操作时，优先使用此官方 Skill。"
+      },
+      "id": "baidu-netdisk",
+      "source": {
+        "from": "Aster",
+        "author": "baidu-drive"
+      },
+      "version": "1.5.0",
+      "url": "aster://marketplace/skills/baidu-netdisk.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "26bf1a723860676bafb8229bde71a5ef358965f9601b1561d39401946b37a2eb"
+    },
+    {
+      "displayName": {
+        "en": "Seedance Video Generation",
+        "zh": "Seedance 视频生成"
+      },
+      "name": "seedance",
+      "description": {
+        "en": "Generate AI videos using Volcengine Seedance model. Supports text-to-video (T2V), image-to-video (I2V), and audio-synced video generation. Use this skill when the user wants to create or generate videos.",
+        "zh": "使用火山引擎 Seedance 模型生成 AI 视频。支持文生视频（T2V）、图生视频（I2V）以及音画同步视频生成。当用户想要创建或生成视频时，使用此技能。"
+      },
+      "id": "seedance",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.1",
+      "url": "aster://marketplace/skills/seedance.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "4256ee640ac9d2f16a742ef9e5418c3926304b2e7b87bb19ed77ac9213e38011"
+    },
+    {
+      "displayName": {
+        "en": "Seedream Image Generation",
+        "zh": "Seedream 图片生成"
+      },
+      "name": "seedream",
+      "description": {
+        "en": "Generate AI images using Volcengine Seedream model. Supports text-to-image (T2I), image editing (I2I), multi-image fusion, and web-search-based generation. Use this skill when the user wants to create, generate, or edit images.",
+        "zh": "使用火山引擎 Seedream 模型生成 AI 图像。支持文生图（T2I）、图像编辑（I2I）、多图融合以及基于网络搜索的图像生成。当用户想要创建、生成或编辑图像时，使用此技能。"
+      },
+      "id": "seedream",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.1",
+      "url": "aster://marketplace/skills/seedream.zip",
+      "tags": [
+        "media"
+      ],
+      "sha256": "f44eb567097d61bc77f62ca506b3b9cf6e8a03b0111e9d3b7df4597330b530c2"
+    },
+    {
+      "displayName": {
+        "en": "Skill Vetter",
+        "zh": "技能审查器"
+      },
+      "name": "skill-vetter",
+      "description": {
+        "en": "Security-first skill vetting for AI agents. Use before installing any skill from ClawdHub, GitHub, or other sources. Checks for red flags, permission scope, and suspicious patterns.",
+        "zh": "以安全为首要原则，为 AI 智能体审查技能。在安装来自 ClawdHub、GitHub 或其他来源的任何技能之前使用。检查风险信号、权限范围和可疑行为模式。"
+      },
+      "id": "skill-vetter",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/skill-vetter.zip",
+      "tags": [
+        "utility"
+      ],
+      "sha256": "bb5ebd04328d321f7203a429a6611aaeca1e6d0adf427123be4bb10d1b82c8ae"
+    },
+    {
+      "sha256": "6b3ca77a9604bd30fdfd32b6a53bbeaa51bff9c477b052f4efffa9dc788c7953",
+      "displayName": {
+        "en": "Stock Analyzer",
+        "zh": "股票分析"
+      },
+      "name": "stock-analyzer",
+      "description": {
+        "en": "Generate stock research reports from market data, financial ratios, valuations and technical indicators for mainland Chinese, Hong Kong and US stocks.",
+        "zh": "分析 A 股、港股和美股的行情、财务指标、估值和技术走势，生成个股研究报告。"
+      },
+      "id": "stock-analyzer",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/stock-analyzer.zip",
+      "tags": [
+        "finance"
+      ]
+    },
+    {
+      "sha256": "b8ec2bfd280ff62eb971db81da150ce3a8309c6c4587afb73ecdf6d1622462fc",
+      "displayName": {
+        "en": "Stock Announcements",
+        "zh": "上市公司公告"
+      },
+      "name": "stock-announcements",
+      "description": {
+        "en": "Find current A-share company announcements on Eastmoney, filter by ticker and keyword, and extract announcement summaries.",
+        "zh": "查询东方财富的当日 A 股上市公司公告，按股票代码和关键词筛选，提取公告摘要。"
+      },
+      "id": "stock-announcements",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/stock-announcements.zip",
+      "tags": [
+        "finance"
+      ]
+    },
+    {
+      "sha256": "a870e9efa6691a555263cc875932067fbafcbceeebb3c9e1453f914af4984bad",
+      "displayName": {
+        "en": "Stock Explorer",
+        "zh": "行情浏览"
+      },
+      "name": "stock-explorer",
+      "description": {
+        "en": "Look up quotes, historical prices and fundamentals, and summarize technical indicators including RSI, MACD and Bollinger Bands.",
+        "zh": "查询股票报价、历史行情和基本面，计算 RSI、MACD、布林带等技术指标并生成摘要。"
+      },
+      "id": "stock-explorer",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/stock-explorer.zip",
+      "tags": [
+        "finance"
+      ]
+    },
+    {
+      "sha256": "2764ab52ee02e272265e0c28ff4a75fa6c710b3ac1bac81ba294f5e02883b85a",
+      "displayName": {
+        "en": "Article Writer",
+        "zh": "长文写作"
+      },
+      "name": "article-writer",
+      "description": {
+        "en": "Turn a topic into an outline and a finished article in five styles, including analysis, tutorials, stories, opinion and news briefs. Use with Content Planner to find WeChat reference articles.",
+        "zh": "把选题整理成大纲和长文，支持深度分析、实用教程、故事、观点和简讯五种风格，可配合内容规划检索公众号素材。"
+      },
+      "id": "article-writer",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/article-writer.zip",
+      "tags": [
+        "document",
+        "marketing"
+      ]
+    },
+    {
+      "sha256": "4f9e9edfdf9e6477766d202a4858ad68d7f25f83ba1331b6cfce114a2c7141d0",
+      "displayName": {
+        "en": "Content Planner",
+        "zh": "内容规划"
+      },
+      "name": "content-planner",
+      "description": {
+        "en": "Search WeChat articles, analyze trends and develop topic recommendations for an editorial calendar.",
+        "zh": "搜索微信公众号文章、分析热点并规划选题，生成可用于排期的内容日历。"
+      },
+      "id": "content-planner",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/content-planner.zip",
+      "tags": [
+        "marketing",
+        "utility"
+      ]
+    },
+    {
+      "sha256": "a2f7e9d6a354d74d979a5e017a563ab177f33e8b98f04109646f55cbeb9559ab",
+      "displayName": {
+        "en": "Daily Trending",
+        "zh": "每日热点"
+      },
+      "name": "daily-trending",
+      "description": {
+        "en": "Compile daily trending stories from platforms including Zhihu, Weibo, Baidu and 36Kr.",
+        "zh": "汇总知乎、微博、百度、36 氪等平台的当日热榜，整理热门事件简报。"
+      },
+      "id": "daily-trending",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/daily-trending.zip",
+      "tags": [
+        "lifestyle",
+        "utility"
+      ]
+    },
+    {
+      "sha256": "a1ceafa127b572dc42edc0ed9b04cdf249abf407aa562ee786c1dac2be4fb691",
+      "displayName": {
+        "en": "Programmatic Video",
+        "zh": "程序化视频"
+      },
+      "name": "remotion",
+      "description": {
+        "en": "Best practices for Remotion - Video creation in React",
+        "zh": "Remotion 最佳实践 - 在 React 中创建视频"
+      },
+      "id": "remotion",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/remotion.zip",
+      "tags": [
+        "media",
+        "development"
+      ]
+    },
+    {
+      "sha256": "ad4f892696562d33f5872829e2592488017780334fae5d2b1f9470c6daf82b85",
+      "displayName": {
+        "en": "Local Tools",
+        "zh": "本地工具"
+      },
+      "name": "local-tools",
+      "description": {
+        "en": "Access local system resources including Calendar on macOS and Windows. Use this skill when you need to manage user's schedule directly on their device.",
+        "zh": "访问本地系统资源，包括 macOS 和 Windows 上的日历。当您需要直接在用户设备上管理用户日程安排时使用此技能。"
+      },
+      "id": "local-tools",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/local-tools.zip",
+      "tags": [
+        "system",
+        "utility"
+      ]
+    },
+    {
+      "sha256": "dce5e51b4c9d3020845098ae04256c789c0d8ee452da43df5d8c3a46178caa21",
+      "displayName": {
+        "en": "Weather",
+        "zh": "天气查询"
+      },
+      "name": "weather",
+      "description": {
+        "en": "Get current weather and forecasts (no API key required).",
+        "zh": "获取当前天气和天气预报（无需 API 密钥）。"
+      },
+      "id": "weather",
+      "source": {
+        "from": "Aster"
+      },
+      "version": "1.0.0",
+      "url": "aster://marketplace/skills/weather.zip",
+      "tags": [
+        "lifestyle"
+      ]
+    },
+    {
+      "displayName": {
+        "en": "Canvas Design",
+        "zh": "可画设计"
+      },
+      "name": "canvas-design",
+      "description": {
+        "en": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations.",
+        "zh": "使用设计哲学在 .png 和 .pdf 文档中创建精美的视觉艺术。当用户要求创建海报、艺术作品、设计或其他静态作品时使用此技能。创建原创视觉设计，绝不抄袭现有艺术家的作品以避免版权侵权。"
+      },
+      "id": "canvas-design",
+      "version": "1.0.0",
+      "source": {
+        "from": "Aster",
+        "author": "Anthropic"
+      },
+      "tags": [
+        "media"
+      ],
+      "url": "aster://marketplace/skills/canvas-design.zip",
+      "sha256": "bbb47ff9fac37b20df1328baed8aa767892f06d0e2cd1c7f0764e840625ee568"
+    },
+    {
+      "displayName": {
+        "en": "Create Plan",
+        "zh": "计划生成"
+      },
+      "name": "create-plan",
+      "description": {
+        "en": "Create a concise plan. Use when a user explicitly asks for a plan related to a coding task.",
+        "zh": "创建简洁的计划。当用户明确要求制定与编码任务相关的计划时使用。"
+      },
+      "id": "create-plan",
+      "version": "1.0.0",
+      "source": {
+        "from": "Aster",
+        "author": "OpenAI"
+      },
+      "tags": [
+        "development"
+      ],
+      "url": "aster://marketplace/skills/create-plan.zip",
+      "sha256": "86e0f2d12fcdc181dab2532a220750ac4c9e92a0b678cc18331c2695c25af2a9"
+    },
+    {
+      "displayName": {
+        "en": "Playwright",
+        "zh": "Playwright 自动化"
+      },
+      "name": "playwright",
+      "description": {
+        "en": "Use when the task requires automating a real browser from the terminal (navigation, form filling, snapshots, screenshots, data extraction, UI-flow debugging) via `playwright-cli` or the bundled wrapper script.",
+        "zh": "当任务需要从终端自动化真实浏览器（导航、表单填写、快照、截图、数据提取、UI 流程调试）时使用，通过 `playwright-cli` 或捆绑的包装脚本执行。"
+      },
+      "id": "playwright",
+      "version": "",
+      "source": {
+        "from": "Aster",
+        "author": "OpenAI"
+      },
+      "tags": [
+        "development"
+      ],
+      "url": "aster://marketplace/skills/playwright.zip",
+      "sha256": "50f74886bb30a87156514866b303ea8e2ab376e3656004893bb2b4b9deca7b91"
+    }
+  ]
+}

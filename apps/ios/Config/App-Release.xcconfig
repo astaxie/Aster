@@ -1,0 +1,2 @@
+#include? "../Pods/Target Support Files/Pods-Aster/Pods-Aster.release.xcconfig"
+#include "Shared.xcconfig"

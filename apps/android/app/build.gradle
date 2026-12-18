@@ -1,0 +1,189 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+def localConfig = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { localConfig.load(it) }
+def setting = { String name ->
+    (localConfig.getProperty(name) ?: providers.gradleProperty(name).getOrElse('')).trim()
+}
+def buildOption = { String name, String fallback ->
+    providers.gradleProperty(name).getOrElse(fallback)
+}
+def quoted = { value -> '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"' }
+def internalBuild = gradle.ext.asterBuildMode == 'internal'
+
+def testApiOrigin = setting('ASTER_TEST_API_ORIGIN') ?: 'https://example.invalid'
+def originError = 'ASTER_TEST_API_ORIGIN must be an HTTPS origin without credentials, path, query or fragment'
+def origin
+try {
+    origin = new URI(testApiOrigin).parseServerAuthority()
+} catch (URISyntaxException ignored) {
+    throw new GradleException(originError)
+}
+if (origin.scheme != 'https' || !origin.host || origin.rawUserInfo != null ||
+        origin.rawPath || origin.rawQuery != null || origin.rawFragment != null ||
+        origin.port == 0 || origin.port > 65535) {
+    throw new GradleException(originError)
+}
+
+// Channels can opt out of subscription checkout with -Paster.subscriptions.enabled=false.
+def subscriptionsEnabled = buildOption('aster.subscriptions.enabled', 'true') == 'true'
+
+def licenseAssets = layout.buildDirectory.dir('generated/asterLicenseAssets')
+def copyLicenseAssets = tasks.register('copyLicenseAssets', Sync) {
+    from(rootProject.file('LICENSE'), rootProject.file('NOTICE'))
+    into(licenseAssets)
+}
+tasks.named('preBuild').configure { dependsOn(copyLicenseAssets) }
+
+android {
+    sourceSets.main.assets.srcDir(licenseAssets)
+    sourceSets.main.java.srcDir(subscriptionsEnabled ? 'src/wechat/java' : 'src/noCheckout/java')
+    if (subscriptionsEnabled) sourceSets.androidTest.java.srcDir('src/wechatAndroidTest/java')
+    namespace 'com.example.aster'
+    compileSdk 36
+    buildTypes {
+        debug {
+            buildConfigField 'String', 'API_ENVIRONMENT', '"production"'
+        }
+        release {
+            buildConfigField 'String', 'API_ENVIRONMENT', '"production"'
+        }
+    }
+    defaultConfig {
+        applicationId 'com.example.aster'
+        buildConfigField 'boolean', 'SUBSCRIPTIONS_ENABLED', subscriptionsEnabled.toString()
+        buildConfigField 'String', 'WECHAT_TEST_APP_ID', quoted(subscriptionsEnabled && internalBuild ? setting('ASTER_WECHAT_TEST_APP_ID') : '')
+        buildConfigField 'String', 'TEST_API_ORIGIN', quoted(testApiOrigin)
+        buildConfigField 'String', 'MODEL_ICON_CATALOG_PATH', quoted(setting('ASTER_MODEL_ICON_CATALOG_PATH'))
+        buildConfigField 'String', 'EXPERT_AVATAR_CATALOG_PATH', quoted(setting('ASTER_EXPERT_AVATAR_CATALOG_PATH'))
+        minSdk 24
+        targetSdk 36
+        versionCode 8
+        versionName '1.0.2'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        buildConfigField 'String', 'TERMS_URL', quoted(setting('ASTER_TERMS_URL') ?: 'https://aster.thinkinai.xyz/terms')
+        buildConfigField 'String', 'PRIVACY_URL', quoted(setting('ASTER_PRIVACY_URL') ?: 'https://aster.thinkinai.xyz/privacy')
+        buildConfigField 'String', 'THIRD_PARTY_SHARING_URL', quoted(setting('ASTER_THIRD_PARTY_SHARING_URL') ?: 'https://aster.thinkinai.xyz/privacy')
+        buildConfigField 'String', 'PERSONAL_INFORMATION_URL', quoted(setting('ASTER_PERSONAL_INFORMATION_URL') ?: 'https://aster.thinkinai.xyz/privacy')
+        // Internal builds override these values from the private extension.
+        buildConfigField 'boolean', 'RLOG_ENABLED', 'false'
+        buildConfigField 'String', 'RLOG_CHANNEL', '"unknown"'
+        buildConfigField 'boolean', 'UMENG_ENABLED', 'false'
+        buildConfigField 'String', 'UMENG_APP_KEY', '""'
+        buildConfigField 'String', 'UMENG_CHANNEL', '"official"'
+        manifestPlaceholders.umengIntegrationScheme = 'aster-umeng-disabled'
+    }
+    buildFeatures { buildConfig true; compose true }
+    packagingOptions {
+        jniLibs { useLegacyPackaging true }
+    }
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    kotlinOptions { jvmTarget = '1.8' }
+}
+
+if (internalBuild) apply from: file(gradle.ext.asterAppExtension)
+
+// Apply after the private extension so its defaults cannot override the channel.
+def releaseChannel = buildOption('aster.channel', 'official').trim()
+if (!(releaseChannel ==~ /[a-z][a-z0-9_-]*/)) {
+    throw new GradleException('aster.channel must contain lowercase letters, digits, underscores or hyphens')
+}
+android.defaultConfig.buildConfigField 'String', 'UMENG_CHANNEL', quoted(releaseChannel)
+// Rlog consumes the explicit package channel; public builds remain disabled.
+android.defaultConfig.buildConfigField 'String', 'RLOG_CHANNEL', quoted(releaseChannel)
+if (buildOption('aster.analytics.disabled', 'false') == 'true') {
+    android.defaultConfig.buildConfigField 'boolean', 'RLOG_ENABLED', 'false'
+}
+
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def checkoutSources = subscriptionsEnabled ? 'wechat' : 'noCheckout'
+    variant.sources.manifests.addStaticManifestFile("src/${checkoutSources}/AndroidManifest.xml")
+}
+
+android.applicationVariants.all { variant ->
+    if (variant.buildType.name == 'release') {
+        variant.outputs.all { output ->
+            output.outputFileName = "Aster-${variant.versionName}-${variant.versionCode}-${releaseChannel}-release.apk"
+        }
+        tasks.register('packageChannelRelease') {
+            dependsOn 'assembleRelease'
+            doLast {
+                if (!internalBuild || !variant.signingReady) {
+                    throw new GradleException('Channel packages require an internal build with release signing configured')
+                }
+                def destination = layout.buildDirectory.dir("distributions/${releaseChannel}").get().asFile
+                def expectedSigner = project.ext.properties['asterReleaseSignerSha256']
+                if (!(expectedSigner ==~ /[a-f0-9]{64}/)) {
+                    throw new GradleException('Internal extension must provide the official release certificate SHA-256')
+                }
+                variant.outputs.each { output ->
+                    def verification = new com.android.apksig.ApkVerifier.Builder(output.outputFile).build().verify()
+                    def signers = verification.signerCertificates.collect { certificate ->
+                        java.security.MessageDigest.getInstance('SHA-256').digest(certificate.encoded).encodeHex().toString()
+                    }
+                    if (!verification.verified || signers != [expectedSigner]) {
+                        throw new GradleException("Release APK signature verification failed for ${output.outputFile.name}: expected ${expectedSigner}, got ${signers}")
+                    }
+                }
+                variant.outputs.each { output ->
+                    copy {
+                        from output.outputFile
+                        into destination
+                    }
+                    logger.lifecycle("Release APK: ${new File(destination, output.outputFileName)}")
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    // Compatible with the project's AGP 8.9 / compileSdk 36 toolchain.
+    implementation platform('androidx.compose:compose-bom:2025.03.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'androidx.activity:activity-ktx:1.10.1'
+    implementation 'androidx.lifecycle:lifecycle-process:2.8.3'
+    implementation 'io.noties.markwon:core:4.6.2'
+    implementation('io.noties.markwon:syntax-highlight:4.6.2') {
+        exclude group: 'org.jetbrains', module: 'annotations-java5'
+    }
+    implementation('io.noties:prism4j:2.0.0') {
+        exclude group: 'org.jetbrains', module: 'annotations-java5'
+    }
+    annotationProcessor 'io.noties:prism4j-bundler:2.0.0'
+    implementation 'io.noties.markwon:ext-tables:4.6.2'
+    implementation 'io.noties.markwon:ext-latex:4.6.2'
+    implementation 'io.noties.markwon:inline-parser:4.6.2'
+    implementation 'com.squareup.okhttp3:okhttp:4.9.3'
+    if (subscriptionsEnabled) implementation 'com.tencent.mm.opensdk:wechat-sdk-android:6.8.40'
+    // Umeng shared foundation (declared once) and U-APM.
+    implementation 'com.umeng.umsdk:common:9.9.10'
+    implementation 'com.umeng.umsdk:asms:1.8.7.2'
+    implementation 'com.umeng.umsdk:apm:2.1.0'
+    implementation project(':auth-api')
+    implementation(project(':auth')) {
+        // The account SDK bundles Firebase Analytics via firebase-core, but this
+        // app does not use it. Keep Firebase Auth for the SDK's login classes.
+        exclude group: 'com.google.firebase', module: 'firebase-core'
+    }
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20231013'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

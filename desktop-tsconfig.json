@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "CommonJS",
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "noImplicitAny": true,
+    "sourceMap": true,
+    "baseUrl": ".",
+    "outDir": "dist-desktop",
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "paths": {
+      "@shared/*": [
+        "src/shared/*"
+      ],
+      "*": [
+        "node_modules/*"
+      ],
+      "@desktop/*": ["src/main/desktop/*"],
+      "@desktop": [
+        "src/main/desktop/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/main",
+    "src/common",
+    "src/shared"
+  ],
+  "exclude": [
+    "src/**/*.test.*",
+    "src/**/*.spec.*"
+  ]
+}

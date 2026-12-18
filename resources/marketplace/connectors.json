@@ -1,0 +1,778 @@
+{
+  "categories": [
+    {
+      "id": "all",
+      "name_zh": "全部",
+      "name_en": "All"
+    },
+    {
+      "id": "developer",
+      "name_zh": "开发工具",
+      "name_en": "Dev Tools"
+    },
+    {
+      "id": "productivity",
+      "name_zh": "效率工具",
+      "name_en": "Productivity"
+    },
+    {
+      "id": "knowledge",
+      "name_zh": "知识笔记",
+      "name_en": "Knowledge & Notes"
+    },
+    {
+      "id": "finance",
+      "name_zh": "金融投研",
+      "name_en": "Financial Research"
+    },
+    {
+      "id": "data-api",
+      "name_zh": "数据 & API",
+      "name_en": "Data & API"
+    }
+  ],
+  "servers": [
+    {
+      "id": "tdx",
+      "name": "Tongdaxin",
+      "name_zh": "通达信",
+      "icon": "connector-icons/tdx.png",
+      "description_zh": "通过通达信查询股票行情、条件选股、研报、公告和宏观数据。",
+      "description_en": "Look up market data, screen stocks, and explore research reports, announcements and macroeconomic data with Tongdaxin.",
+      "category": "finance",
+      "transportType": "http",
+      "url": "https://txmcp.tdx.com.cn:3001/txmcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "帮我查贵州茅台（600519）最近的研究报告",
+        "筛选市盈率低于 20、净资产收益率高于 15% 的 A 股",
+        "查询近期宏观经济政策动向",
+        "对比三家半导体行业公司的基本面数据"
+      ],
+      "examples_en": [
+        "Find recent research reports on Kweichow Moutai (600519).",
+        "Screen A-shares with a P/E below 20 and ROE above 15%.",
+        "Summarize recent macroeconomic policy developments.",
+        "Compare the fundamentals of three semiconductor companies."
+      ]
+    },
+    {
+      "id": "connector-wecom",
+      "name": "WeCom",
+      "name_zh": "企业微信",
+      "icon": "connector-icons/connector-wecom.png",
+      "description_zh": "用企业邮箱跟进客户来信，在微盘里查找团队文件。交接工作时可以建文档、分派待办，开会前可以查同事和会议室的空闲时间。",
+      "description_en": "Follow up on customer email and find shared files in WeDrive. Create handover documents, assign tasks, and check when colleagues and meeting rooms are free.",
+      "category": "productivity",
+      "transportType": "skill",
+      "examples_zh": [
+        "帮我整理下最新一周AI资讯，通过企业微信消息发送给我自己",
+        "根据最近一周我与客户沟通的企业微信邮件和会议，生成给客户的演示文稿",
+        "新建一份《门店交接班记录》，留出当班异常、待办事项和接班人三个栏目"
+      ],
+      "examples_en": [
+        "Summarize the latest AI news from the past week and send it to me in a WeCom message.",
+        "Create a presentation for the client based on my WeCom emails and meetings with them over the past week.",
+        "Create a store shift handover document with fields for incidents, outstanding tasks, and the person taking over."
+      ]
+    },
+    {
+      "id": "connector-feishu",
+      "name": "Feishu",
+      "name_zh": "飞书",
+      "icon": "connector-icons/connector-feishu.png",
+      "description_zh": "在飞书群聊、云文档和知识库里查找资料，用日历安排会议、用待办跟进分工，还可以从多维表格里汇总项目进展。",
+      "description_en": "Find answers in Feishu chats, docs, and wikis. Plan meetings around your calendar, track assignments in Tasks, and pull project updates from Base.",
+      "category": "productivity",
+      "transportType": "skill",
+      "examples_zh": [
+        "昨天项目群里敲定了哪些上线事项？把结论和对应的消息链接列给我",
+        "查一下知识库里的差旅报销指南，报销住宿费要准备哪些凭证？",
+        "看看我下周的日历，找两个能开半小时评审会的上午时段",
+        "按负责人统计缺陷跟踪表里还没关闭的问题，把已经逾期的单独列出来"
+      ],
+      "examples_en": [
+        "What did the project chat decide about the launch yesterday? List each decision with a link to the message.",
+        "Check the travel policy in our wiki. Which receipts do I need for a hotel reimbursement?",
+        "Find two mornings next week when I have a free half hour for a review meeting.",
+        "Group the open issues in our bug tracker by owner and list the overdue ones separately."
+      ]
+    },
+    {
+      "id": "connector-dingtalk",
+      "name": "DingTalk",
+      "name_zh": "钉钉",
+      "icon": "connector-icons/connector-dingtalk.png",
+      "description_zh": "在钉钉里查审批进度、核对考勤和日程，也能从会议听记里找出待办和负责人，用团队日报起草周报。",
+      "description_en": "Track approvals, check attendance, and review your calendar in DingTalk. Pull action items and owners from meeting transcripts, or draft a weekly update from your team's daily reports.",
+      "category": "productivity",
+      "transportType": "skill",
+      "examples_zh": [
+        "帮我整理下最新一周AI资讯，通过钉钉消息发送给我自己",
+        "查看我今天的钉钉日程安排",
+        "从最近一次项目例会的钉钉听记里，找出分给我的行动项和截止日期",
+        "把这周收到的团队日报整理成周报草稿，重点写已完成的工作和需要协调的问题"
+      ],
+      "examples_en": [
+        "Summarize the latest AI news from the past week and send it to me in a DingTalk message.",
+        "Show me my DingTalk schedule for today.",
+        "Look through the transcript of our latest project meeting. What did I agree to do, and by when?",
+        "Draft a weekly update from the team reports I received this week. Highlight completed work and anything the team needs help with."
+      ]
+    },
+    {
+      "id": "connector-github",
+      "name": "GitHub",
+      "name_zh": "GitHub",
+      "icon": "connector-icons/connector-github.png",
+      "description_zh": "在已授权的 GitHub 仓库里整理 Issue、查看代码改动、跟进评审意见。构建失败时可以查 Actions 日志，发版前可以根据已合并的 PR 起草更新说明。",
+      "description_en": "Triage issues, inspect code changes, and follow up on reviews in your connected GitHub repositories. Check Actions logs when a build fails, or draft release notes from merged pull requests.",
+      "category": "developer",
+      "transportType": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "auth": "oauth",
+      "examples_zh": [
+        "把这个仓库近两周合并的 PR 按功能汇总",
+        "把这个仓库近两周新开的 Issue 按问题归类，标出可能重复的编号",
+        "我最近提交的 PR 收到了哪些修改建议？按文件整理成待办清单",
+        "主分支最近一次失败的 Actions 运行卡在哪一步？摘出最先报错的那几行日志",
+        "从上个版本发布到现在，哪些改动是用户能感知的？写一份更新说明草稿"
+      ],
+      "examples_en": [
+        "Group the pull requests merged in this repository over the past two weeks by feature.",
+        "Group the issues opened in this repository over the past two weeks by topic. Include the issue numbers for likely duplicates.",
+        "What changes did reviewers request on my latest pull request? Make a checklist grouped by file.",
+        "Which step failed first in the latest unsuccessful Actions run on the default branch? Quote the first few error lines.",
+        "What changed for users since the last release? Draft release notes from those changes."
+      ]
+    },
+    {
+      "id": "notion-oauth",
+      "name": "Notion",
+      "name_zh": "Notion",
+      "icon": "connector-icons/notion-oauth.png",
+      "description_zh": "在 Notion 知识库里查找资料、追溯决策，从数据库里筛出需要跟进的条目，也可以把整理好的内容写成团队能继续编辑的页面。",
+      "description_en": "Find answers and past decisions in your Notion wiki, use databases to see what needs attention, and turn your notes into pages your team can edit.",
+      "category": "knowledge",
+      "transportType": "http",
+      "examples_zh": [
+        "在团队知识库里找到申请测试环境权限的流程，列出步骤并附上原文链接",
+        "整理最近三篇用户访谈笔记，找出反复出现的问题，每个问题配一句受访者原话",
+        "看看内容日历里下周要发布的文章，哪些还没有负责人？",
+        "在「项目复盘」下新建一页，留出目标、实际结果、原因和下一步四个可填写的部分"
+      ],
+      "examples_en": [
+        "Find the steps for requesting test environment access in our team wiki and link to the original page.",
+        "Read the three most recent user interview notes. Identify recurring problems and include one participant quote for each.",
+        "Which articles scheduled for next week in our content calendar still need an owner?",
+        "Create a page under Project Retrospectives with space to fill in the goal, actual outcome, reasons, and next steps."
+      ],
+      "url": "https://mcp.notion.com/mcp",
+      "auth": "oauth"
+    },
+    {
+      "id": "pkulaw",
+      "name": "PKULaw",
+      "name_zh": "北大法宝·法律智能检索",
+      "icon": "connector-icons/pkulaw.svg",
+      "description_zh": "北大法宝官方法律库：按法名条号精准取条并标注时效，可查任一时点的有效版本、对比新旧条文；分级检索类案及检察、行政处罚文书；逐条核验 AI 引用的法条与案号，附 pkulaw.com 原文链接，让每一次 AI 法律回答都有据可查。",
+      "description_en": "Official PKULaw database for Chinese law: exact article lookup with in-force status, point-in-time versions and diffs, graded similar cases, procuratorate and penalty documents, and citation verification with pkulaw.com source links.",
+      "category": "data-api",
+      "transportType": "http",
+      "url": "https://apim-gateway.pkulaw.com/mcp-law-agg/1.0.0/mcp",
+      "auth": "oauth",
+      "requestTimeoutMs": 60000,
+      "examples_zh": [
+        "我转账时输错了账号，能按《民法典》第九百八十五条要回这笔钱吗？这条有哪些例外？",
+        "中介带我看过房，我后来直接跟房东签了约。《民法典》第九百六十五条怎么判断我是否该付中介费？",
+        "《著作权法》第二十四条在 2010 年版对应哪一条？两版对课堂教学使用他人作品是怎么写的？",
+        "小区电梯里的广告收入归谁？请找出《民法典》的对应条文，附上原文链接。",
+        "合同约定晚交货一天就赔 5 万元。《民法典》第五百八十五条对调低违约金有什么规定？"
+      ],
+      "examples_en": [
+        "I transferred money to the wrong account. Can I get it back under Article 985 of the Civil Code? What exceptions does the article provide?",
+        "An agent showed me a property, but I later signed directly with the landlord. Under Article 965 of the Civil Code, how can I tell whether I owe the agent a fee?",
+        "Which article in the 2010 Copyright Law corresponds to Article 24? What does each version say about using other people's works in classroom teaching?",
+        "Who owns the advertising revenue from the elevators in my residential community? Find the relevant Civil Code provision and link to the original text.",
+        "My contract sets damages at RMB 50,000 for each day delivery is late. What does Article 585 of the Civil Code say about reducing that amount?"
+      ]
+    },
+    {
+      "id": "baidu-drive",
+      "name": "Baidu Netdisk",
+      "name_zh": "百度网盘",
+      "icon": "connector-icons/baidu-drive.png",
+      "description_zh": "浏览网盘文件、搜索文档、查询容量和管理分享链接。",
+      "description_en": "Browse Baidu Netdisk files, find documents, check storage and manage shares.",
+      "category": "productivity",
+      "transportType": "skill",
+      "examples_zh": [
+        "列出百度网盘根目录最近修改的文件"
+      ],
+      "examples_en": [
+        "List recently modified files in my Baidu Netdisk root folder."
+      ]
+    },
+    {
+      "id": "tencent-map",
+      "name": "Tencent Maps",
+      "name_zh": "腾讯地图",
+      "icon": "connector-icons/tencent-map.jpg",
+      "description_zh": "查找附近的地点，比较驾车、公交和步行路线，也可以查询沿途的加油站和目的地天气。",
+      "description_en": "Find nearby places, compare driving, transit and walking routes, and check fuel stops or the weather at your destination.",
+      "category": "data-api",
+      "transportType": "http",
+      "url": "https://mcp.map.qq.com/mcp?key=${TENCENT_MAP_KEY}&format=0",
+      "tokenSchema": {
+        "title": "腾讯位置服务",
+        "title_en": "Tencent Location Service",
+        "description": "请使用已开通 WebService API 的开发密钥。",
+        "description_en": "Use a developer key with WebService API access.",
+        "docUrl": "https://lbs.qq.com/service/MCPServer/MCPServerGuide/userGuide",
+        "docLabel": "查看接入说明",
+        "docLabel_en": "Setup guide",
+        "fields": [
+          {
+            "key": "TENCENT_MAP_KEY",
+            "label": "开发密钥（Key）",
+            "label_en": "Developer key",
+            "type": "password",
+            "required": true
+          }
+        ]
+      },
+      "examples_zh": [
+        "比较从深圳北站到深圳湾公园坐地铁和打车的预计时间",
+        "查找杭州东站附近的行李寄存点，列出地址和距离"
+      ],
+      "examples_en": [
+        "Compare travel times by metro and taxi from Shenzhen North Station to Shenzhen Bay Park.",
+        "Find luggage storage near Hangzhou East Station and list addresses and distances."
+      ]
+    },
+    {
+      "id": "baidu-maps",
+      "name": "Baidu Maps",
+      "name_zh": "百度地图",
+      "icon": "connector-icons/baidu-maps.jpg",
+      "description_zh": "按地址查坐标，检索周边设施，结合路况比较多个目的地的距离和行车时间。",
+      "description_en": "Look up coordinates and nearby amenities, check traffic, and compare distances and driving times across destinations.",
+      "category": "data-api",
+      "transportType": "http",
+      "url": "https://mcp.map.baidu.com/mcp?ak=${BAIDU_MAP_AK}",
+      "tokenSchema": {
+        "title": "百度地图开放平台",
+        "title_en": "Baidu Maps Open Platform",
+        "description": "在百度地图开放平台创建服务端应用后，填写该应用的访问密钥。",
+        "description_en": "Enter the access key for a server application on the Baidu Maps Open Platform.",
+        "docUrl": "https://lbsyun.baidu.com/faq/api?title=mcpserver/quickstart",
+        "docLabel": "查看接入说明",
+        "docLabel_en": "Setup guide",
+        "fields": [
+          {
+            "key": "BAIDU_MAP_AK",
+            "label": "服务端 AK",
+            "label_en": "Server access key (AK)",
+            "type": "password",
+            "required": true
+          }
+        ]
+      },
+      "examples_zh": [
+        "查一下从北京南站开车到国贸和望京分别要多久",
+        "找出成都博物馆附近的公共停车场，按距离排序"
+      ],
+      "examples_en": [
+        "Compare driving times from Beijing South Station to Guomao and Wangjing.",
+        "List public parking lots near Chengdu Museum in order of distance."
+      ]
+    },
+    {
+      "id": "canva",
+      "name": "Canva China",
+      "name_zh": "Canva 可画",
+      "icon": "connector-icons/canva.png",
+      "description_zh": "连接 Canva 可画中国区账号，查找设计稿和品牌模板，编辑演示文稿或整理设计评论。",
+      "description_en": "Connect your Canva China account to find designs and brand templates, edit presentations or review comments.",
+      "category": "productivity",
+      "transportType": "http",
+      "url": "https://mcp.canva.cn/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "在可画里找出最近更新的三份产品介绍，并附上链接",
+        "把发布会演示文稿里的评论按页码整理成修改清单"
+      ],
+      "examples_en": [
+        "Find my three most recently updated product presentations and link to them.",
+        "Turn the comments on the launch presentation into a checklist grouped by slide."
+      ]
+    },
+    {
+      "id": "tushare",
+      "name": "Tushare",
+      "name_zh": "Tushare",
+      "icon": "connector-icons/tushare.png",
+      "description_zh": "查询股票和指数行情，按交易日整理成交数据，对比上市公司财务指标。可查询范围取决于账号的数据权限。",
+      "description_en": "Check stock and index prices, summarize trading volumes and compare company financials within your account’s data permissions.",
+      "category": "finance",
+      "transportType": "http",
+      "url": "https://api.tushare.pro/mcp/",
+      "auth": "oauth",
+      "examples_zh": [
+        "列出沪深 300 指数最近十个交易日的收盘点位和涨跌幅",
+        "对比招商银行和兴业银行近三年的净资产收益率，标出各自的报告期"
+      ],
+      "examples_en": [
+        "List CSI 300 closing levels and daily changes for the last ten trading days.",
+        "Compare annual return on equity for China Merchants Bank and Industrial Bank over the last three years, including report dates."
+      ]
+    },
+    {
+      "id": "edgeone-pages",
+      "name": "EdgeOne Makers",
+      "name_zh": "EdgeOne Makers",
+      "icon": "connector-icons/edgeone-pages.png",
+      "description_zh": "将单页 HTML 发布到 EdgeOne，生成任何人都可以打开的公开预览链接。",
+      "description_en": "Publish a single HTML page to EdgeOne and get a public preview link that anyone can open.",
+      "category": "developer",
+      "transportType": "http",
+      "url": "https://mcp-on-edge.edgeone.site/mcp-server",
+      "allowedTools": ["deploy-html"],
+      "examples_zh": [
+        "把活动日程写成手机上易读的 HTML 单页，并发布公开预览链接",
+        "用示例数据做一页交互图表，生成公开预览链接"
+      ],
+      "examples_en": [
+        "Turn the event schedule into a mobile-friendly HTML page and publish a public preview link.",
+        "Build a single-page interactive chart with sample data and publish a public preview link."
+      ]
+    },
+    {
+      "id": "tencent-docs",
+      "name": "Tencent Docs",
+      "name_zh": "腾讯文档",
+      "icon": "connector-icons/tencent-docs.png",
+      "description_zh": "查找和编辑在线文档、表格与幻灯片，汇总团队项目进度。",
+      "description_en": "Find and edit shared documents, spreadsheets and slides, and summarize project progress.",
+      "category": "productivity",
+      "transportType": "http",
+      "url": "https://docs.qq.com/openapi/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "从项目进度表格里找出本周到期的任务，按负责人分组。",
+        "整理最近一次评审的会议纪要，列出决策和待确认的问题。"
+      ],
+      "examples_en": [
+        "Group tasks due this week in the project spreadsheet by owner.",
+        "Summarize decisions and open questions from our latest review notes."
+      ]
+    },
+    {
+      "id": "qq-mail",
+      "name": "QQ Mail",
+      "name_zh": "QQ 邮箱",
+      "icon": "connector-icons/qq-mail.png",
+      "description_zh": "搜索 QQ邮箱，梳理往来邮件，在对话中起草回复。",
+      "description_en": "Search your inbox, summarize email threads and draft replies in chat.",
+      "category": "productivity",
+      "transportType": "http",
+      "url": "https://api.mail.qq.com/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "今天收到的邮件里，哪些需要我回复？按截止时间排序。",
+        "找到最新的会议邀请，在聊天里帮我拟一封确认参会的回复。"
+      ],
+      "examples_en": [
+        "Which emails from today need a reply? Sort them by deadline.",
+        "Find my latest meeting invitation and draft a confirmation here in chat."
+      ]
+    },
+    {
+      "id": "tencent-survey",
+      "name": "Tencent Survey",
+      "name_zh": "腾讯问卷",
+      "icon": "connector-icons/tencent-survey.png",
+      "description_zh": "查看问卷回收情况，统计选项分布，归纳受访者的建议。",
+      "description_en": "Check response counts, compare answers and summarize written feedback.",
+      "category": "productivity",
+      "transportType": "http",
+      "url": "https://wj.qq.com/api/v2/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "帮我统计最近一份满意度问卷各选项的占比。",
+        "按主题归纳这次活动问卷的开放题回答，每类举一个例子。"
+      ],
+      "examples_en": [
+        "Calculate the share of responses for each option in my latest satisfaction survey.",
+        "Group open-ended event feedback by theme and show one example per group."
+      ]
+    },
+    {
+      "id": "tencent-weiyun",
+      "name": "Tencent Weiyun",
+      "name_zh": "腾讯微云",
+      "icon": "connector-icons/tencent-weiyun.svg",
+      "description_zh": "浏览云盘目录，查找文件，管理上传、下载和分享链接。",
+      "description_en": "Browse cloud folders, find files and manage uploads, downloads and share links.",
+      "category": "productivity",
+      "transportType": "http",
+      "url": "https://www.weiyun.com/api/v3/mcpserver",
+      "auth": "oauth",
+      "examples_zh": [
+        "列出微云根目录下的文件夹。",
+        "帮我在项目文件夹里找出最近修改的演示文稿。"
+      ],
+      "examples_en": [
+        "List the folders at the root of my Weiyun drive.",
+        "Find the most recently modified presentations in my project folder."
+      ]
+    },
+    {
+      "id": "lexiang",
+      "name": "Tencent Lexiang",
+      "name_zh": "腾讯乐享知识库",
+      "icon": "connector-icons/lexiang.png",
+      "description_zh": "检索团队知识库，按标签整理文档，跟进最近更新。",
+      "description_en": "Search your team wiki, organize documents by tag and track updates.",
+      "category": "knowledge",
+      "transportType": "http",
+      "url": "https://mcp.lexiang-app.com/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "找出知识库里最新版的入职指南，附上文档链接。",
+        "整理本周更新的产品文档，列出涉及的功能。"
+      ],
+      "examples_en": [
+        "Find the latest onboarding guide in our wiki and link to it.",
+        "List the features covered in product documents updated this week."
+      ]
+    },
+    {
+      "id": "flomo",
+      "name": "flomo",
+      "name_zh": "flomo 浮墨笔记",
+      "icon": "connector-icons/flomo.png",
+      "description_zh": "按标签检索和回顾笔记，需 flomo Max 或领航者会员。",
+      "description_en": "Search and review memos by tag. Requires a flomo Max or Navi membership.",
+      "category": "knowledge",
+      "transportType": "http",
+      "url": "https://flomoapp.com/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "归纳我上周记录的浮墨笔记，找出反复出现的想法。",
+        "把带有「读书」标签的笔记按书名整理。"
+      ],
+      "examples_en": [
+        "Review my memos from last week and identify recurring ideas.",
+        "Group memos tagged Reading by book title."
+      ]
+    },
+    {
+      "id": "getnote",
+      "name": "GetNote",
+      "name_zh": "得到大脑",
+      "icon": "connector-icons/getnote.png",
+      "description_zh": "在得到大脑（原 Get 笔记）中查找读书划线、个人评论和录音转写。",
+      "description_en": "Find reading highlights, personal notes and audio transcripts in GetNote.",
+      "category": "knowledge",
+      "transportType": "http",
+      "url": "https://openapi.biji.com/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "找出我在《思考，快与慢》里的划线，分别列出原文和我的评论。",
+        "从最新一次会议录音的转写里提取待办、负责人和截止日期。"
+      ],
+      "examples_en": [
+        "Separate my highlights from my comments on Thinking, Fast and Slow.",
+        "Extract action items, owners and due dates from my latest meeting transcript."
+      ]
+    },
+    {
+      "id": "cnki-edu",
+      "name": "CNKI K–12",
+      "name_zh": "知网基教",
+      "icon": "connector-icons/cnki-edu.svg",
+      "description_zh": "检索中小学教研文献，为备课、作业设计和课堂教学寻找参考。",
+      "description_en": "Find K–12 education research for lesson planning, assignments and classroom activities.",
+      "category": "knowledge",
+      "transportType": "http",
+      "url": "https://gateway.cnki.net/yxrouter/yanxue-mcp-edu/mcpedu/mcp/edu",
+      "auth": "oauth",
+      "examples_zh": [
+        "检索初中数学分层作业设计的研究，列出作者和发表年份。",
+        "结合小学科学探究式教学的文献，设计一节观察植物的课。"
+      ],
+      "examples_en": [
+        "Find studies on differentiated middle school math assignments and list the authors and years.",
+        "Use research on inquiry-based primary science teaching to plan a plant observation lesson."
+      ]
+    },
+    {
+      "id": "qingflow",
+      "name": "Qingflow",
+      "name_zh": "轻流",
+      "icon": "connector-icons/qingflow.png",
+      "description_zh": "查询表单记录和审批进度，按项目汇总业务数据。",
+      "description_en": "Search form submissions, track approvals and summarize records by project.",
+      "category": "productivity",
+      "transportType": "http",
+      "url": "https://mcp.qingflow.com/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "列出本周提交、目前还在审批中的采购申请。",
+        "按项目统计本月报销单的数量和金额。"
+      ],
+      "examples_en": [
+        "List purchase requests submitted this week that are still awaiting approval.",
+        "Group this month’s expense claims by project and show the count and amount for each."
+      ]
+    },
+    {
+      "id": "tianyancha",
+      "name": "Tianyancha",
+      "name_zh": "天眼查",
+      "icon": "connector-icons/tianyancha.png",
+      "description_zh": "查企业工商登记、股东结构、司法风险和知识产权。",
+      "description_en": "Look up company registrations, shareholders, legal risks and intellectual property.",
+      "category": "data-api",
+      "transportType": "http",
+      "url": "https://mcp.tianyancha.com/v1",
+      "auth": "oauth",
+      "examples_zh": [
+        "查一下宁德时代的企业登记信息和主要股东。",
+        "按申请年份汇总比亚迪股份有限公司的专利记录。"
+      ],
+      "examples_en": [
+        "Look up CATL’s registration details and major shareholders.",
+        "Group BYD Company’s patent records by filing year."
+      ]
+    },
+    {
+      "id": "qixinhuiyan",
+      "name": "Qixin Huiyan",
+      "name_zh": "启信慧眼",
+      "icon": "connector-icons/qixinhuiyan.png",
+      "description_zh": "搜索企业，核对工商信息，追踪经营动态与风险记录。",
+      "description_en": "Find companies, verify registration details and review business updates and risk records.",
+      "category": "data-api",
+      "transportType": "http",
+      "url": "https://mcp.qixin.com/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "查一下深圳市腾讯计算机系统有限公司的工商变更记录。",
+        "整理小米科技有限责任公司近期的经营动态，按日期排序。"
+      ],
+      "examples_en": [
+        "Find registration changes for Shenzhen Tencent Computer Systems Company Limited.",
+        "List recent business updates for Xiaomi Inc. in chronological order."
+      ]
+    },
+    {
+      "id": "neodata",
+      "name": "Tencent NeoData",
+      "name_zh": "腾讯金融科技 NeoData",
+      "icon": "connector-icons/neodata.svg",
+      "description_zh": "查询股票、基金、指数与宏观数据，对比公司财报和研报评级。",
+      "description_en": "Explore stocks, funds, indices and economic data, and compare financial statements and analyst ratings.",
+      "category": "finance",
+      "transportType": "http",
+      "url": "https://neodata.tencent.com/proxy/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "对比招商银行和兴业银行近三年的净息差，注明数据来源和报告期。",
+        "按周整理恒生指数近一个月的涨跌幅和成交额。"
+      ],
+      "examples_en": [
+        "Compare net interest margins at China Merchants Bank and Industrial Bank over three years, citing sources and reporting periods.",
+        "Summarize weekly returns and turnover for the Hang Seng Index over the past month."
+      ]
+    },
+    {
+      "id": "westock",
+      "name": "Tencent WeStock",
+      "name_zh": "腾讯自选股",
+      "icon": "connector-icons/westock.svg",
+      "description_zh": "查看自选股行情、资金流向和股价提醒，跟踪关注的股票。",
+      "description_en": "Review watchlist prices, capital flows and price alerts for stocks you follow.",
+      "category": "finance",
+      "transportType": "http",
+      "url": "https://stockbuddy.qq.com/cgi/cgi-bin/openai/mcp/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "列出我的自选股中今天涨跌幅最大的五只，标明行情时间。",
+        "对比自选股中几家银行最近一个交易日的资金流向。"
+      ],
+      "examples_en": [
+        "Show the five biggest movers on my watchlist today, including quote times.",
+        "Compare capital flows for the banks on my watchlist on the last trading day."
+      ]
+    },
+    {
+      "id": "morningstar",
+      "name": "Morningstar",
+      "name_zh": "晨星 Morningstar",
+      "icon": "connector-icons/morningstar.svg",
+      "description_zh": "筛选基金，对比费率、持仓和风险指标，分析基金组合。",
+      "description_en": "Screen funds, compare fees, holdings and risk metrics, and analyze portfolios.",
+      "category": "finance",
+      "transportType": "http",
+      "url": "https://mcp.morningstar.cn/mcp",
+      "auth": "oauth",
+      "examples_zh": [
+        "对比三只跟踪沪深 300 的指数基金的管理费和托管费。",
+        "查询易方达蓝筹精选混合最近一期的前十大持仓，标明报告日期。"
+      ],
+      "examples_en": [
+        "Compare management and custody fees for three CSI 300 index funds.",
+        "Show the top ten holdings of E Fund Blue Chip Selected Hybrid and the report date."
+      ]
+    }
+  ],
+  "featuredConnectors": [
+    {
+      "id": "aster-mail",
+      "sortOrder": 10,
+      "enabled": true
+    },
+    {
+      "id": "tdx",
+      "sortOrder": 20,
+      "enabled": false
+    },
+    {
+      "id": "connector-wecom",
+      "sortOrder": 30,
+      "enabled": true
+    },
+    {
+      "id": "qichacha",
+      "sortOrder": 40,
+      "enabled": true
+    },
+    {
+      "id": "connector-feishu",
+      "sortOrder": 50,
+      "enabled": true
+    },
+    {
+      "id": "connector-dingtalk",
+      "sortOrder": 60,
+      "enabled": true
+    },
+    {
+      "id": "connector-github",
+      "sortOrder": 70,
+      "enabled": true
+    },
+    {
+      "id": "notion-oauth",
+      "sortOrder": 80,
+      "enabled": true
+    },
+    {
+      "id": "pkulaw",
+      "sortOrder": 90,
+      "enabled": true
+    },
+    {
+      "id": "baidu-drive",
+      "sortOrder": 100,
+      "enabled": false
+    },
+    {
+      "id": "tencent-map",
+      "sortOrder": 110,
+      "enabled": true
+    },
+    {
+      "id": "baidu-maps",
+      "sortOrder": 120,
+      "enabled": true
+    },
+    {
+      "id": "canva",
+      "sortOrder": 130,
+      "enabled": true
+    },
+    {
+      "id": "tushare",
+      "sortOrder": 140,
+      "enabled": true
+    },
+    {
+      "id": "edgeone-pages",
+      "sortOrder": 150,
+      "enabled": true
+    },
+    {
+      "id": "tencent-docs",
+      "sortOrder": 160,
+      "enabled": true
+    },
+    {
+      "id": "qq-mail",
+      "sortOrder": 170,
+      "enabled": true
+    },
+    {
+      "id": "tencent-survey",
+      "sortOrder": 180,
+      "enabled": true
+    },
+    {
+      "id": "tencent-weiyun",
+      "sortOrder": 190,
+      "enabled": true
+    },
+    {
+      "id": "lexiang",
+      "sortOrder": 200,
+      "enabled": true
+    },
+    {
+      "id": "flomo",
+      "sortOrder": 210,
+      "enabled": true
+    },
+    {
+      "id": "getnote",
+      "sortOrder": 220,
+      "enabled": true
+    },
+    {
+      "id": "cnki-edu",
+      "sortOrder": 230,
+      "enabled": true
+    },
+    {
+      "id": "qingflow",
+      "sortOrder": 240,
+      "enabled": true
+    },
+    {
+      "id": "tianyancha",
+      "sortOrder": 250,
+      "enabled": true
+    },
+    {
+      "id": "qixinhuiyan",
+      "sortOrder": 260,
+      "enabled": true
+    },
+    {
+      "id": "neodata",
+      "sortOrder": 270,
+      "enabled": true
+    },
+    {
+      "id": "westock",
+      "sortOrder": 280,
+      "enabled": true
+    },
+    {
+      "id": "morningstar",
+      "sortOrder": 290,
+      "enabled": true
+    }
+  ]
+}

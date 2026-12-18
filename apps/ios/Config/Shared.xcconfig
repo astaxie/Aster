@@ -1,0 +1,10 @@
+// Public defaults. Internal builds override these values through Local.xcconfig.
+ASTER_BUNDLE_IDENTIFIER = com.example.aster
+ASTER_DEVELOPMENT_TEAM =
+ASTER_CODE_SIGN_ENTITLEMENTS =
+ASTER_INFOPLIST_FILE = Aster/Info.plist
+
+ASTER_ANALYTICS_ENABLED = NO
+ASTER_ANALYTICS_CHANNEL = unknown
+
+#include? "Local.xcconfig"

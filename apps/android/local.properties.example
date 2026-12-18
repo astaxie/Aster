@@ -1,0 +1,15 @@
+# Copy to local.properties and set the local Android SDK path.
+# Never commit local.properties or signing keys. Internal signing is configured
+# only for -Paster.build=internal; see the sibling private repository.
+sdk.dir=/absolute/path/to/Android/sdk
+# Mobile AppID used by internal builds in both server environments.
+# ASTER_WECHAT_TEST_APP_ID=<WeChat Open Platform mobile AppID>
+# Optional overrides; the public build provides default service URLs.
+# ASTER_TEST_API_ORIGIN=https://api.example.org
+# Optional same-origin paths for deployments serving public catalogs. Leave blank for local icons.
+# ASTER_MODEL_ICON_CATALOG_PATH=
+# ASTER_EXPERT_AVATAR_CATALOG_PATH=
+# ASTER_TERMS_URL=https://aster.thinkinai.xyz/terms
+# ASTER_PRIVACY_URL=https://aster.thinkinai.xyz/privacy
+# ASTER_THIRD_PARTY_SHARING_URL=https://aster.thinkinai.xyz/privacy
+# ASTER_PERSONAL_INFORMATION_URL=https://aster.thinkinai.xyz/privacy

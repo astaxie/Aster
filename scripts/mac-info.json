@@ -1,0 +1,54 @@
+{
+  "CFBundleIdentifier": "app.aster.desktop",
+  "CFBundleName": "Aster",
+  "CFBundleDisplayName": "Aster",
+  "CFBundleExecutable": "Aster",
+  "CFBundlePackageType": "APPL",
+  "CFBundleIconFile": "icon.icns",
+  "CFBundleURLTypes": [
+    {
+      "CFBundleURLName": "app.aster.desktop",
+      "CFBundleURLSchemes": [
+        "aster"
+      ]
+    }
+  ],
+  "LSApplicationCategoryType": "public.app-category.productivity",
+  "CFBundleIconName": "icon",
+  "NSMicrophoneUsageDescription": "Aster 需要访问您的麦克风来录制语音输入并进行语音识别。",
+  "NSCalendarsUsageDescription": "Aster 需要访问您的日历来帮助您查看和管理日程安排，例如查找事件、创建会议等。",
+  "NSRemindersUsageDescription": "Aster 需要访问您的提醒事项来帮助您管理待办事项。",
+  "NSCalendarsFullAccessUsageDescription": "Aster 需要读取日历中的日程，以便应你的请求核对会议和可用时间。",
+  "NSRemindersFullAccessUsageDescription": "Aster 需要读取提醒事项，以便应你的请求整理待办和截止时间。",
+  "NSAppleEventsUsageDescription": "Aster 需要控制邮件和日历应用，以便应你的请求查阅邮件、拟写回复建议和核对日程。",
+  "NSDesktopFolderUsageDescription": "Aster 需要访问您的桌面文件夹以读取您添加或处理的本地文件。",
+  "NSDocumentsFolderUsageDescription": "Aster 需要访问您的文稿文件夹以读取您添加或处理的本地文件。",
+  "NSDownloadsFolderUsageDescription": "Aster 需要访问您的下载文件夹以读取您添加或处理的本地文件。",
+  "CFBundleDocumentTypes": [
+    {
+      "CFBundleTypeName": "Document",
+      "CFBundleTypeRole": "Viewer",
+      "LSHandlerRank": "Alternate",
+      "LSItemContentTypes": [
+        "public.content",
+        "public.archive"
+      ]
+    },
+    {
+      "CFBundleTypeName": "Folder",
+      "CFBundleTypeRole": "Viewer",
+      "LSHandlerRank": "Alternate",
+      "LSItemContentTypes": [
+        "public.folder"
+      ]
+    },
+    {
+      "CFBundleTypeName": "File",
+      "CFBundleTypeRole": "Viewer",
+      "LSHandlerRank": "Alternate",
+      "LSItemContentTypes": [
+        "public.data"
+      ]
+    }
+  ]
+}

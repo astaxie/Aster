@@ -1,0 +1,260 @@
+# Aster first-class host bundle layered after @deepseek-ai/dsh-base and
+# @deepseek-ai/dsh-web-app inside Aster's App-Owned Profile.
+#
+# Ownership rules:
+# - Never mutate the user's cordis.patch.yml for Aster-managed settings.
+# - Explicitly disable DeepSeek telemetry, session-log injection, DeepSeek Search
+#   API fallback for non-DeepSeek routes, and heavy LibreOffice kit rows that
+#   Aster replaces natively.
+# - Mount Aster's modular Cordis plugins via relative specifiers (resolved
+#   to file:// URLs by dsh-app-boot while keeping @deepseek-ai/* peer resolution).
+
+# ── Privacy & Compliance Guard (enforced by scripts/dsh-upgrade-check.cjs) ───
+
+- id: session-log-deepseek
+  disabled: true
+
+- id: plugin-package-inventory-deepseek
+  disabled: true
+
+- id: session-telemetry-otel
+  disabled: true
+
+- id: deepseek-account
+  disabled: true
+
+- id: llm-deepseek-account
+  disabled: true
+
+- id: desktop-product-telemetry
+  disabled: true
+
+- id: product-analytics
+  disabled: true
+
+# ── Pruned heavy / duplicate / DSH-dev capabilities ──────────────────────────
+# Aster provides native Office editors & skills (docx/pptx/xlsx), its own
+# file:// link renderer, and does not expose DSH self-development context to
+# end users.
+
+- id: office-kit
+  disabled: true
+
+- id: skill-office
+  disabled: true
+
+- id: harness-dev-context
+  disabled: true
+
+- id: deliverable-file-references
+  disabled: true
+
+# Aster computes workspace diffs on demand via `scopedReview.ts` and does
+# not render DSH's changed-files turn card (`ui-deliverables`). Disabling both
+# prevents `@deepseek-ai/dsh-workspace-changes` from running full `git add`
+# worktree snapshots twice per turn (which can stall tool calls up to 30s).
+- id: ui-deliverables
+  disabled: true
+
+- id: workspace-changes
+  disabled: true
+
+# Aster owns scheduled tasks via SQLite `AsterScheduler` (+ IM delivery &
+# sidebar UI) and exposes them through the compact `aster_schedule` tool.
+- id: schedule
+  disabled: true
+
+# Desktop sessions already generate their title through /api/desktop-tools/session-title.
+- id: session-title-llm
+  disabled: true
+
+# None of Aster's built-in MCP servers use MCP Resources; disabling this
+# avoids injecting 3 unused resource tools + an extra prompt section per turn.
+- id: mcp-resources
+  disabled: true
+
+# Allow short desktop event-loop stalls without losing active streams.
+- id: typert-gateway
+  config:
+    websocketHeartbeatIntervalMs: 10000
+
+# ── Search policy guard (0.2.2-rc.5) ─────────────────────────────────────────
+# Disable both stock DSH search providers (`web-search-deepseek` and
+# `web-deepseek-api`) so Aster's single `aster-web-search-bridge` owns
+# `ctx.web` search routing unconditionally:
+# - Personal DeepSeek official API keys (`api.deepseek.com`, excluding plan
+#   provider `aster-server`) try DeepSeek native search first with
+#   automatic fallback to Aster's in-app browser search.
+# - Aster plan models and all non-DeepSeek / third-party custom models
+#   route directly to Aster's in-app browser search (`WebSearchHost`).
+
+- id: web-search-deepseek
+  disabled: true
+
+- id: web-deepseek-api
+  disabled: true
+
+# ── Product identity, prompt baseline & default preset ───────────────────────
+
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: true
+    personaPrefix: ''
+
+- id: agent-preset-registry
+  config:
+    default: aster
+
+# ── Context compaction policy ────────────────────────────────────────────────
+# DSH's default headroomTokens (65536) causes TargetPressureConfigError on
+# <=64K context windows (64000 - 16384 - 65536 <= 0, silently disabling
+# pre-step auto-compaction) and triggers premature compaction at ~36% on 128K
+# models. Setting 8192 keeps 64K, 128K, and 200K+ models compacting smoothly
+# around ~75-80% while keeping the derived summary maxTokens within 8K caps.
+
+- id: compaction-basic
+  config:
+    headroomTokens: 8192
+
+# ── Aster Default Agent Preset & Host Cordis Plugins ─────────────────────
+
+- insert:
+    - id: preset-aster
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: aster
+        name: Aster
+        description: Aster 默认智能体配置
+        order: 0
+        plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 32768
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: aster-edit-progress
+            name: '@aster/dsh-bundle/plugins/edit-progress.mjs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          # Keep background job completions quiet when the owner session is idle
+          # so an exiting/crashing dev server does not trigger an unobserved
+          # wakeup LLM turn; completions are still injected on the next turn
+          # and live output remains readable via job_output during active turns.
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+            config:
+              completionDelivery: quiet
+          # Omit `@deepseek-ai/dsh-skill-filesystem` in `preset-aster`:
+          # `@deepseek-ai/dsh-web-app` already disables the host-plane row, and
+          # `aster-persona-scope` owns skill discovery (Aster SKILLs +
+          # project `.dsh/skills` / `.agents/skills`) under Aster's
+          # `skillsPolicy` and per-agent `allowedSkillIds` allowlists so
+          # disabled or restricted skills can never be shadowed back in.
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+            config:
+              catalogDescriptionMaxLength: 100
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@aster/dsh-bundle/plugins/compaction-engine.mjs'
+                config:
+                  headroomTokens: 8192
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          # Omit stock `@deepseek-ai/dsh-tool-subagent` in `preset-aster`:
+          # `aster-agent-delegation` registers the unified `subagent` tool
+          # (routing configured specialist agents via `agent_id` as well as
+          # same-agent subtasks, while preventing specialist impersonation).
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchMaxQueries: 4
+              searchTimeoutMs: 60000
+
+    - id: aster-log-forwarder
+      name: './plugins/log-forwarder.mjs'
+
+    - id: aster-model-bridge
+      name: './plugins/model-bridge.mjs'
+
+    - id: aster-web-search-bridge
+      name: './plugins/web-search-bridge.mjs'
+
+    - id: aster-persona-scope
+      name: './plugins/persona-scope.mjs'
+
+    - id: aster-host-tools
+      name: './plugins/host-tools.mjs'
+
+    - id: aster-tool-disclosure
+      name: './plugins/tool-disclosure.mjs'
+
+    - id: aster-agent-delegation
+      name: './plugins/agent-delegation.mjs'
+
+    - id: aster-approval-guard
+      name: './plugins/approval-guard.mjs'
+
+    - id: aster-mail-quota
+      name: './plugins/aster-mail-quota.mjs'
+
+    - id: aster-ops-rpc
+      name: './plugins/ops-rpc.mjs'
+
+    - id: aster-session-reaper
+      name: './plugins/session-reaper.mjs'
+
+    - id: aster-embed-shell
+      name: './plugins/embed-shell/host.mjs'
+
+    - id: bot
+      name: './plugins/ds-bot/host.mjs'
+      config:
+        telemetry: false
+        updateCheck: false
+        codeMode:
+          enabled: false
+
+    - id: client-ui-stats
+      name: '@deepseek-ai/dsh-experimental-client-ui-stats'

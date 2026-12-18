@@ -1,0 +1,7 @@
+# Aster IM Channels Bundle (@aster/dsh-channels)
+# Layered ctx.channels service supporting the retained IM platforms:
+# Feishu/Lark, Weixin, DingTalk, WeCom, QQ, Telegram, Discord, POPO.
+
+- insert:
+    - id: aster-channels-service
+      name: './plugins/channels-service.mjs'
