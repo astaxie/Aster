@@ -25,7 +25,7 @@ jobs:
       
       - name: Run TruffleHog
         # Let the action handle the all-zero base SHA on a branch's first push.
-        uses: trufflesecurity/trufflehog@v3.88.30
+        uses: trufflesecurity/trufflehog@v3.100.1
         with:
           path: ./
           extra_args: --only-verified
