@@ -74,7 +74,8 @@ fi
 
 gh release upload "$tag" "${files[@]/#/artifacts/}" --clobber
 # Compare the complete set, including the checksum file, before making it public.
-gh release view "$tag" --json assets --jq '.assets[] | [(.digest | sub("^sha256:"; "")), .name] | join("  ")' \
+release_id=$(gh release view "$tag" --json databaseId --jq .databaseId)
+gh api "repos/$GITHUB_REPOSITORY/releases/$release_id/assets" --jq '.[] | [(.digest | sub("^sha256:"; "")), .name] | join("  ")' \
   | sort > "$RUNNER_TEMP/uploaded.txt"
 (
   cd artifacts
