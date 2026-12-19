@@ -24,7 +24,8 @@ import { join } from 'node:path';
 import { appendPluginRecord, interruptedTurnClosers } from '@deepseek-ai/dsh-session';
 import { dshHomePath } from '@deepseek-ai/dsh-home-paths';
 import { attachSessionToWorkspace, createAgentWorkspaceSync } from './agent-workspace-sync.mjs';
-import { createMcpSseBridge } from './mcp-sse-bridge.mjs';
+import { registerDesktopMcp } from './desktop-mcp.mjs';
+import { createMcpSseBridge, createMcpToolDefinition } from './mcp-sse-bridge.mjs';
 import { reconcileMcpServers } from './mcp-sync-helpers.mjs';
 import { DENY_ALL_MCP_TOOLS, normalizeMcpToolFilter } from './mcp-tool-filter-helpers.mjs';
 import { canonicalizeProviderId } from './model-bridge-helpers.mjs';
@@ -122,6 +123,10 @@ export function apply(ctx) {
   /** @type {Map<string, { fingerprint: string, dispose: () => unknown }>} */
   const managedMcpEntries = new Map();
   const sseBridge = createMcpSseBridge(ctx);
+  const desktopViews = new Map();
+  const listMcpServers = manager => [
+    ...(manager ? manager.list() : []), ...desktopViews.values(), ...sseBridge.list(),
+  ];
   /** Serialize concurrent `syncMcpServers` RPC calls so map/disposal ops never race. */
   let mcpSyncTail = Promise.resolve();
   const modelWrites = new Set();
@@ -247,7 +252,18 @@ export function apply(ctx) {
       standardOutcome = await reconcileMcpServers({
         managedEntries: managedMcpEntries,
         servers: standardEntries,
-        register: (serverName, config) => mcpManager.register(serverName, config),
+        register: (serverName, config) => {
+          if (!config.desktopTools) return mcpManager.register(serverName, config);
+          const dispose = registerDesktopMcp(ctx, serverName, config, createMcpToolDefinition);
+          desktopViews.set(serverName, {
+            name: serverName, configured: true, transport: config.transport,
+            status: { state: 'connected', toolCount: config.desktopTools.length },
+          });
+          return () => {
+            desktopViews.delete(serverName);
+            dispose();
+          };
+        },
         logger: ctx.logger,
         afterDispose: (removedNames) => waitForRemovedMcpUnmounted(mcpManager, removedNames),
       });
@@ -272,7 +288,7 @@ export function apply(ctx) {
     // Prune removed or failed-to-register servers from active toolFilter state,
     // then immediately reconcile restrictions across all live agents.
     const activeRegistered = new Set([...standardOutcome.registered, ...sseResult.registered]);
-    const statuses = [...(mcpManager ? mcpManager.list() : []), ...sseBridge.list()];
+    const statuses = listMcpServers(mcpManager);
     state.mcpRegisteredServers.clear();
     state.mcpToolFilters.clear();
     state.mainAgentOnlyMcpServers.clear();
@@ -292,7 +308,7 @@ export function apply(ctx) {
       }
     }
     const browsers = servers.filter(entry => entry?.enabled !== false && entry?.name === 'aster-browser');
-    const browserBinding = browsers[0]?.env?.ASTER_DESKTOP_BROWSER_BINDING;
+    const browserBinding = browsers[0]?.headers?.['x-aster-browser-binding'] ?? browsers[0]?.env?.ASTER_DESKTOP_BROWSER_BINDING;
     state.remoteBrowserInApp = browsers.length === 1 && activeRegistered.has('aster-browser')
       && typeof browserBinding === 'string' && browserBinding.endsWith(':in-app');
     state.reconcileToolDisclosure?.();
@@ -320,7 +336,7 @@ export function apply(ctx) {
     // negotiates and registers its tools.
     const manager = ctx.get('mcpManager');
     const serverConnected = Boolean(manager && result.registered.includes(name))
-      && await waitForMcpConnection(manager, name);
+      && (desktopViews.has(name) || await waitForMcpConnection(manager, name));
     return { ...result, serverConnected };
   }
 
@@ -415,10 +431,7 @@ export function apply(ctx) {
               remoteModelReceiptVersion: 1,
               pluginsReady: { ...state.pluginsReady },
               providers: llm ? llm.listProviders() : [],
-              mcpServers: [
-                ...(mcpManager ? mcpManager.list() : []),
-                ...sseBridge.list(),
-              ],
+              mcpServers: listMcpServers(mcpManager),
               boundSessionsCount: state.sessionContexts.size,
               agentsCount: state.agents.size,
               delegatedBindingsCount: state.delegatedChildAgents.size,

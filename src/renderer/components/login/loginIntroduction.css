@@ -85,6 +85,72 @@
 .login-first-run-help .login-first-run-text { font-size: 12px; }
 @keyframes login-first-run-spin { to { transform: rotate(360deg); } }
 
+.first-run-story {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  color: #fff;
+}
+
+.first-run-story li {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #18253c;
+}
+
+.first-run-story img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.first-run-story li:first-child img { object-position: 68% center; }
+.first-run-story li:nth-child(2) img { object-position: 46% center; }
+
+.first-run-story li > div {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 64px 17px 18px;
+  background: linear-gradient(transparent, rgb(5 15 35 / 72%) 55%, rgb(5 15 35 / 92%));
+}
+
+.first-run-story h2 { font-size: 18px; line-height: 1.35; letter-spacing: -.015em; }
+.first-run-story p { margin-top: 5px; font-size: 13px; line-height: 1.45; color: #f2f5ff; }
+
+.first-run-welcome { gap: 12px; color: #171c29; }
+.first-run-heading { gap: 10px; font-size: clamp(25px, 2.6vw, 32px); line-height: 1.25; letter-spacing: -.025em; }
+.first-run-heading img { margin-left: -6px; }
+.first-run-features { display: grid; gap: clamp(15px, 3vh, 25px); margin: auto 0; padding: 12px 0; }
+.first-run-features svg { width: 23px; height: 23px; }
+.first-run-features h2 { font-size: 16px; line-height: 1.4; }
+.first-run-features p { margin-top: 4px; color: #586276; font-size: 13px; line-height: 1.55; }
+.first-run-welcome .login-first-run-actions { margin-top: 0; }
+.first-run-welcome .login-first-run-primary { border-radius: 12px; background: #245ce1; border-color: transparent; font-size: 15px; }
+.first-run-welcome .login-first-run-primary:hover { background: #194cc5; }
+.first-run-welcome .login-first-run-note, .first-run-welcome .login-first-run-agreement { color: #646e81; }
+.first-run-welcome .login-first-run-agreement button { color: #274a99; }
+
+@media (max-height: 720px), (max-width: 1000px) {
+  .first-run-welcome { gap: 8px; }
+  .first-run-heading img { width: 40px; height: 40px; }
+  .first-run-features { gap: 14px; padding: 8px 0; }
+  .first-run-features p { line-height: 1.4; margin-top: 2px; }
+  .first-run-features li { gap: 12px; }
+  .first-run-story { gap: 8px; }
+  .first-run-story li { border-radius: 12px; }
+  .first-run-story li > div { padding: 48px 11px 13px; }
+  .first-run-story h2 { font-size: 15px; }
+  .first-run-story p { font-size: 12px; margin-top: 3px; }
+}
+
+@media (max-width: 640px) {
+  .first-run-story { min-height: 410px; }
+}
+
 .login-showcase-stage {
   mask-image: linear-gradient(#000 85%, transparent);
 }
@@ -139,6 +205,10 @@
 }
 
 @media (max-height: 680px) {
+  .login-introduction-first-run:has(.first-run-welcome) { padding-block: 16px 12px; }
+  .first-run-welcome, .first-run-welcome .login-first-run-actions { gap: 6px; }
+  .first-run-features { gap: 10px; padding-block: 4px; }
+
   .login-introduction-card {
     height: calc(100vh - 64px);
     padding: 16px;

@@ -14,6 +14,7 @@ import type {
   MediaConfirmationCommand, MediaConfirmationResponse, MediaConfirmationState, VideoConfirmationDetails,
 } from '../../shared/media/confirmation';
 import { MediaConfirmationReason } from '../../shared/media/confirmation';
+import { DesktopMcp, DesktopMcpPath } from './desktopMcp';
 import { listenOnLoopback } from './loopbackListen';
 import { MediaConfirmationRequests, type RecoverableMediaConfirmation } from './mediaConfirmationRequests';
 import { serializeForLog } from './sanitizeForLog';
@@ -183,6 +184,12 @@ export class McpBridgeServer {
   private onDecisionToolCallback: DecisionToolHandler | null = null;
   /** Editor tool handlers by route, served at `/<route>/tool`. */
   private readonly editorTools = new Map<string, { editorName: string; handler: EditorToolHandler }>();
+
+  readonly desktopMcp = new DesktopMcp(
+    () => this.port,
+    () => this.onBrowserToolCallback,
+    route => this.editorTools.get(route)?.handler,
+  );
 
   constructor(secret: string) {
     this.secret = secret;
@@ -398,6 +405,7 @@ export class McpBridgeServer {
       this.resolveAskUser(requestId, { behavior: 'deny', reason: AskUserResponseReason.Unavailable });
     }
     this.mediaConfirmations.clear();
+    this.desktopMcp.clear();
     if (!this.server) return;
 
     return new Promise((resolve) => {
@@ -416,6 +424,10 @@ export class McpBridgeServer {
 
   private async handleRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
     log('DEBUG', `HTTP ${req.method} ${req.url}`);
+
+    if (req.url?.startsWith(DesktopMcpPath)) {
+      return this.desktopMcp.handle(req, res);
+    }
 
     if (req.method !== 'POST') {
       res.writeHead(404, { 'Content-Type': 'application/json' });

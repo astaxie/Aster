@@ -5,7 +5,7 @@ import { ConfigServiceEvent } from '../../services/config';
 
 let cachedCatalog: PptCatalog | null = null;
 
-export function usePptCatalog() {
+export function usePptCatalog(active = true) {
   const [catalog, setCatalog] = useState<PptCatalog | null>(() => cachedCatalog);
   const [failed, setFailed] = useState(false);
   const sequence = useRef(0);
@@ -20,19 +20,28 @@ export function usePptCatalog() {
     }
   }, []);
   useEffect(() => {
+    const configChanged = () => {
+      sequence.current++;
+      cachedCatalog = null;
+      setCatalog(null);
+      setFailed(false);
+      if (active) void load();
+    };
+    window.addEventListener(ConfigServiceEvent.Updated, configChanged);
+    return () => window.removeEventListener(ConfigServiceEvent.Updated, configChanged);
+  }, [active, load]);
+  useEffect(() => {
+    if (!active) return;
     void load();
-    const invalidate = () => { sequence.current++; };
     const refresh = () => { void load(); };
-    const configChanged = () => { sequence.current++; cachedCatalog = null; setCatalog(null); void load(); };
+    const invalidate = () => { sequence.current++; };
     const timer = window.setInterval(refresh, PptCreation.RefreshMs);
     window.addEventListener('focus', refresh);
-    window.addEventListener(ConfigServiceEvent.Updated, configChanged);
     return () => {
       invalidate();
       window.clearInterval(timer);
       window.removeEventListener('focus', refresh);
-      window.removeEventListener(ConfigServiceEvent.Updated, configChanged);
     };
-  }, [load]);
+  }, [active, load]);
   return { catalog, failed, retry: load };
 }

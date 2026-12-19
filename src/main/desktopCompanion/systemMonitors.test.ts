@@ -3,7 +3,13 @@ import { describe, expect, test, vi } from 'vitest';
 vi.mock('@desktop', () => ({ systemPreferences: {} }));
 vi.mock('./windowsNative', () => ({ loadWindowsNative: () => null }));
 
-const { parseFileDragLine } = await import('./fileDragMonitor');
+vi.mock('../desktop/transport', async () => {
+  const { EventEmitter } = await import('node:events');
+  return { incoming: new EventEmitter(), send: vi.fn() };
+});
+
+const { incoming, send } = await import('../desktop/transport');
+const { CompanionFileDragMonitor, FileDragEvent } = await import('./fileDragMonitor');
 const { parseRunningApplication, parseRunningApplicationPid } = await import('./foregroundAppMonitor');
 
 describe('foreground app notifications', () => {
@@ -24,18 +30,42 @@ describe('foreground app notifications', () => {
   });
 });
 
-describe('drag sidecar output', () => {
-  test('reads marked lines and their paths', () => {
-    expect(parseFileDragLine('@@ASTER_DRAG {"type":"drag-start","paths":["/tmp/a.docx",3]}')).toEqual({
-      type: 'drag-start',
-      paths: ['/tmp/a.docx'],
+describe('macOS drag notifications', () => {
+  test('ends an active drag once and ignores events queued before a restart', ({ onTestFinished }) => {
+    vi.stubGlobal('process', Object.create(process, { platform: { value: 'darwin' } }));
+    const monitor = new CompanionFileDragMonitor();
+    onTestFinished(() => {
+      monitor.stop();
+      vi.unstubAllGlobals();
     });
-    expect(parseFileDragLine('2026-10-06 osascript[123] @@ASTER_DRAG {"type":"drag-end"}')).toEqual({ type: 'drag-end', paths: undefined });
-  });
+    const start = vi.fn();
+    const end = vi.fn();
+    monitor.on(FileDragEvent.Start, start);
+    monitor.on(FileDragEvent.End, end);
+    monitor.start();
+    monitor.start();
+    expect(send).toHaveBeenCalledTimes(1);
+    const generation = (vi.mocked(send).mock.calls[0][0] as { generation: number }).generation;
+    const entry = { generation, event: FileDragEvent.Start, paths: ['/tmp/a.docx'] };
+    incoming.emit('file-drag', { ...entry, paths: [] });
+    expect(start).not.toHaveBeenCalled();
+    incoming.emit('file-drag', entry);
+    incoming.emit('file-drag', entry);
+    expect(start).toHaveBeenCalledExactlyOnceWith({ paths: entry.paths });
+    monitor.stop();
+    monitor.stop();
+    expect(end).toHaveBeenCalledOnce();
+    expect(incoming.listenerCount('file-drag')).toBe(0);
+    expect(send).toHaveBeenLastCalledWith({ type: 'observe-file-drag', enabled: false, generation });
 
-  test('ignores unrelated or broken lines', () => {
-    expect(parseFileDragLine('osascript: some warning')).toBeNull();
-    expect(parseFileDragLine('@@ASTER_DRAG {broken')).toBeNull();
-    expect(parseFileDragLine('@@ASTER_DRAG {"paths":[]}')).toBeNull();
+    monitor.start();
+    incoming.emit('file-drag', entry);
+    expect(start).toHaveBeenCalledOnce();
+    const latest = (vi.mocked(send).mock.calls.at(-1)![0] as { generation: number }).generation;
+    incoming.emit('file-drag', { ...entry, generation: latest });
+    incoming.emit('file-drag', { generation, event: FileDragEvent.End });
+    expect(end).toHaveBeenCalledOnce();
+    incoming.emit('file-drag', { generation: latest, event: FileDragEvent.End });
+    expect(end).toHaveBeenCalledTimes(2);
   });
 });

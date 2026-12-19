@@ -1,36 +1,20 @@
 package com.example.aster
 
-import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.Easing
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.platform.LocalView
 import android.view.HapticFeedbackConstants
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlin.math.exp
-import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -38,41 +22,40 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.constrainHeight
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.delay
+import kotlin.math.exp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,46 +75,20 @@ internal fun LoginMethodPage(agreed: Boolean, available: Boolean, policyConfigur
         if (!agreed || !policyConfigured) showConsent = true
         else if (employee) onEmployee() else onContinue()
     }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]
-    val accessibility = LocalContext.current.getSystemService(AccessibilityManager::class.java)
-    var touchExploration by remember(accessibility) { mutableStateOf(accessibility?.isTouchExplorationEnabled == true) }
-    DisposableEffect(accessibility) {
-        val listener = AccessibilityManager.TouchExplorationStateChangeListener { touchExploration = it }
-        accessibility?.addTouchExplorationStateChangeListener(listener)
-        onDispose { accessibility?.removeTouchExplorationStateChangeListener(listener) }
-    }
-    val motionPaused = methodsOpen || showConsent || touchExploration || !lifecycleState.isAtLeast(Lifecycle.State.RESUMED) || motionScale?.scaleFactor == 0f
-    var playedEntrance by rememberSaveable { mutableStateOf(false) }
-    val playEntrance = remember { !playedEntrance && motionScale?.scaleFactor != 0f }
-    LaunchedEffect(Unit) { playedEntrance = true }
     BoxWithConstraints(Modifier.fillMaxSize().loginBackground(welcome = true).safeDrawingPadding()) {
         val pageHeight = maxHeight
         val fontScale = LocalDensity.current.fontScale
         val largeText = fontScale >= 1.6f
-        val compact = pageHeight < 560.dp || largeText
+        val compact = pageHeight < 680.dp || maxWidth < 360.dp || largeText
         val split = maxWidth >= 760.dp && maxWidth > pageHeight && !largeText
         Layout(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = pageHeight),
+            modifier = Modifier.fillMaxSize().padding(top = if (allowsDismissal) 56.dp else 0.dp,
+                bottom = if (compact) 14.dp else 24.dp),
             content = {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    LoginBrandLogo(Modifier.size(68.dp).loginEntrance(playEntrance, 10, 0), running = !motionPaused, halo = true)
-                    Spacer(Modifier.height(14.dp))
-                    Text(stringResource(R.string.app_name), color = LoginInk, fontSize = 23.sp, letterSpacing = (-.6).sp, fontWeight = FontWeight.Bold,
-                        maxLines = 1, modifier = Modifier.padding(horizontal = 24.dp))
-                    Spacer(Modifier.height(12.dp))
-                    LoginEyebrow(stringResource(R.string.app_slogan), !motionPaused, Modifier.loginEntrance(playEntrance, 8, 50))
-                    Spacer(Modifier.height(if (compact) 20.dp else if (pageHeight >= 760.dp) 38.dp else 28.dp))
-                    BoxWithConstraints(Modifier.padding(horizontal = 16.dp).widthIn(max = 380.dp).fillMaxWidth()) {
-                        LoginCapabilityCarousel(
-                            modifier = Modifier.fillMaxWidth().loginEntrance(playEntrance, 12, 100),
-                            width = maxWidth, compact = compact, largeText = largeText,
-                            paused = motionPaused, language = language,
-                        )
-                    }
-                }
-                Column(Modifier.fillMaxWidth().loginEntrance(playEntrance, 14, 140), horizontalAlignment = Alignment.CenterHorizontally) {
+                LoginWelcome(language, compact, split, showArtwork = !largeText && maxWidth >= 320.dp)
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (split) LoginWelcomeHeader(language, compact)
                     Button(
                         onClick = { if (!phoneLoginAvailable && waiting) onCancelEmployee() else select(!phoneLoginAvailable) },
                         enabled = available,
@@ -172,16 +129,13 @@ internal fun LoginMethodPage(agreed: Boolean, available: Boolean, policyConfigur
                             else Box(Modifier.size(17.dp).border(1.25.dp,
                                 if (isAsterInDarkTheme()) Color(0xFF687085) else Color(0xFF8A8F9E), CircleShape))
                         }
+                        val linkStyle = TextLinkStyles(SpanStyle(color = LoginInk, textDecoration = TextDecoration.Underline))
                         val text = buildAnnotatedString {
                             append(if (policyConfigured) t("我已阅读并同意") else t("协议暂不可用，请稍后重试"))
                             if (policyConfigured) {
-                                pushStringAnnotation("policy", "privacy")
-                                withStyle(SpanStyle(color = LoginInk, textDecoration = TextDecoration.Underline)) { append(t("个人信息处理规则")) }
-                                pop()
+                                withLink(LinkAnnotation.Clickable("privacy", linkStyle) { onPrivacy() }) { append(t("个人信息处理规则")) }
                                 append(if (language == AppLanguage.ENGLISH) " and " else "和")
-                                pushStringAnnotation("policy", "terms")
-                                withStyle(SpanStyle(color = LoginInk, textDecoration = TextDecoration.Underline)) { append(t("服务协议")) }
-                                pop()
+                                withLink(LinkAnnotation.Clickable("terms", linkStyle) { onTerms() }) { append(t("服务协议")) }
                             }
                         }
                         BoxWithConstraints {
@@ -198,32 +152,26 @@ internal fun LoginMethodPage(agreed: Boolean, available: Boolean, policyConfigur
                                         .coerceAtLeast(11.5f).sp)
                                 } else baseStyle
                             } else baseStyle
-                            ClickableText(text, style = style, onClick = { offset ->
-                                when (text.getStringAnnotations("policy", offset, offset).firstOrNull()?.item) {
-                                    "privacy" -> onPrivacy()
-                                    "terms" -> onTerms()
-                                    else -> onConsent()
-                                }
-                            })
+                            Text(text, style = style, modifier = Modifier.clickable(
+                                interactionSource = null, indication = null, onClick = onConsent,
+                            ))
                         }
                     }
                 }
             },
         ) { measurables, constraints ->
             val width = constraints.maxWidth
+            val height = constraints.maxHeight
             val regionWidth = if (split) width / 2 else width
             val bounds = constraints.copy(minWidth = regionWidth, maxWidth = regionWidth, minHeight = 0)
-            val hero = measurables[0].measure(bounds)
-            val dock = measurables[1].measure(bounds)
-            val top = (if (allowsDismissal) 56.dp else 32.dp).roundToPx()
-            val bottom = (if (compact) 14.dp else 24.dp).roundToPx()
-            val gap = 24.dp.roundToPx()
-            val contentHeight = if (split) maxOf(hero.height, dock.height) else hero.height + gap + dock.height
-            val height = constraints.constrainHeight(contentHeight + top + bottom)
+            val gap = (if (compact) 16.dp else 24.dp).roundToPx()
+            // Keep sign-in reachable as text grows. On short screens each section can scroll independently.
+            val dock = measurables[1].measure(bounds.copy(maxHeight = if (split) height else height / 2))
+            val welcomeHeight = if (split) height else (height - dock.height - gap).coerceAtLeast(0)
+            val welcome = measurables[0].measure(bounds.copy(maxHeight = welcomeHeight))
             layout(width, height) {
-                val dockY = if (split) (height - dock.height) / 2 else height - dock.height - bottom
-                val heroY = if (split) (height - hero.height) / 2 else maxOf(top, (top + dockY - 20.dp.roundToPx() - hero.height) / 2 - (if (compact) 0.dp else 8.dp).roundToPx())
-                hero.placeRelative(0, heroY)
+                val dockY = if (split) (height - dock.height) / 2 else height - dock.height
+                welcome.placeRelative(0, (welcomeHeight - welcome.height) / 2)
                 dock.placeRelative(if (split) regionWidth else 0, dockY)
             }
         }
@@ -255,7 +203,7 @@ internal fun LoginMethodPage(agreed: Boolean, available: Boolean, policyConfigur
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (!waiting) Box(Modifier.size(40.dp).background(panel, RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center) {
-                        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(employeeLogo),
+                        Image(painterResource(employeeLogo),
                             contentDescription = null, modifier = Modifier.size(22.dp))
                     }
                     Text(L10n.text(if (waiting) "login.employee.cancel" else "login.method.employee", language),
@@ -290,18 +238,6 @@ private val LoginInk: Color @Composable get() = if (isAsterInDarkTheme()) Color(
 private val LoginSecondary: Color @Composable get() = if (isAsterInDarkTheme()) Color(0xFF949BB0) else Color(0xFF615E69)
 private val loginCanvas: Color @Composable get() = if (isAsterInDarkTheme()) Color(0xFF0B0C10) else Color.White
 
-@Composable
-private fun Modifier.loginEntrance(enabled: Boolean, offset: Int, delayMillis: Int): Modifier {
-    if (!enabled) return this
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { progress.animateTo(1f, tween(460, delayMillis, loginSpringCurve)) }
-    return graphicsLayer {
-        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-        alpha = progress.value
-        translationY = offset.dp.toPx() * (1f - progress.value)
-    }
-}
-
 private val loginDivider: Color @Composable get() = if (isAsterInDarkTheme()) Color.White.copy(alpha = .12f) else Color(0x170F172A)
 @Composable
 private fun loginFieldSurface(focused: Boolean): Color = if (isAsterInDarkTheme()) {
@@ -314,125 +250,49 @@ internal val loginSpringCurve = Easing { t ->
     (1f - (1f + x) * exp(-x)) / (1f - 9f * exp(-8f))
 }
 
+private data class LoginBenefit(val image: Int, val titleKey: String, val detailKey: String)
+
+private val loginBenefits = listOf(
+    LoginBenefit(R.drawable.welcome_splash, "login.welcome.performance.title", "login.welcome.performance.detail"),
+    LoginBenefit(R.drawable.welcome_host, "login.welcome.skills.title", "login.welcome.skills.detail"),
+    LoginBenefit(R.drawable.welcome_social, "login.welcome.assistant.title", "login.welcome.assistant.detail"),
+    LoginBenefit(R.drawable.welcome_cafe, "login.welcome.devices.title", "login.welcome.devices.detail"),
+)
+
 @Composable
-private fun LoginCapabilityCarousel(modifier: Modifier, width: Dp, compact: Boolean, largeText: Boolean, paused: Boolean,
-    language: AppLanguage) {
-    fun t(value: String) = L10n.source(value, language)
-    val cards = remember(language) { listOf(
-        "调研报告" to "从搜集资料，到完成汇报",
-        "数据分析" to "把杂乱数据，变成清晰报告",
-        "文档处理" to "成堆的资料，也能有条有理",
-        "应用开发" to "一句需求，做出能用的应用",
-        "定时任务" to "每天要看的，它会准时送到",
-        "网页操作" to "重复的网页操作，让它代劳",
-        "长期记忆" to "你的习惯，不用每次重说",
-    ).map { (title, summary) -> t(title) to t(summary) } }
-    var current by rememberSaveable { mutableIntStateOf(0) }
-    val scope = rememberCoroutineScope()
-    val view = LocalView.current
-    val progress = remember { Animatable(1f) }
-    var direction by remember { mutableIntStateOf(1) }
-    var entering by remember { mutableStateOf(false) }
-    var transition by remember { mutableStateOf<Job?>(null) }
-    var manualStep by remember { mutableIntStateOf(0) }
-    fun step(by: Int, manual: Boolean = true, animate: Boolean = true) {
-        transition?.cancel()
-        val next = (current + by + cards.size) % cards.size
-        if (manual) manualStep++
-        if (manual && animate) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        if (!animate || paused) {
-            current = next
-            transition = scope.launch { progress.snapTo(1f) }
-            return
-        }
-        transition = scope.launch {
-            direction = by
-            entering = false
-            progress.snapTo(1f)
-            progress.animateTo(0f, tween(200, easing = CubicBezierEasing(.42f, 0f, 1f, 1f)))
-            current = next
-            entering = true
-            progress.animateTo(1f, tween(380, easing = loginSpringCurve))
-        }
+private fun LoginWelcomeHeader(language: AppLanguage, compact: Boolean) {
+    // Keep the logo's glow inside the scrolling viewport.
+    Row(Modifier.padding(top = if (compact) 24.dp else 32.dp, bottom = if (compact) 18.dp else 32.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LoginBrandLogo(Modifier.size(if (compact) 40.dp else 48.dp), halo = true)
+        Text(ConsentCopy.text("welcome", language), modifier = Modifier.semantics { heading() },
+            color = LoginInk, style = if (compact) AsterTypography.SectionTitle else AsterTypography.PageTitle)
     }
-    LaunchedEffect(paused, manualStep) {
-        if (paused) {
-            transition?.cancel()
-            progress.snapTo(1f)
-        } else while (true) {
-            delay(3600)
-            step(1, manual = false)
-        }
-    }
-    val dark = isAsterInDarkTheme()
-    val coral = loginCoral
-    val density = LocalDensity.current
-    val measurer = rememberTextMeasurer()
-    val preferredSize = if (compact) 22.sp else 24.sp
-    val headlineStyle = remember(cards, width, compact, density, measurer) {
-        val style = TextStyle(fontSize = preferredSize, letterSpacing = (-.3).sp,
-            fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            lineBreak = LineBreak.Heading)
-        // Size all seven headlines together so a page change never changes the type scale.
-        val size = if (language == AppLanguage.SIMPLIFIED_CHINESE && density.fontScale <= 1.15f) {
-            val textWidth = cards.maxOf { (_, summary) ->
-                measurer.measure(summary, style, softWrap = false).size.width
-            }
-            val available = with(density) { width.toPx() - 2.dp.toPx() }
-            (preferredSize.value * available / textWidth).coerceIn(18f, preferredSize.value).sp
-        } else preferredSize
-        style.copy(fontSize = size, lineHeight = (size.value + 6f).sp)
-    }
-    val (name, description) = cards[current]
-    Column(modifier.clickable(enabled = !largeText, interactionSource = null, indication = null) { step(1) }
-        .pointerInput(cards.size) {
-            var distance = 0f
-            detectHorizontalDragGestures(onDragStart = { distance = 0f }, onDragEnd = {
-                if (kotlin.math.abs(distance) >= 24.dp.toPx()) step(if (distance < 0f) 1 else -1)
-            }) { change, dx -> change.consume(); distance += dx }
-        }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Layout(
-            modifier = Modifier.fillMaxWidth()
-                .clearAndSetSemantics {
-                    contentDescription = if (language == AppLanguage.ENGLISH) "$name. $description" else "$name。$description"
-                    customActions = listOf(
-                        CustomAccessibilityAction(t("下一项能力")) { step(1, animate = false); true },
-                        CustomAccessibilityAction(t("上一项能力")) { step(-1, animate = false); true },
-                    )
-                },
-            content = {
-                cards.forEach { (title, summary) ->
-                    Column(
-                        Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
-                    ) {
-                        Text(title, color = if (dark) LoginSecondary else Color(0xFF8A8388), fontSize = 12.5.sp,
-                            lineHeight = 16.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Medium)
-                        Text(summary, style = headlineStyle, color = LoginInk)
+}
+
+@Composable
+private fun LoginWelcome(language: AppLanguage, compact: Boolean, split: Boolean, showArtwork: Boolean) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+        .padding(horizontal = if (compact) 16.dp else 24.dp).padding(bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        if (!split) LoginWelcomeHeader(language, compact)
+        Column(Modifier.widthIn(max = 360.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 20.dp)) {
+            loginBenefits.forEach { benefit ->
+                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 16.dp)) {
+                    if (showArtwork) {
+                        Image(painterResource(benefit.image), contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(if (compact) 56.dp else 76.dp, if (compact) 48.dp else 64.dp)
+                                .clip(RoundedCornerShape(12.dp)))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(L10n.text(benefit.titleKey, language), color = LoginInk, style = AsterTypography.NavigationTitle)
+                        Text(L10n.text(benefit.detailKey, language), color = LoginSecondary, style = AsterTypography.SecondaryBody)
                     }
                 }
-            },
-        ) { measurables, constraints ->
-            val slides = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
-            val minHeight = if (compact) 56.dp else 64.dp
-            val height = constraints.constrainHeight(maxOf(minHeight.roundToPx(), slides.maxOf { it.height }))
-            layout(constraints.maxWidth, height) {
-                val slide = slides[current]
-                slide.placeRelativeWithLayer(0, (height - slide.height) / 2) {
-                    alpha = progress.value
-                    translationY = direction * (if (entering) 9.dp else (-7).dp).toPx() * (1f - progress.value)
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            cards.indices.forEach { index ->
-                val duration = if (paused) 0 else 280
-                val width by animateDpAsState(if (index == current) 16.dp else 4.dp, tween(duration, easing = loginSpringCurve))
-                val color by animateColorAsState(if (index == current) coral.copy(alpha = if (dark) .9f else .85f)
-                    else LoginInk.copy(alpha = if (dark) .18f else .14f), tween(duration, easing = loginSpringCurve))
-                Spacer(Modifier.size(width, 4.dp).background(color, CircleShape))
             }
         }
     }

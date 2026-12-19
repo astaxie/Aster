@@ -1,3 +1,4 @@
+import type { StockNewsItem } from '../shared/stockWatch/constants';
 import type { DeliveryMode, RunDeliveryStatus, SessionTarget, TaskStatus, WakeMode } from './constants';
 
 export interface ScheduleAt {
@@ -33,7 +34,26 @@ export interface SystemEventPayload {
   text: string;
 }
 
-export type ScheduledTaskPayload = AgentTurnPayload | SystemEventPayload;
+export interface StockWatchPayload {
+  kind: 'stockWatch';
+  symbol: string;
+  changePercent: number;
+  news: boolean;
+}
+
+export type ScheduledTaskPayload = AgentTurnPayload | SystemEventPayload | StockWatchPayload;
+
+export interface StockWatchState {
+  sinceMs: number;
+  latestQuote?: { name: string; price: number; previousClose: number; timestamp: number };
+  latestNews?: StockNewsItem[];
+  lastRiseAt?: number;
+  lastFallAt?: number;
+  priceRetry?: { rising: boolean; afterMs: number };
+  seenNews?: string[];
+  lastNewsCheckAt?: number;
+  newsUnavailable?: boolean;
+}
 
 export interface ScheduledTaskDelivery {
   mode: DeliveryMode;
@@ -47,6 +67,7 @@ export interface ScheduledTaskDelivery {
 export type TaskLastStatus = TaskStatus | null;
 
 export interface TaskState {
+  stockWatch?: StockWatchState;
   nextRunAtMs: number | null;
   lastRunAtMs: number | null;
   lastStatus: TaskLastStatus;

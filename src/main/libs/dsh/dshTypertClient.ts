@@ -213,6 +213,14 @@ function waitForRetryDelay(delayMs: number, signal?: AbortSignal): Promise<void>
   });
 }
 
+// The stream's listeners can outlive decoding while a tool waits for approval.
+// Release the input buffers and avoid copying single-chunk RPCs.
+export function consumeDshHttpBody(chunks: Buffer[]): string {
+  const bytes = chunks.length === 1 ? chunks[0] : Buffer.concat(chunks);
+  chunks.length = 0;
+  return bytes.toString('utf8');
+}
+
 function executeSingleHttpRequest(
   url: URL,
   options: {
@@ -248,7 +256,7 @@ function executeSingleHttpRequest(
           resolve({
             status: res.statusCode ?? 0,
             headers: res.headers,
-            body: Buffer.concat(chunks).toString('utf8'),
+            body: consumeDshHttpBody(chunks),
           });
         });
       },

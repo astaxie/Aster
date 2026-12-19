@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { promisify } from 'node:util';
 
-import { EnvHttpProxyAgent } from 'undici';
+import type { EnvHttpProxyAgent } from 'undici';
 
 import { DesktopBrand } from '../../shared/app/constants';
 import { ArtifactBrowserPartition } from '../../shared/artifactPreview/constants';
@@ -125,7 +125,15 @@ export class Session extends EventEmitter {
     const url = input instanceof Request ? input.url : input.toString();
     if (!this.webRequest.allows(url)) throw new Error('Request blocked by desktop session');
     const init: RequestInit & { dispatcher?: EnvHttpProxyAgent } = { ...options };
-    if (this.useSystemProxy) init.dispatcher = this.agent ??= new EnvHttpProxyAgent();
+    if (this.useSystemProxy) {
+      // Load the dispatcher only for proxied requests. Keep dispatch synchronous
+      // with the policy check so setProxy cannot interleave and retire the agent.
+      if (!this.agent) {
+        const { EnvHttpProxyAgent } = require('undici') as typeof import('undici');
+        this.agent = new EnvHttpProxyAgent();
+      }
+      init.dispatcher = this.agent;
+    }
     return fetch(input, init);
   }
 }

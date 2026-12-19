@@ -61,6 +61,41 @@ function deferStop(f: ReturnType<typeof fixture>) {
   return (confirmed = true) => confirm(confirmed);
 }
 
+test('sleeps after startup recovery and resumes cleanup only for failed deletions', async () => {
+  const f = fixture();
+  const scans = vi.spyOn(f.remote, 'entries');
+  vi.advanceTimersByTime(3_600_000);
+  expect(scans).toHaveBeenCalledTimes(1);
+
+  f.cleanup.mockImplementationOnce(() => { throw new Error('Busy'); });
+  await f.service.deleteLocal('first');
+  expect(f.remote.get('deletionCleanup:first')).toEqual({ sessionId: 'first' });
+  vi.advanceTimersByTime(30_000);
+  expect(f.remote.get('deletionCleanup:first')).toBeNull();
+  expect(f.cleanup).toHaveBeenCalledTimes(2);
+  scans.mockClear();
+  vi.advanceTimersByTime(3_600_000);
+  expect(scans).not.toHaveBeenCalled();
+});
+
+test('a failed cleanup in a full recovery batch is retried after later records', () => {
+  const f = fixture([]);
+  for (let index = 10; index <= 20; index++) {
+    f.remote.put('deletionCleanup:' + index, { sessionId: String(index) });
+  }
+  f.cleanup.mockImplementationOnce(() => { throw new Error('Busy'); });
+  vi.advanceTimersByTime(30_000);
+  expect(f.cleanup).toHaveBeenCalledTimes(10);
+  vi.advanceTimersByTime(30_000);
+  expect(f.cleanup).toHaveBeenLastCalledWith('20');
+  vi.advanceTimersByTime(30_000);
+  expect(f.cleanup).toHaveBeenLastCalledWith('10');
+  expect(f.remote.entries('deletionCleanup:')).toEqual([]);
+  const scans = vi.spyOn(f.remote, 'entries');
+  vi.advanceTimersByTime(300_000);
+  expect(scans).not.toHaveBeenCalled();
+});
+
 test('deletes a locally idle task with an old reconciling run only after confirmed stopping', async () => {
   const f = fixture();
   const confirm = deferStop(f);

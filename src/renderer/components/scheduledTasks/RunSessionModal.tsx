@@ -321,6 +321,9 @@ const RunSessionModal: React.FC<RunSessionModalProps> = ({
 
           {!loading && !error && turns.length === 0 && runFallbackContent && (
             <div className="px-10 py-8">
+              {runSummary?.trim() && runError && !runSummary.includes(runError) && (
+                <p className="mb-3 break-words text-sm text-red-500" role="alert">{runError}</p>
+              )}
               <div className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground">
                 {runFallbackContent}
               </div>

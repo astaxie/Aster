@@ -5,6 +5,7 @@ import {
   EllipsisHorizontalIcon,
   GlobeAltIcon,
   MagnifyingGlassCircleIcon,
+  MegaphoneIcon,
   PhotoIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
@@ -51,6 +52,7 @@ import { useImageCreationCatalog } from '../imageCreation/useImageCreationCatalo
 import HomePptCreation from '../pptCreation/HomePptCreation';
 import { usePptCatalog } from '../pptCreation/usePptCatalog';
 import { QuickActionChip } from '../quick-actions';
+import HomeShortcuts from './HomeShortcuts';
 import RemixExampleDialog from './RemixExampleDialog';
 import { ShowcaseCardThumbnail } from './ShowcasePreviewCard';
 
@@ -62,6 +64,12 @@ interface PrimaryCardMeta {
 }
 
 const PRIMARY_CARDS: Record<HomeShowcasePrimaryEntryId, PrimaryCardMeta> = {
+  [HomeShowcaseCategoryId.Marketing]: {
+    id: HomeShowcaseCategoryId.Marketing,
+    titleKey: 'homeCategoryMarketing',
+    icon: MegaphoneIcon,
+    iconAccent: 'text-rose-500 dark:text-rose-400',
+  },
   [HomeShowcaseCategoryId.DataAnalysis]: {
     id: HomeShowcaseCategoryId.DataAnalysis,
     titleKey: 'homeCategoryDataAnalysis',
@@ -96,6 +104,7 @@ const PRIMARY_CARDS: Record<HomeShowcasePrimaryEntryId, PrimaryCardMeta> = {
 
 const EXPLORE_TAB_LABEL_KEYS: Record<HomeShowcaseExploreTabId, string> = {
   [HOME_SHOWCASE_EXPLORE_RECOMMENDED_ID]: 'homeExploreRecommended',
+  [HomeShowcaseCategoryId.Marketing]: 'homeExploreMarketingTab',
   [HomeShowcaseCategoryId.Pptx]: 'homeExplorePptTab',
   [HomeShowcaseCategoryId.DocWriting]: 'homeExploreDocTab',
   [HomeShowcaseCategoryId.DataAnalysis]: 'homeExploreDataTab',
@@ -105,6 +114,7 @@ const EXPLORE_TAB_LABEL_KEYS: Record<HomeShowcaseExploreTabId, string> = {
 };
 
 const CATEGORY_TITLE_KEYS: Record<HomeShowcaseCategoryId, string> = {
+  [HomeShowcaseCategoryId.Marketing]: 'homeCategoryMarketing',
   [HomeShowcaseCategoryId.DataAnalysis]: 'homeCategoryDataAnalysis',
   [HomeShowcaseCategoryId.DeepResearch]: 'homeCategoryDeepResearch',
   [HomeShowcaseCategoryId.Website]: 'homeCategoryWebsite',
@@ -123,24 +133,33 @@ function hiddenWhenNarrow(index: number): string {
 }
 
 interface HomeShowcaseHubProps {
+  onShowMarketplace?: () => void;
+  onShowScheduledTasks?: () => void;
   selectedCategoryId: string | null;
   onCategorySelect: (entryId: HomeShowcasePrimaryEntryId | null) => void;
   onDraftReady: (prompt: string) => void;
 }
 
 const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
+  onShowMarketplace,
+  onShowScheduledTasks,
   selectedCategoryId,
   onCategorySelect,
   onDraftReady,
 }) => {
   const t = (key: string) => i18nService.t(key);
   const language = i18nService.getLanguage();
-  const { catalog: imageCatalog, failed: imageFailed, retry: retryImageCatalog } = useImageCreationCatalog();
-  const { catalog: remotePptCatalog } = usePptCatalog();
   const owner = useSelector((state: RootState) => `${state.auth.ownerAccountKey}:${state.auth.accountGeneration}`);
 
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [exploreTab, setExploreTab] = useState<HomeShowcaseExploreTabId>(HOME_SHOWCASE_EXPLORE_RECOMMENDED_ID);
+  const isExploreMore = selectedCategoryId === HOME_SHOWCASE_EXPLORE_MORE_ID;
+  const isDirectImageCreation = selectedCategoryId === HomeShowcaseCategoryId.ImageCreation;
+  const isExploreImageTab = isExploreMore && exploreTab === HomeShowcaseCategoryId.ImageCreation;
+  const { catalog: imageCatalog, failed: imageFailed, retry: retryImageCatalog } = useImageCreationCatalog(
+    isDirectImageCreation || isExploreImageTab,
+  );
+  const pptCatalog = usePptCatalog(isExploreMore && exploreTab === HomeShowcaseCategoryId.Pptx);
   const [browseAllOpen, setBrowseAllOpen] = useState(false);
   const [pptBrowseAllTrigger, setPptBrowseAllTrigger] = useState(0);
   const [modalTab, setModalTab] = useState<'all' | BuiltinShowcaseCategoryId>('all');
@@ -150,7 +169,7 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
   const mountedRef = useRef(true);
   const preparationRef = useRef(0);
 
-  const hasImageCatalog = Boolean(imageCatalog?.enabled || (!imageCatalog && !imageFailed));
+  const hasImageCatalog = imageCatalog?.enabled !== false || isExploreImageTab;
   const activeEntry: HomeShowcasePrimaryEntryId | null = useMemo(() => {
     if (!selectedCategoryId) return null;
     if (HOME_SHOWCASE_PRIMARY_ORDER.includes(selectedCategoryId as HomeShowcasePrimaryEntryId)) {
@@ -276,14 +295,11 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
     && isBuiltinShowcaseCategory(activeEntry)
   ) ? activeEntry : null;
 
-  const isDirectImageCreation = activeEntry === HomeShowcaseCategoryId.ImageCreation;
-  const isExploreMore = activeEntry === HOME_SHOWCASE_EXPLORE_MORE_ID;
   const useRemotePptInExplore = (
     isExploreMore
     && exploreTab === HomeShowcaseCategoryId.Pptx
-    && Boolean(remotePptCatalog?.enabled)
+    && Boolean(pptCatalog.catalog?.enabled)
   );
-  const isExploreImageTab = isExploreMore && exploreTab === HomeShowcaseCategoryId.ImageCreation;
 
   const handleOpenImagePlaza = () => {
     if (!imageCatalog?.enabled) return;
@@ -382,33 +398,41 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
 
   return (
     <div className="w-full" data-home-showcase-hub={activeEntry ? 'expanded' : 'overview'}>
-      {/* Single-row 5 clean Manus-style cards */}
-      <div className="[container-type:inline-size] w-full">
-        <div
-          data-skin-quick-actions="true"
-          className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 [@container_(max-width:559px)]:!grid-cols-3 [@container_(max-width:399px)]:!grid-cols-2"
-        >
-          {HOME_SHOWCASE_PRIMARY_ORDER.map((entryId) => {
-            const meta = PRIMARY_CARDS[entryId];
-            const Icon = meta.icon;
-            const selected = activeEntry === entryId;
-            return (
-              <QuickActionChip
-                key={entryId}
-                selected={selected}
-                data-home-category-card={entryId}
-                data-image-creation-tab={entryId === HomeShowcaseCategoryId.ImageCreation ? ImageCreation.TabId : undefined}
-                onClick={() => handleCardClick(entryId)}
-                icon={<Icon className="h-6 w-6" strokeWidth={1.75} />}
-                iconAccentClassName={meta.iconAccent}
-                label={t(meta.titleKey)}
-              />
-            );
-          })}
+      {!activeEntry ? (
+        <HomeShortcuts
+          onExample={setSelectedExample}
+          onExplore={() => handleCardClick(HOME_SHOWCASE_EXPLORE_MORE_ID)}
+          onShowMarketplace={onShowMarketplace}
+          onShowScheduledTasks={onShowScheduledTasks}
+        />
+      ) : (
+        <div className="[container-type:inline-size] w-full">
+          <div
+            data-skin-quick-actions="true"
+            className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 [@container_(max-width:559px)]:!grid-cols-3 [@container_(max-width:399px)]:!grid-cols-2"
+          >
+            {HOME_SHOWCASE_PRIMARY_ORDER.map((entryId) => {
+              const meta = PRIMARY_CARDS[entryId];
+              const Icon = meta.icon;
+              const selected = activeEntry === entryId;
+              return (
+                <QuickActionChip
+                  key={entryId}
+                  selected={selected}
+                  data-home-category-card={entryId}
+                  data-image-creation-tab={entryId === HomeShowcaseCategoryId.ImageCreation ? ImageCreation.TabId : undefined}
+                  onClick={() => handleCardClick(entryId)}
+                  icon={<Icon className="h-6 w-6" strokeWidth={1.75} />}
+                  iconAccentClassName={meta.iconAccent}
+                  label={t(meta.titleKey)}
+                />
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Direct primary category visual cover gallery (Data Analysis / Deep Research / Website) */}
+      {/* Direct primary category visual cover gallery */}
       {activeDirectBuiltinCategory && (
         <section
           data-home-showcase-gallery={activeDirectBuiltinCategory}
@@ -560,18 +584,21 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
             </div>
           </div>
 
-          <HomePptCreation
-            active={useRemotePptInExplore}
-            embedded
-            browseAllTrigger={pptBrowseAllTrigger}
-            onClose={() => onCategorySelect(null)}
-            onDraftReady={(prompt) => {
-              onCategorySelect(null);
-              onDraftReady(prompt);
-            }}
-          >
-            {null}
-          </HomePptCreation>
+          {useRemotePptInExplore && (
+            <HomePptCreation
+              catalogState={pptCatalog}
+              active
+              embedded
+              browseAllTrigger={pptBrowseAllTrigger}
+              onClose={() => onCategorySelect(null)}
+              onDraftReady={(prompt) => {
+                onCategorySelect(null);
+                onDraftReady(prompt);
+              }}
+            >
+              {null}
+            </HomePptCreation>
+          )}
 
           {isExploreImageTab && renderImageShelfBody()}
 
@@ -607,6 +634,7 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
             <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border/70 px-6 py-2.5 scrollbar-hidden">
               {([
                 'all',
+                HomeShowcaseCategoryId.Marketing,
                 HomeShowcaseCategoryId.Pptx,
                 HomeShowcaseCategoryId.DocWriting,
                 HomeShowcaseCategoryId.DataAnalysis,

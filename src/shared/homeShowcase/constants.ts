@@ -1,4 +1,7 @@
+import type { ScenarioPackageId } from '../scenario/constants';
+
 export const HomeShowcaseCategoryId = {
+  Marketing: 'marketing',
   DataAnalysis: 'data-analysis',
   DeepResearch: 'deep-research',
   Website: 'website',
@@ -10,14 +13,16 @@ export type HomeShowcaseCategoryId = typeof HomeShowcaseCategoryId[keyof typeof 
 
 export const HOME_SHOWCASE_EXPLORE_MORE_ID = 'explore-more' as const;
 export type HomeShowcasePrimaryEntryId =
+  | typeof HomeShowcaseCategoryId.Marketing
   | typeof HomeShowcaseCategoryId.DataAnalysis
   | typeof HomeShowcaseCategoryId.DeepResearch
   | typeof HomeShowcaseCategoryId.Website
   | typeof HomeShowcaseCategoryId.ImageCreation
   | typeof HOME_SHOWCASE_EXPLORE_MORE_ID;
 
-/** The 4 default homepage quick-entry categories plus the 5th Explore More card. */
+/** Default homepage quick-entry categories plus the Explore More card. */
 export const HOME_SHOWCASE_PRIMARY_ORDER: readonly HomeShowcasePrimaryEntryId[] = [
+  HomeShowcaseCategoryId.Marketing,
   HomeShowcaseCategoryId.DataAnalysis,
   HomeShowcaseCategoryId.DeepResearch,
   HomeShowcaseCategoryId.Website,
@@ -30,9 +35,10 @@ export type HomeShowcaseExploreTabId =
   | typeof HOME_SHOWCASE_EXPLORE_RECOMMENDED_ID
   | HomeShowcaseCategoryId;
 
-/** Tabs displayed inside the Explore More discovery bar (Slides & Docs featured upfront). */
+/** Tabs displayed inside the Explore More discovery bar. */
 export const HOME_SHOWCASE_EXPLORE_TAB_ORDER: readonly HomeShowcaseExploreTabId[] = [
   HOME_SHOWCASE_EXPLORE_RECOMMENDED_ID,
+  HomeShowcaseCategoryId.Marketing,
   HomeShowcaseCategoryId.Pptx,
   HomeShowcaseCategoryId.DocWriting,
   HomeShowcaseCategoryId.DataAnalysis,
@@ -42,6 +48,7 @@ export const HOME_SHOWCASE_EXPLORE_TAB_ORDER: readonly HomeShowcaseExploreTabId[
 ];
 
 export const HOME_SHOWCASE_CATEGORY_ORDER: readonly HomeShowcaseCategoryId[] = [
+  HomeShowcaseCategoryId.Marketing,
   HomeShowcaseCategoryId.DataAnalysis,
   HomeShowcaseCategoryId.DeepResearch,
   HomeShowcaseCategoryId.Website,
@@ -192,6 +199,7 @@ export interface HomeShowcaseExample {
   badge: LocalizedText;
   description: LocalizedText;
   skillId?: string;
+  scenarioPackageId?: ScenarioPackageId;
   acceptsUpload?: boolean;
   uploadAccept?: string;
   uploadHint?: LocalizedText;

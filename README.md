@@ -4,59 +4,76 @@
 
 # Aster
 
-**Your AI Workspace. Your Universe.**
+**Low CPU and memory use · Handpicked skills · A 24/7 desktop assistant**
 
-**1.16 s to open the main window · 1.40 s from sending to a complete answer**
+Give Aster a sales spreadsheet, ask which store contributed most to growth, turn the findings into slides and schedule a report draft for every Friday.
 
-On the same question, Aster cut the wait by **82.0%** compared with WorkBuddy. In the first 10 seconds after sending, Aster used **80.7% less CPU on average** and **31.1% less peak memory**.
+On the same Mac with the same prompt, Aster used **21.9% less CPU on average than Youdao LobsterAI** and **80.7% less than WorkBuddy** in the first 10 seconds after sending. The full answer appeared in **1.40 seconds**.
 
-[Compare all nine metrics across three apps](#macos-performance-and-resource-usage)
-
-Keep working on your slides while Aster checks orders, organizes meeting notes and drafts your weekly report in the background.
+[Compare performance](#macos-performance-and-resource-usage) · [Try handpicked skills](#handpicked-skills) · [Schedule a task](#scheduled-tasks)
 
 **English** · [简体中文](README_zh.md)
 
 </div>
 
-![Aster in dark mode showing a sample design festival brief alongside a live preview of the ORBIT event page](docs/res/screenshots/event-page-en.png)
+![Aster home with four ready-to-use skills and shortcuts to schedule morning briefs and weekly reports](docs/res/screenshots/aster-home-en.png)
 
 ## macOS performance and resource usage
 
-Aster led WorkBuddy on all nine metrics in this test. Across all three apps, Aster ranked first on five measures. It opened the main window, showed the input box and answered the question fastest. It also had the lowest average CPU usage in the first 10 seconds after sending and the smallest app bundle by file size.
+These five selected metrics show where Aster led in this test. The main window appeared **1.16 seconds** after launch, and the input box was unobstructed at **1.60 seconds**.
 
-| Metric | Aster | Youdao LobsterAI | WorkBuddy | Aster vs. WorkBuddy |
-| --- | ---: | ---: | ---: | ---: |
-| Launch to main window | **1.16 s** | 1.95 s | 1.39 s | 16.2% lower |
-| Launch to unobstructed input box | **1.60 s** | 3.23 s | 2.72 s | 41.1% lower |
-| Send to complete answer | **1.40 s** | 2.02 s | 7.77 s | **82.0% lower** |
-| Average CPU in the first 10 s | **20.57%** | 26.34% | 106.56% | **80.7% lower** |
-| Peak memory in the first 10 s | 1,331.32 MiB | **1,173.13 MiB** | 1,932.93 MiB | **31.1% lower** |
-| Average CPU, 8–23 s after input box appears | 7.50% | **3.71%** | 18.78% | 60.1% lower |
-| Average memory, 8–23 s after input box appears | 993.77 MiB | **819.98 MiB** | 1,194.03 MiB | 16.8% lower |
-| App bundle file size | **738.38 MiB** | 792.41 MiB | 1,018.59 MiB | 27.5% lower |
-| App bundle disk allocation | 816.89 MiB | **802.69 MiB** | 1,031.55 MiB | 20.8% lower |
+| Metric | Aster | Youdao LobsterAI | WorkBuddy | Reduction vs. LobsterAI | Reduction vs. WorkBuddy |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Average CPU in the first 10 s after sending | **20.57%** | 26.34% | 106.56% | **21.9%** | **80.7%** |
+| Launch to main window | **1.16 s** | 1.95 s | 1.39 s | 40.3% | 16.2% |
+| Launch to unobstructed input box | **1.60 s** | 3.23 s | 2.72 s | 50.4% | 41.1% |
+| Send to complete answer | **1.40 s** | 2.02 s | 7.77 s | 30.8% | 82.0% |
+| App bundle file size | **596.72 MiB** | 792.41 MiB | 1,018.59 MiB | 24.7% | 41.4% |
 
-Compared with Youdao LobsterAI, Aster opened its main window **0.79 s earlier**, delivered the answer **0.62 s sooner** and averaged **21.9% less CPU** in the first 10 seconds after sending. Aster’s bundle files were **54.03 MiB smaller** in total. The file system allocated **14.20 MiB more disk space** to Aster. LobsterAI used the least CPU and memory during the early startup sample and had the lowest peak memory after sending.
-
-We tested all three apps on one Mac with an M5 Pro, 48 GB of memory and macOS 27.0.1. Timings and resource usage are medians of three runs. Bold values mark the lowest result in each row. Each app used its configured model, so answer times include network and model latency.
+We tested all three apps on one Mac with an M5 Pro, 48 GB of memory and macOS 27.0.1. Timings and CPU usage are medians of three runs. Each app used its configured model, so answer times include network and model latency.
 
 <details>
 <summary>Test conditions and measurement methods</summary>
 
 - **Versions and question.** On December 18, 2026, we tested Aster 2026.12.11, Youdao LobsterAI 2026.12.17 and WorkBuddy 5.13.1. In a new task, we asked each app for the percentage increase from 1,200 to 1,500 units, requesting only the percentage. All nine valid replies were 25%. Aster and LobsterAI displayed `deepseek-flash` in their replies. WorkBuddy displayed Hy4 flash.
 - **Startup and response.** We rotated the launch order and restarted each app with system caches intact. Input time includes dismissing a promotional pop-up in every LobsterAI run. We checked the screen about every 125 ms from sending until the full answer appeared.
-- **CPU and memory.** We sampled the untouched app from 8 to 23 seconds after its input box appeared. Background services can still be starting during this interval. The 10-second window starts at submission and includes time after the answer appears. We sampled each app’s macOS resource coalition, including helpers, about every 200 ms. One fully occupied logical core counts as 100% CPU. Memory is the sum of physical footprints.
-- **Storage.** We measured the .app bundle alone, counting each regular file once and measuring allocated disk space with `du -sk`. Aster contained 30,435 regular files and LobsterAI contained 4,245. File system blocks allocated to small files help explain the difference between file size and disk usage. Differences and percentages use unrounded figures.
+- **CPU sampling** We sampled each app’s macOS resource coalition, including helpers, about every 200 ms for 10 seconds after sending. This window includes time after the answer appeared. One fully occupied logical core counts as 100% CPU.
+- **App bundle file size** We measured the Apple Silicon build of Aster 2026.12.18 for size and used 2026.12.11 for startup and question timing. We summed the byte sizes of regular files in each .app bundle, counting each file once, and converted the total to MiB. Reductions use unrounded measurements.
 
 </details>
 
 ## Multitasking on an everyday laptop
 
-On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all need room. Aster uses the system WebView, renders long conversations as you scroll and limits how much preview data it keeps for inactive tasks. With a cloud model, the provider runs inference, keeping model weights out of your laptop’s memory.
+On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all need room. The browser, Word, Excel and PowerPoint tools share Aster’s desktop service, eliminating four background processes. Aster uses the system WebView, renders long conversations as you scroll and limits how much preview data it keeps for inactive tasks. With a cloud model, the provider runs inference, keeping model weights out of your laptop’s memory.
 
 **Compare dozens of supplier quotes in parallel.** Split the files into groups and let agents extract prices, delivery dates and payment terms in parallel. Review the first results while the other agents keep working, then combine the results into one spreadsheet.
 
-## Everything in the box
+## Handpicked skills
+
+Drop in an Excel, Word, PowerPoint or PDF file to get started. Ask Aster which store contributed the most to the increase in sales. In this example, the explanation sits next to a dashboard so you can check the numbers for each store as you read.
+
+![Aster in light mode with sample sales data, a daily sales chart and a breakdown by store](docs/res/screenshots/sales-dashboard-en.png)
+
+To turn the analysis into a presentation, ask for three slides covering what drove growth, which stores need attention and what to try next week.
+
+Open **Skill library** on the home screen for six picks covering spreadsheet analysis, market research, collaborative writing, charts, project handoffs and local knowledge bases. Connect Aster Mail, Feishu or WeCom when you need material from those services. Use **View all** or search to find more skills and connectors.
+
+## Scheduled tasks
+
+Start with **Tech Morning Brief** or **Weekly Report Draft** under **24/7 assistant** on the home screen. Review the instructions, schedule and notification settings, then save. Once a task is running or scheduled, open it from the home screen to see the details.
+
+| Start time | Template | What Aster does |
+| --- | --- | --- |
+| Weekdays at 08:30 | Tech Morning Brief | Picks five to eight highlights from the past 24 hours of tech and product news. |
+| Weekdays at 18:00 | Workday Wrap-up | Summarizes progress, blockers and tomorrow’s tasks. |
+| Fridays at 17:30 | Weekly Report Draft | Turns project notes into a draft covering results, risks and next week’s plans. |
+
+Keep your computer awake and Aster running, with access to the selected model and source material. Check results in the run history or configure a messaging channel and select a direct or group conversation for delivery.
+
+<details>
+<summary>All capabilities</summary>
+
+![Aster in dark mode showing a sample design festival brief alongside a live preview of the ORBIT event page](docs/res/screenshots/event-page-en.png)
 
 | Capability | What you get |
 | --- | --- |
@@ -67,7 +84,7 @@ On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all ne
 | **Built-in browser & search** | An in-app browser the agent can drive, with tabs, saved logins, passkey (WebAuthn) support, visual annotations, and built-in web search. |
 | **Computer use** | Desktop GUI automation so the agent can operate native apps on Windows x64 and macOS 13 or later. |
 | **Multi-agent & delegation** | Create agents with independent personas, models, skills, and working directories; add ready-made experts from the Expert Plaza; spawn subagents or delegate across agents with visible subagent sessions in the sidebar; bind agents to IM channels. |
-| **Skills & Kits** | Role-based kits plus built-in skills for Word, Excel, PowerPoint, PDF, web search, Remotion video, frontend design, stock research, content writing, IMAP/SMTP email, cloud notes, and more. See [`SKILLs/`](SKILLs). |
+| **Skills & Kits** | Built-in skills cover documents, spreadsheets, presentations, PDFs, web search, image processing, frontend design, email and skill creation. Install Remotion video, stock research or long-form writing skills from the marketplace. [`SKILLs/`](SKILLs) |
 | **DSH plugins & ecosystem** | Install, toggle, or remove DeepSeek Harness plugins from **Settings → Plugins** (using bundled `pnpm`), open the DSH Ecosystem View, use official bundles (AgentTeam, Worktree, LiveShare, DeepSeek Chat Import), and access the built-in `dsh` CLI shim. |
 | **MCP connectors** | Add local (`stdio`) or remote (`Streamable HTTP` / `SSE`) MCP servers from the marketplace, sign in with OAuth, and filter which tools each server exposes. |
 | **IM channels & slash commands** | WeChat, WeCom, DingTalk, Feishu/Lark, QQ, Telegram, and Discord via Aster's bundled DSH channels driver, with unified slash commands (`/stop`, `/new`, `/model`, `/permission`, `/compact`, `/status`, `/help`) and per-bot agent routing. |
@@ -77,11 +94,9 @@ On a laptop with 16 GB of RAM, your browser, spreadsheets and video calls all ne
 | **Models** | Connect Ollama or LM Studio, or configure API keys for OpenAI, Anthropic, Gemini, xAI, OpenRouter, Doubao, Qianfan, StepFun, MiMo and other compatible providers. Deployments with an account service can also offer managed models. |
 | **Library** | Unified workspace view of every local artifact and shared file your agents generate across sessions. |
 
+</details>
+
 ## Things to try
-
-Which store drove the increase in May? In this example, Aster shows the sales breakdown next to the dashboard so you can check the numbers as you read.
-
-![Aster in light mode with sample sales data, a daily sales chart and a breakdown by store](docs/res/screenshots/sales-dashboard-en.png)
 
 | Scenario | Example prompt |
 | --- | --- |

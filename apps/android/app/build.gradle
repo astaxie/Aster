@@ -16,8 +16,8 @@ def buildOption = { String name, String fallback ->
 def quoted = { value -> '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"' }
 def internalBuild = gradle.ext.asterBuildMode == 'internal'
 
-def appVersionName = buildOption('aster.versionName', '1.0.2')
-def appVersionCode = buildOption('aster.versionCode', '8')
+def appVersionName = buildOption('aster.versionName', '1.0.0')
+def appVersionCode = buildOption('aster.versionCode', '20261219')
 // The version name also appears in the release APK filename.
 if (!(appVersionName ==~ /[A-Za-z0-9][A-Za-z0-9._+-]*/)) {
     throw new GradleException('aster.versionName must be a filename-safe version')

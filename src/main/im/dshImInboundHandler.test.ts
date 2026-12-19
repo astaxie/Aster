@@ -5,13 +5,15 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { CoworkErrorI18nKey } from '../../common/coworkErrorClassify';
 import { CoworkSystemMessageKind } from '../../common/coworkSystemMessages';
+import { DeliveryMode } from '../../scheduledTask/constants';
 import { DSH_APPROVAL_REQUEST_ID_PREFIX, DshPermissionPreset, RetainedImPlatform } from '../../shared/dshEngine/hostConstants';
 import { ImReplyFeedbackPhase } from '../../shared/im/replyFeedback';
-import { ImPeerKind } from '../../shared/platform';
+import { ImPeerKind, PlatformRegistry } from '../../shared/platform';
 import { ProviderName } from '../../shared/providers/constants';
 import type { CoworkMessage, CoworkSession, CreateCoworkSessionOptions } from '../coworkStore';
 import { getLanguage, setLanguage, t } from '../i18n';
 import type { CoworkLocalMediaAttachment, PermissionResult } from '../libs/agentEngine/types';
+import { imAutomationSourceId } from '../remote/automationOwnership';
 import {
   DshImAttachmentKind,
   DshImInboundHandler,
@@ -492,6 +494,80 @@ describe('DshImInboundHandler', () => {
     await handler.enqueue({ ...event('b', 'private first'), chatType: 'direct', chatId: 'second-room' });
     await handler.enqueue({ ...event('b', 'group second'), chatId: 'second-room' });
     expect(sessions.size).toBe(6);
+  });
+
+  test.each([
+    { platform: RetainedImPlatform.Feishu, chatId: 'oc_private', instanceId: 'bot-1' },
+    { platform: RetainedImPlatform.Weixin, chatId: 'peer@im.wechat', instanceId: 'default' },
+  ])('resolves stock alerts only during the dispatched $platform private turn', async ({ platform, chatId, instanceId }) => {
+    const media = Promise.withResolvers<{ bindMediaTurn: () => void }>();
+    const { handler, runtime, sendReply, sessions } = createFixture({ prepareMediaTurn: () => media.promise });
+    const done = handler.enqueue({
+      platform, chatId, instanceId, chatType: ImPeerKind.Direct, senderId: 'sender',
+      text: 'send alerts here', replyContext: { to: 'other-chat', accountId: 'other-bot' },
+    });
+    const [session] = sessions.values();
+    expect(handler.resolveStockWatchChat(session.id)).toBeUndefined();
+    media.resolve({ bindMediaTurn: vi.fn() });
+    await vi.waitFor(() => expect(runtime.startSession).toHaveBeenCalledOnce());
+    expect(handler.resolveStockWatchChat('other-session')).toBeUndefined();
+    expect(handler.resolveStockWatchChat(session.id)).toEqual({
+      mode: DeliveryMode.Announce, channel: PlatformRegistry.channelOf(platform), accountId: instanceId, to: chatId,
+    });
+    expect(sendReply).not.toHaveBeenCalled();
+    runtime.emit('complete', session.id);
+    expect(handler.resolveStockWatchChat(session.id)).toBeUndefined();
+    await done;
+    expect(handler.resolveStockWatchChat(session.id)).toBeUndefined();
+    handler.dispose();
+  });
+
+  test.each([
+    { platform: RetainedImPlatform.Feishu, chatType: ImPeerKind.Group },
+    { platform: RetainedImPlatform.Weixin, chatType: ImPeerKind.Group },
+    { platform: RetainedImPlatform.WeCom, chatType: ImPeerKind.Direct },
+  ])('rejects stock alerts for $platform $chatType', async ({ platform, chatType }) => {
+    const { handler, runtime, sessions } = createFixture();
+    const done = handler.enqueue({ platform, chatType, chatId: 'room', text: 'watch', senderId: 'alice' });
+    await vi.waitFor(() => expect(runtime.startSession).toHaveBeenCalledOnce());
+    const [session] = sessions.values();
+    expect(handler.resolveStockWatchChat(session.id)).toBeUndefined();
+    runtime.emit('complete', session.id);
+    await done;
+    handler.dispose();
+  });
+
+  test('rechecks stock alert access after account changes, source revocation and interruption', async () => {
+    const { handler, runtime, coworkStore, sessions } = createFixture();
+    const owner = { userId: 'alice', scopeKey: 'personal' };
+    let currentOwner = owner;
+    Object.assign(coworkStore, { remoteCreationOwner: () => currentOwner });
+    const event = { platform: RetainedImPlatform.Feishu, chatType: ImPeerKind.Direct, instanceId: 'bot', chatId: 'oc_dm', text: 'watch' };
+    const first = handler.enqueue(event);
+    await vi.waitFor(() => expect(runtime.startSession).toHaveBeenCalledOnce());
+    const [session] = sessions.values();
+    expect(handler.resolveStockWatchChat(session.id)?.to).toBe(event.chatId);
+    const isSessionActive = vi.fn(() => false);
+    Object.assign(runtime, { isSessionActive });
+    expect(handler.resolveStockWatchChat(session.id)).toBeUndefined();
+    isSessionActive.mockReturnValue(true);
+    currentOwner = { ...owner, userId: 'bob' };
+    expect(handler.resolveStockWatchChat(session.id)).toBeUndefined();
+    currentOwner = owner;
+    const canUseSource = vi.fn(() => false);
+    Object.assign(coworkStore, { remote: { canUseSource } });
+    expect(handler.resolveStockWatchChat(session.id)).toBeUndefined();
+    expect(canUseSource).toHaveBeenCalledWith(imAutomationSourceId(event.platform, event.instanceId), owner);
+    Object.assign(coworkStore, { remote: undefined });
+
+    runtime.stopSession.mockImplementationOnce(() => {});
+    const second = handler.enqueue({ ...event, text: 'change the rule' });
+    expect(runtime.stopSession).toHaveBeenCalledWith(session.id);
+    expect(handler.resolveStockWatchChat(session.id)).toBeUndefined();
+    runtime.continueSession.mockImplementationOnce(async () => { runtime.emit('complete', session.id); });
+    runtime.emit('sessionStopped', session.id);
+    await Promise.all([first, second]);
+    handler.dispose();
   });
 
   test('queues different group members in one task and routes other groups and DMs separately', async () => {

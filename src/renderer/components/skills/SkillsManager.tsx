@@ -20,7 +20,8 @@ import {
   type DshPluginSkillEntry,
 } from '../../services/dshHost';
 import { i18nService } from '../../services/i18n';
-import { compareVersions,resolveLocalizedText, skillService } from '../../services/skill';
+import { matchesMarketplaceQuery } from '../../services/marketplace';
+import { compareVersions, resolveLocalizedText, skillService } from '../../services/skill';
 import { RootState } from '../../store';
 import { setSkills } from '../../store/slices/skillSlice';
 import { MarketplaceSkill, MarketTag,Skill } from '../../types/skill';
@@ -37,6 +38,7 @@ import LinkIcon from '../icons/LinkIcon';
 import SearchIcon from '../icons/SearchIcon';
 import TrashIcon from '../icons/TrashIcon';
 import UploadIcon from '../icons/UploadIcon';
+import { MarketplaceFilter, marketplaceSkillSearchText, selectMarketplacePicks, skillPicks } from '../skillsAndConnectors/marketplacePicks';
 import {
   getInstalledSkillAnalyticsParams,
   getMarketplaceSkillAnalyticsParams,
@@ -96,13 +98,14 @@ const SKILL_DETAIL_USE_CLASS =
 
 interface SkillsManagerProps {
   initialSkill?: MarketplaceSkill;
+  initialShowAll?: boolean;
   readOnly?: boolean;
   onCreateByChat?: () => void;
   /** Opens a new conversation with this skill pre-selected. */
   onUseSkill?: (skillId: string) => void;
 }
 
-const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, onCreateByChat, onUseSkill }) => {
+const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, initialShowAll, readOnly, onCreateByChat, onUseSkill }) => {
   const dispatch = useDispatch();
   const skills = useSelector((state: RootState) => state.skill.skills);
 
@@ -147,7 +150,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
   const [activeTab, setActiveTab] = useState<SkillTab>(SKILL_TAB_ORDER[0]);
   const [marketplaceSkills, setMarketplaceSkills] = useState<MarketplaceSkill[]>([]);
   const [marketTags, setMarketTags] = useState<MarketTag[]>([]);
-  const [activeMarketTag, setActiveMarketTag] = useState('all');
+  const [selectedTag, setSelectedTag] = useState<string>(initialShowAll ? MarketplaceFilter.All : MarketplaceFilter.Picks);
   const [isLoadingMarketplace, setIsLoadingMarketplace] = useState(false);
   const [installingSkillId, setInstallingSkillId] = useState<string | null>(null);
   const [selectedMarketplaceSkill, setSelectedMarketplaceSkill] = useState<MarketplaceSkill | null>(initialSkill ?? null);
@@ -317,20 +320,28 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
 
   const mineGuideButtonClass = `flex items-center gap-1.5 rounded-lg border border-border bg-surface text-xs text-foreground hover:bg-surface-raised transition-colors disabled:opacity-50 ${compactMineGuide ? 'px-2.5 py-1' : 'px-3 py-1.5'}`;
 
+  const pickedSkills = useMemo(() => selectMarketplacePicks(marketplaceSkills, skillPicks), [marketplaceSkills]);
+  const marketFilters = [
+    { id: MarketplaceFilter.All, label: i18nService.t('skillCategoryAll') },
+    ...marketTags.map(tag => ({ id: tag.id, label: resolveLocalizedText(tag) })),
+  ];
+  if (!isSkillSearchActive && pickedSkills.length) {
+    marketFilters.unshift({ id: MarketplaceFilter.Picks, label: i18nService.t('marketplaceDiscover') });
+  }
+  const activeMarketTag = marketFilters.some(tag => tag.id === selectedTag) ? selectedTag : MarketplaceFilter.All;
   const filteredMarketplaceSkills = useMemo(() => {
+    if (activeMarketTag === MarketplaceFilter.Picks) return pickedSkills;
     const query = normalizeSkillSearchQuery(skillSearchQuery);
-    let results = marketplaceSkills;
-    if (query) {
-      results = results.filter(skill => {
-        return skill.name.toLowerCase().includes(query)
-          || resolveLocalizedText(skill.description).toLowerCase().includes(query);
-      });
-    }
-    if (activeMarketTag !== 'all') {
-      results = results.filter(skill => skill.tags?.includes(activeMarketTag));
-    }
-    return results;
-  }, [marketplaceSkills, skillSearchQuery, activeMarketTag]);
+    const entries = activeMarketTag === MarketplaceFilter.All ? marketplaceSkills
+      : marketplaceSkills.filter(skill => skill.tags?.includes(activeMarketTag));
+    if (!query) return entries;
+    return entries.filter(skill => {
+      const pick = skillPicks.get(skill.id);
+      const title = skillService.getLocalizedSkillName(skill.id, skill.name);
+      const text = [marketplaceSkillSearchText(skill), title, pick && i18nService.t(pick.example)].join(' ');
+      return matchesMarketplaceQuery(text, query);
+    });
+  }, [marketplaceSkills, pickedSkills, skillSearchQuery, activeMarketTag]);
 
   const searchResultCount = activeTab === SkillTab.Marketplace
     ? filteredMarketplaceSkills.length
@@ -1407,30 +1418,9 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
         </div>
 
         {/* Category filters, matching Expert Plaza (Marketplace only). */}
-        {activeTab === SkillTab.Marketplace && !isLoadingMarketplace && marketTags.length > 0 && (
+        {activeTab === SkillTab.Marketplace && !isLoadingMarketplace && marketFilters.length > 1 && (
           <div className="flex flex-wrap items-center gap-2 py-1">
-            <button
-              type="button"
-              aria-pressed={activeMarketTag === 'all'}
-              onClick={() => {
-                reportSkillAction('market_tag_change', {
-                  source: 'skills_manager',
-                  activeTab,
-                  activeMarketTag,
-                  targetMarketTag: 'all',
-                  resultCount: filteredMarketplaceSkills.length,
-                });
-                setActiveMarketTag('all');
-              }}
-              className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50 ${
-                activeMarketTag === 'all'
-                  ? 'bg-surface-raised font-semibold text-foreground'
-                  : 'text-secondary hover:bg-surface-raised hover:text-foreground'
-              }`}
-            >
-              {i18nService.t('skillCategoryAll')}
-            </button>
-            {marketTags.map((tag) => (
+            {marketFilters.map(tag => (
               <button
                 key={tag.id}
                 type="button"
@@ -1443,7 +1433,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
                     targetMarketTag: tag.id,
                     resultCount: filteredMarketplaceSkills.length,
                   });
-                  setActiveMarketTag(tag.id);
+                  setSelectedTag(tag.id);
                 }}
                 className={`h-9 shrink-0 whitespace-nowrap rounded-lg px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50 ${
                   activeMarketTag === tag.id
@@ -1451,7 +1441,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
                     : 'text-secondary hover:bg-surface-raised hover:text-foreground'
                 }`}
               >
-                {resolveLocalizedText(tag)}
+                {tag.label}
               </button>
             ))}
           </div>
@@ -1614,6 +1604,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
             ) : (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
                 {filteredMarketplaceSkills.map((skill) => {
+                  const pick = skillPicks.get(skill.id);
                   const openMarketplaceDetail = () => {
                     reportSkillAction('open_marketplace_detail', {
                       source: 'skills_manager',
@@ -1643,7 +1634,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
                 }}
               >
                 <div className="mb-3 flex items-center gap-2.5">
-                  <SkillIconTile icon={skill.icon ?? skillService.getSkillIcon(skill.id)} />
+                  <SkillIconTile skillId={skill.id} icon={skill.icon ?? skillService.getSkillIcon(skill.id)} />
                   <div className={`min-w-0 flex-1 truncate ${MANAGEMENT_TITLE_TEXT} font-semibold leading-snug text-foreground`}>
                     {skillService.getLocalizedSkillName(skill.id, skill.name)}
                   </div>
@@ -1701,7 +1692,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
                 </div>
 
                 <p className="mb-3 line-clamp-2 min-h-[2.6em] text-xs leading-relaxed text-secondary">
-                  {resolveLocalizedText(skill.description)}
+                  {pick ? i18nService.t(pick.example) : resolveLocalizedText(skill.description)}
                 </p>
 
                 <div className={`mt-auto flex items-center gap-1.5 ${MANAGEMENT_META_TEXT} text-muted`}>
@@ -1774,6 +1765,7 @@ const SkillsManager: React.FC<SkillsManagerProps> = ({ initialSkill, readOnly, o
               </button>
               <div className="flex items-center gap-3.5 pr-9">
                 <SkillIconTile
+                  skillId={selectedMarketplaceSkill.id}
                   icon={selectedMarketplaceSkill.icon ?? skillService.getSkillIcon(selectedMarketplaceSkill.id)}
                   className="h-14 w-14 rounded-2xl"
                   iconClassName="h-7 w-7"

@@ -2,7 +2,7 @@ import { PlayIcon } from '@heroicons/react/24/outline';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { DeliveryMode, TaskStatus } from '../../../scheduledTask/constants';
+import { DeliveryMode, PayloadKind, TaskStatus } from '../../../scheduledTask/constants';
 import type {
   ScheduledTask,
   ScheduledTaskChannelOption,
@@ -15,6 +15,7 @@ import { setViewMode } from '../../store/slices/scheduledTaskSlice';
 import EditIcon from '../icons/EditIcon';
 import TrashIcon from '../icons/TrashIcon';
 import { getTaskAnalyticsParams, reportScheduledTaskAction } from './analytics';
+import { StockWatchNews, StockWatchQuote } from './StockWatch';
 import TaskRunHistory from './TaskRunHistory';
 import TaskStatusChip from './TaskStatusChip';
 import TaskToggle from './TaskToggle';
@@ -25,8 +26,9 @@ import {
   formatDuration,
   formatElapsedDuration,
   formatNextRunRelative,
-  formatScheduleLabel,
+  formatTaskSchedule,
   getTaskDisplayStatus,
+  getTaskPromptText,
 } from './utils';
 
 const lastRunStatusLabelKeys: Record<TaskStatus, string> = {
@@ -56,10 +58,12 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ task, onRequestDelete }) => {
   const availableModels = useSelector((state: RootState) => state.model.availableModels);
 
   const displayStatus = getTaskDisplayStatus(task);
+  const { payload } = task;
+  const isStockWatch = payload.kind === PayloadKind.StockWatch;
   const isRunning = displayStatus === 'running';
   const runningAtMs = task.state.runningAtMs;
   const runActionLabel = i18nService.t(
-    isRunning ? 'scheduledTasksStatusRunning' : 'scheduledTasksRun',
+    isRunning ? 'scheduledTasksStatusRunning' : isStockWatch ? 'scheduledTasksStockWatchPreview' : 'scheduledTasksRun',
   );
   // The banner is the single live "running" indicator; while it is visible the
   // header chip would duplicate it, so the chip only shows non-running status.
@@ -117,12 +121,14 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ task, onRequestDelete }) => {
   // finished) so the history reflects the latest run without a manual reload.
   const wasRunningRef = useRef(Boolean(runningAtMs));
   useEffect(() => {
+    // Watch alerts arrive through runUpdate. A quiet price check has no history to reload.
+    if (isStockWatch) return;
     const isRunningNow = Boolean(runningAtMs);
     if (wasRunningRef.current !== isRunningNow) {
       wasRunningRef.current = isRunningNow;
       void scheduledTaskService.loadRuns(task.id);
     }
-  }, [runningAtMs, task.id]);
+  }, [isStockWatch, runningAtMs, task.id]);
 
   const analyticsParams = React.useMemo(
     () => getTaskAnalyticsParams(task, availableModels),
@@ -186,12 +192,12 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ task, onRequestDelete }) => {
     }
   }, [analyticsParams, task.enabled, task.id]);
 
-  const promptText = task.payload.kind === 'systemEvent' ? task.payload.text : task.payload.message;
+  const promptText = getTaskPromptText(task);
   const deliveryLabel = formatDeliveryLabel(task.delivery, {
     conversations: deliveryConversations,
     channels: deliveryChannels,
   });
-  const taskModelRef = task.payload.kind === 'agentTurn' ? task.payload.model : undefined;
+  const taskModelRef = payload.kind === PayloadKind.AgentTurn ? payload.model : undefined;
   const taskModelLabel = taskModelRef
     ? (() => {
         const bareId = taskModelRef.includes('/') ? taskModelRef.slice(taskModelRef.indexOf('/') + 1) : taskModelRef;
@@ -202,7 +208,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ task, onRequestDelete }) => {
   const lastStatus = task.state.lastStatus;
   const nextRunRelative = formatNextRunRelative(task.state.nextRunAtMs);
   const showErrorBanner = Boolean(task.state.lastError && lastStatus === TaskStatus.Error);
-  const showConsecutiveWarning = task.state.consecutiveErrors >= 2;
+  const showConsecutiveWarning = !isStockWatch && task.state.consecutiveErrors >= 2;
 
   const sectionClass = 'rounded-xl border border-border bg-surface p-4';
   const sectionTitleClass = 'text-sm font-semibold text-foreground mb-3';
@@ -227,11 +233,12 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ task, onRequestDelete }) => {
             type="button"
             onClick={() => void handleRunManually()}
             disabled={isRunning}
-            className="rounded-lg p-2 text-secondary transition-colors hover:bg-surface-raised hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary"
+            className="flex items-center gap-1.5 rounded-lg p-2 text-sm text-secondary transition-colors hover:bg-surface-raised hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-secondary"
             title={runActionLabel}
             aria-label={runActionLabel}
           >
             <PlayIcon className="h-4 w-4" />
+            {isStockWatch && runActionLabel}
           </button>
           <TaskToggle
             enabled={task.enabled}
@@ -271,11 +278,17 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ task, onRequestDelete }) => {
         </div>
       )}
 
-      {/* Prompt */}
       <div className={sectionClass}>
-        <h3 className={sectionTitleClass}>{i18nService.t('scheduledTasksPrompt')}</h3>
+        {isStockWatch && <StockWatchQuote quote={task.state.stockWatch?.latestQuote} />}
+        {isStockWatch && payload.news && <StockWatchNews articles={task.state.stockWatch?.latestNews} />}
+        <h3 className={sectionTitleClass}>
+          {i18nService.t(isStockWatch ? 'scheduledTasksStockWatchRules' : 'scheduledTasksPrompt')}
+        </h3>
         <div className="whitespace-pre-wrap rounded-lg bg-surface-raised/40 p-3 text-sm leading-6 text-foreground">
           {promptText}
+          {isStockWatch && (
+            <p className="mt-1 text-xs leading-5 text-secondary">{i18nService.t('scheduledTasksStockWatchPreviewHint')}</p>
+          )}
         </div>
       </div>
 
@@ -285,7 +298,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ task, onRequestDelete }) => {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <div>
             <div className={labelClass}>{i18nService.t('scheduledTasksSchedule')}</div>
-            <div className={valueClass}>{formatScheduleLabel(task.schedule)}</div>
+            <div className={valueClass}>{formatTaskSchedule(task)}</div>
           </div>
           {taskModelLabel && (
             <div>

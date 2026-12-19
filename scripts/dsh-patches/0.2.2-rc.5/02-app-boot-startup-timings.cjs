@@ -42,7 +42,7 @@ const timedWait = [
   '\t\tconst loader = ctx.get("loader");',
   '\t\tconst since = performance.now();',
   '\t\tconst pendingTimer = loader && process.env.ASTER_DSH_BRIDGE_URL',
-  '\t\t\t? setTimeout(() => reportPendingBootEntries(loader, since), 5000).unref() : undefined;',
+  '\t\t\t? setTimeout(() => reportPendingBootEntries(loader, since), 150).unref() : undefined;',
   '\t\ttry {',
   '\t\t\tawait loader?.await();',
   '\t\t} finally {',

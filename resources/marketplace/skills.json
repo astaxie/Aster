@@ -2,6 +2,32 @@
   "localSkill": [
     {
       "displayName": {
+        "en": "Brand Shortfilm Remix",
+        "zh": "品牌短片复刻"
+      },
+      "name": "brand-shortfilm-remix",
+      "description": {
+        "en": "Study a reference film and turn its useful rhythm and material mechanisms into an original brand short film with recoverable storyboards, keyframes, video takes, and promotion drafts.",
+        "zh": "拆解参考片的镜头节奏和材质机制，制作原创品牌短片，支持可恢复的分镜、关键帧、视频片段和宣传文案草稿。"
+      },
+      "id": "brand-shortfilm-remix",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Marketing & Customer Acquisition",
+        "zh": "营销与获客"
+      },
+      "name": "marketing-growth",
+      "description": {
+        "en": "Build evidence-backed marketing and customer-acquisition workflows for overseas lead discovery, competitor research, positioning, and outbound content. Use whenever the user asks to find customers, score leads, research competitors, or write LinkedIn, X, or cold-email drafts.",
+        "zh": "构建有证据支持的营销与获客工作流，用于海外客户搜索、线索评分、竞品研究、定位和跨渠道内容。用户要找客户、评估线索、研究竞品或撰写 LinkedIn、X、冷邮件草稿时使用。"
+      },
+      "id": "marketing-growth",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
         "en": "Canvas Design",
         "zh": "可画设计"
       },
@@ -258,6 +284,71 @@
         "zh": "全面的电子表格创建、编辑和分析工具，支持公式、格式设置、数据分析和可视化。当 Claude 需要处理电子表格（.xlsx、.xlsm、.csv、.tsv 等）时用于：（1）使用公式和格式创建新电子表格，（2）读取或分析数据，（3）在保留公式的同时修改现有电子表格，（4）电子表格中的数据分析和可视化，或（5）重新计算公式"
       },
       "id": "xlsx",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Reference Video Remix",
+        "zh": "参考视频创意改编"
+      },
+      "name": "reference-video-remix",
+      "description": {
+        "en": "Adapt a user-authorized reference video into an original story, storyboard, and self-contained shot prompts before generation.",
+        "zh": "把用户有权使用的参考视频改编成原创故事、分镜和可执行的分段提示词，先策划再生成。"
+      },
+      "id": "reference-video-remix",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Local Shop Video Campaigns",
+        "zh": "本地门店视频获客"
+      },
+      "name": "local-shop-video-campaign",
+      "description": {
+        "en": "Turn phone footage of a local shop into vertical, evidence-backed promo videos with store facts, local CTAs, preview approval, and mobile dispatch.",
+        "zh": "用手机拍摄的门头、招牌产品和服务过程制作竖版门店宣传视频，保留真实店铺信息、到店 CTA、预览审批和手机调度。"
+      },
+      "id": "local-shop-video-campaign",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "OPC Video Sales Kit",
+        "zh": "OPC 视频销售包"
+      },
+      "name": "opc-video-sales-kit",
+      "description": {
+        "en": "Create reviewable product demos and sales videos for one-person companies from real proof, screen recordings, founder voice, and an approved reference structure.",
+        "zh": "用真实证据、录屏、创始人口播和已审批的参考结构，为 OPC 制作可审阅的产品演示与销售短片。"
+      },
+      "id": "opc-video-sales-kit",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "Video Remix Batch",
+        "zh": "视频复刻批量变体"
+      },
+      "name": "video-remix-batch",
+      "description": {
+        "en": "Produce bounded, recoverable video variants from an approved reference template with deterministic text, cost gates, and mobile approvals.",
+        "zh": "从已审批的参考模板生成有边界、可恢复的视频变体，支持确定性文字、费用门禁和手机审批。"
+      },
+      "id": "video-remix-batch",
+      "version": "1.0.0"
+    },
+    {
+      "displayName": {
+        "en": "AI Stock Watch",
+        "zh": "AI 盯盘台"
+      },
+      "name": "stock-watch",
+      "description": {
+        "en": "Set an A-share price threshold and follow company news. Receive time-stamped alerts in a linked chat.",
+        "zh": "用一句话设置沪深 A 股涨跌幅提醒，跟踪相关新闻。可将带时间和来源的播报发到已绑定会话。"
+      },
+      "id": "stock-watch",
       "version": "1.0.0"
     }
   ],

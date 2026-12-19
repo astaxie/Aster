@@ -1,31 +1,19 @@
 package com.example.aster
 
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-internal val loginCoral: Color @Composable get() = if (isAsterInDarkTheme()) Color(0xFFFF785A) else Color(0xFFEF5038)
-private val pulseCurve = CubicBezierEasing(.42f, 0f, .58f, 1f)
 
 @Composable
 internal fun Modifier.loginBackground(welcome: Boolean): Modifier {
@@ -51,48 +39,15 @@ internal fun Modifier.loginBackground(welcome: Boolean): Modifier {
 }
 
 @Composable
-private fun pulse(running: Boolean, duration: Int): State<Float> {
-    if (!running) return remember { mutableFloatStateOf(0f) }
-    return rememberInfiniteTransition(label = "Login glow").animateFloat(0f, 1f,
-        infiniteRepeatable(tween(duration, easing = pulseCurve), RepeatMode.Reverse), label = "Breath")
-}
-
-@Composable
-internal fun LoginBrandLogo(modifier: Modifier, running: Boolean = false, halo: Boolean = false) {
-    val progress by pulse(running && halo, 3200)
+internal fun LoginBrandLogo(modifier: Modifier, halo: Boolean = false) {
     val dark = isAsterInDarkTheme()
     val shadow = if (dark) Color(0xFF87AEFF) else Color(0xFF5157D8)
     val shape = RoundedCornerShape(28)
     Image(painterResource(R.drawable.launch_logo), null, modifier.drawBehind {
         if (halo) {
-            val scale = if (running) .94f + .14f * progress else 1f
-            val radius = size.width * 1.075f * scale
+            val radius = size.width * 1.075f
             drawCircle(Brush.radialGradient(listOf(shadow.copy(alpha = if (dark) .22f else .18f),
-                shadow.copy(alpha = 0f)), center, radius), radius, center,
-                alpha = if (running) .72f + .28f * progress else 1f)
+                shadow.copy(alpha = 0f)), center, radius), radius, center)
         }
     }.shadow(if (halo) 12.dp else 5.dp, shape, clip = false, ambientColor = shadow, spotColor = shadow).clip(shape))
-}
-
-@Composable
-internal fun LoginEyebrow(label: String, running: Boolean, modifier: Modifier = Modifier) {
-    val dark = isAsterInDarkTheme()
-    val coral = if (dark) Color(0xFF87AEFF) else Color(0xFF5157D8)
-    val progress by pulse(running, 2200)
-    Row(modifier.shadow(if (dark) 0.dp else 5.dp, CircleShape, ambientColor = coral, spotColor = coral)
-        .background(Color.White.copy(alpha = if (dark) .07f else .84f), CircleShape)
-        .border(.5.dp, coral.copy(alpha = if (dark) .24f else .18f), CircleShape)
-        .padding(start = 13.dp, end = 15.dp, top = 6.5.dp, bottom = 6.5.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        Box(Modifier.size(12.dp), contentAlignment = Alignment.Center) {
-            Spacer(Modifier.fillMaxSize().graphicsLayer {
-                scaleX = if (running) .85f + .6f * progress else 1f
-                scaleY = scaleX
-                alpha = if (running) .9f - .75f * progress else 1f
-            }.background(coral.copy(alpha = if (dark) .28f else .22f), CircleShape))
-            Spacer(Modifier.size(7.dp).background(coral, CircleShape))
-        }
-        Text(label, color = if (dark) Color(0xFFD4D8E5) else Color(0xFF4A4552), fontSize = 13.sp,
-            lineHeight = 16.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium)
-    }
 }

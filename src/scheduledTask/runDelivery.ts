@@ -1,7 +1,7 @@
 import { WeixinDeliveryError, WeixinPlugin } from '../shared/im/weixin';
 import { PlatformRegistry } from '../shared/platform';
-import { DeliveryMode, RunDeliveryStatus, TaskStatus } from './constants';
-import type { ScheduledTaskDelivery, ScheduledTaskRun } from './types';
+import { DeliveryMode, PayloadKind, RunDeliveryStatus, TaskStatus } from './constants';
+import type { ScheduledTaskDelivery, ScheduledTaskPayload, ScheduledTaskRun } from './types';
 
 export function hasRunDeliveryFailure(run: ScheduledTaskRun, delivery?: ScheduledTaskDelivery): boolean {
   const channel = run.deliveryChannel
@@ -21,6 +21,7 @@ export function isWeixinReportDelivery(delivery: ScheduledTaskDelivery): boolean
       || delivery.channel === PlatformRegistry.platformOfChannel(WeixinPlugin.Id));
 }
 
-export function hasResendableReport(run: ScheduledTaskRun): boolean {
+export function hasResendableReport(run: ScheduledTaskRun, payload?: ScheduledTaskPayload): boolean {
+  if (payload?.kind === PayloadKind.StockWatch && run.deliveryStatus === RunDeliveryStatus.NotRequested) return false;
   return run.status === TaskStatus.Success && Boolean(run.summary?.trim());
 }

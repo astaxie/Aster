@@ -10,6 +10,7 @@
 import { isAbsolute } from 'node:path';
 
 import {
+  DefaultAgentId,
   DeliveryMode,
   PayloadKind,
   ScheduleKind,
@@ -24,6 +25,7 @@ import {
   DshPermissionPreset,
   DshSkillInstallAction,
 } from '../../../shared/dshEngine/hostConstants';
+import { STOCK_WATCH_SCHEDULE } from '../../../shared/stockWatch/constants';
 import { t } from '../../i18n';
 import { readPopoScheduleDelivery, type ResolvePopoScheduleGroup } from '../../im/popoScheduledDelivery';
 import { type AsterMemoryService, WorkspaceFileName } from '../../memory/asterMemoryService';
@@ -33,6 +35,7 @@ import {
   resolvePrimaryProjectKey,
 } from '../../memory/projectMemoryScope';
 import type { AsterScheduler } from '../../scheduledTask/asterScheduler';
+import { matchesStockWatchChat, parseStockWatchCommand, shanghaiTime, stockWatchCommand, stockWatchToolView } from '../../stockWatch/schedule';
 import {
   detectDisallowedOfficeGuiLaunch,
   getCommandDangerLevel,
@@ -282,11 +285,24 @@ function formatScheduleSummary(schedule: Schedule): string {
   return `at ${schedule.at}`;
 }
 
-function formatScheduledTaskLine(task: ScheduledTask): string {
+function formatScheduledTaskLine(task: ScheduledTask, chat?: ScheduledTask['delivery']): string {
   const status = task.enabled ? '启用' : '暂停';
   const nextRun = task.state.nextRunAtMs
     ? new Date(task.state.nextRunAtMs).toISOString()
     : '无';
+  if (task.payload.kind === PayloadKind.StockWatch) {
+    const quote = task.state.stockWatch?.latestQuote;
+    const lines = [
+      `- [${task.id}] ${task.name}（${status}）| ${stockWatchCommand(task.payload)} | ${nextRun}`,
+      t('stockWatchSchedule'),
+    ];
+    if (task.payload.news) lines.push(t('stockWatchNewsSchedule'));
+    if (task.delivery.mode === DeliveryMode.None) lines.push(t('stockWatchLocalOnly'));
+    else if (matchesStockWatchChat(task.delivery, chat)) lines.push(t('stockWatchCurrentChat'));
+    else if (task.delivery.channel) lines.push(t('stockWatchChannel', { channel: task.delivery.channel }));
+    if (quote) lines.push(`${quote.name} · ${quote.price} CNY · ${shanghaiTime(quote.timestamp)} UTC+8`);
+    return lines.join(' | ');
+  }
   const promptText = task.payload.kind === PayloadKind.AgentTurn
     ? task.payload.message
     : task.payload.text;
@@ -375,6 +391,7 @@ export function executeAsterScheduleTool(
   agentId: string,
   workspaceDir?: string,
   resolvePopoGroup?: (group: string) => ScheduledTask['delivery'] | undefined,
+  resolveStockWatchChat?: () => ScheduledTask['delivery'] | undefined,
 ): { ok: boolean; mutated: boolean; text: string; task?: ScheduledTask; tasks?: ScheduledTask[]; deletedId?: string } {
   const action = typeof args.action === 'string' ? args.action.trim() : '';
 
@@ -384,11 +401,12 @@ export function executeAsterScheduleTool(
       if (tasks.length === 0) {
         return { ok: true, mutated: false, tasks: [], text: '当前没有定时任务。' };
       }
+      const chat = tasks.some(task => task.payload.kind === PayloadKind.StockWatch) ? resolveStockWatchChat?.() : undefined;
       return {
         ok: true,
         mutated: false,
-        tasks,
-        text: `共 ${tasks.length} 个定时任务：\n${tasks.map(formatScheduledTaskLine).join('\n')}`,
+        tasks: tasks.map(stockWatchToolView),
+        text: `共 ${tasks.length} 个定时任务：\n${tasks.map(task => formatScheduledTaskLine(task, chat)).join('\n')}`,
       };
     }
 
@@ -397,8 +415,22 @@ export function executeAsterScheduleTool(
       const prompt = typeof args.prompt === 'string' ? args.prompt.trim() : '';
       if (!name) throw new Error('创建定时任务时必须提供 name');
       if (!prompt) throw new Error('创建定时任务时必须提供 prompt');
-      const schedule = parseScheduleFromArgs(args);
+      const watch = parseStockWatchCommand(prompt);
+      const schedule = watch ? STOCK_WATCH_SCHEDULE : parseScheduleFromArgs(args);
       const enabled = typeof args.enabled === 'boolean' ? args.enabled : true;
+      let delivery = readPopoScheduleDelivery(args, resolvePopoGroup);
+      if (watch?.currentChat) {
+        if (delivery) throw new Error(t('stockWatchChatUnavailable'));
+        delivery = resolveStockWatchChat?.();
+        if (!delivery) throw new Error(t('stockWatchChatUnavailable'));
+        const existing = scheduler.listTasks().find(task => task.payload.kind === PayloadKind.StockWatch
+          && task.enabled === enabled && (task.agentId || DefaultAgentId) === (agentId || DefaultAgentId)
+          && task.payload.symbol === watch.payload.symbol && task.payload.changePercent === watch.payload.changePercent
+          && task.payload.news === watch.payload.news && matchesStockWatchChat(task.delivery, delivery));
+        if (existing) {
+          return { ok: true, mutated: false, task: stockWatchToolView(existing), text: formatScheduledTaskLine(existing, delivery) };
+        }
+      }
       const trimmedWorkspaceDir = workspaceDir?.trim();
       const workingDirectory = trimmedWorkspaceDir && isAbsolute(trimmedWorkspaceDir)
         ? trimmedWorkspaceDir
@@ -410,20 +442,20 @@ export function executeAsterScheduleTool(
         schedule,
         sessionTarget: SessionTarget.Isolated,
         wakeMode: WakeMode.Now,
-        payload: {
+        payload: watch?.payload ?? {
           kind: PayloadKind.AgentTurn,
           message: prompt,
           ...(workingDirectory ? { workingDirectory } : {}),
         },
-        delivery: readPopoScheduleDelivery(args, resolvePopoGroup) ?? { mode: DeliveryMode.None },
-        agentId: agentId || 'main',
+        delivery: delivery ?? { mode: DeliveryMode.None },
+        agentId: agentId || DefaultAgentId,
       };
       const task = scheduler.createTask(input);
       return {
         ok: true,
         mutated: true,
-        task,
-        text: `已创建定时任务：\n${formatScheduledTaskLine(task)}`,
+        task: stockWatchToolView(task),
+        text: `已创建定时任务：\n${formatScheduledTaskLine(task, watch?.currentChat ? delivery : undefined)}`,
       };
     }
 
@@ -446,9 +478,13 @@ export function executeAsterScheduleTool(
         patch.name = args.name.trim();
       }
       if (typeof args.prompt === 'string' && args.prompt.trim().length > 0) {
-        patch.payload = existing.payload.kind === PayloadKind.AgentTurn
+        const watch = parseStockWatchCommand(args.prompt.trim());
+        if (watch?.currentChat || Boolean(watch) !== (existing.payload.kind === PayloadKind.StockWatch)) {
+          throw new Error(t('stockWatchEditRule'));
+        }
+        patch.payload = watch?.payload ?? (existing.payload.kind === PayloadKind.AgentTurn
           ? { ...existing.payload, message: args.prompt.trim() }
-          : { kind: PayloadKind.AgentTurn, message: args.prompt.trim() };
+          : { kind: PayloadKind.AgentTurn, message: args.prompt.trim() });
       }
       if (typeof args.enabled === 'boolean') {
         patch.enabled = args.enabled;
@@ -461,6 +497,7 @@ export function executeAsterScheduleTool(
         || typeof args.at === 'string'
       );
       if (hasScheduleChange) {
+        if (existing.payload.kind === PayloadKind.StockWatch) throw new Error(t('stockWatchEditRule'));
         patch.schedule = parseScheduleFromArgs(args, existing.schedule);
       }
 
@@ -469,8 +506,8 @@ export function executeAsterScheduleTool(
       return {
         ok: true,
         mutated: true,
-        task: updated,
-        text: `已更新定时任务：\n${formatScheduledTaskLine(updated)}`,
+        task: stockWatchToolView(updated),
+        text: `已更新定时任务：\n${formatScheduledTaskLine(updated, updated.payload.kind === PayloadKind.StockWatch ? resolveStockWatchChat?.() : undefined)}`,
       };
     }
 
@@ -485,8 +522,8 @@ export function executeAsterScheduleTool(
       return {
         ok: true,
         mutated: true,
-        task: updated,
-        text: `已${args.enabled ? '启用' : '暂停'}定时任务：\n${formatScheduledTaskLine(updated)}`,
+        task: stockWatchToolView(updated),
+        text: `已${args.enabled ? '启用' : '暂停'}定时任务：\n${formatScheduledTaskLine(updated, updated.payload.kind === PayloadKind.StockWatch ? resolveStockWatchChat?.() : undefined)}`,
       };
     }
 
@@ -521,6 +558,7 @@ export function wireDshHostBridge(options: {
   isMemoryEnabled?: () => boolean;
   scheduler?: AsterSchedulerBridgePort;
   resolvePopoScheduleGroup?: ResolvePopoScheduleGroup;
+  resolveStockWatchChat?: (sessionId: string) => ScheduledTask['delivery'] | undefined;
   onScheduleMutated?: () => void;
   allowRules?: ApprovalAllowRulePort;
   toolProviders?: HostToolProvider[];
@@ -645,7 +683,8 @@ export function wireDshHostBridge(options: {
       throw new Error(t('remoteScheduleReadOnly'));
     }
     const execute = () => executeAsterScheduleTool(scheduler, req.args, req.agentId, req.workspaceDir,
-      group => req.coworkSessionId ? options.resolvePopoScheduleGroup?.(req.coworkSessionId, group) : undefined);
+      group => req.coworkSessionId ? options.resolvePopoScheduleGroup?.(req.coworkSessionId, group) : undefined,
+      () => req.coworkSessionId ? options.resolveStockWatchChat?.(req.coworkSessionId) : undefined);
     const result = scheduler.withSessionAccess ? scheduler.withSessionAccess(req.coworkSessionId, execute) : execute();
     if (result.mutated) {
       onScheduleMutated?.();

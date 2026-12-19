@@ -12,10 +12,10 @@ export type SkillsConnectorsSection = typeof SkillsConnectorsSection[keyof typeo
 
 export const SKILLS_CONNECTORS_SECTION_ORDER: readonly SkillsConnectorsSection[] = [
   SkillsConnectorsSection.Discover,
-  ...(ENABLE_EXPERT_PLAZA_UI ? [SkillsConnectorsSection.Experts] : []),
-  SkillsConnectorsSection.Teams,
   SkillsConnectorsSection.Skills,
   SkillsConnectorsSection.Connectors,
+  ...(ENABLE_EXPERT_PLAZA_UI ? [SkillsConnectorsSection.Experts] : []),
+  SkillsConnectorsSection.Teams,
   SkillsConnectorsSection.Kits,
 ];
 

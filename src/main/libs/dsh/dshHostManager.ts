@@ -37,6 +37,7 @@ import {
   WORKSPACES_DIR_NAME,
 } from '../../../shared/dshEngine/hostConstants';
 import type { McpToolFilter } from '../../../shared/mcp/toolFilter';
+import type { OfficeToolDefinition } from '../../../shared/office/core/officeEditor';
 import type { ASTER_REQUEST_OPTIONS_VERSION } from '../../../shared/providers/asterRequestOptions';
 import type { ModelRuntimeProfile } from '../../../shared/providers/modelRuntimeProfiles';
 import type {
@@ -59,7 +60,7 @@ import {
   shouldStripDshInheritedEnvKey,
   writeDshCliShim,
 } from './dshProfileManager';
-import { DshTypertClient } from './dshTypertClient';
+import { consumeDshHttpBody, DshTypertClient } from './dshTypertClient';
 
 export const DshHostErrorCode = {
   HostStopping: 'host/stopping',
@@ -126,6 +127,8 @@ export interface DshHostMcpServerSpec {
   url?: string;
   headers?: Record<string, string>;
   toolFilter?: McpToolFilter;
+  /** Static definitions supplied only by the authenticated desktop bridge. */
+  desktopTools?: readonly OfficeToolDefinition[];
   startupTimeoutMs?: number;
   toolCallTimeoutMs?: number;
 }
@@ -1852,7 +1855,7 @@ function readRequestBody(req: http.IncomingMessage, maxBytes: number): Promise<s
       }
       chunks.push(chunk);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => resolve(consumeDshHttpBody(chunks)));
     req.on('error', reject);
   });
 }

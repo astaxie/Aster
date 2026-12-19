@@ -9,15 +9,20 @@ import {
   WakeMode,
 } from '../../../scheduledTask/constants';
 import type { ScheduledTask, ScheduledTaskRunWithName, TaskState } from '../../../scheduledTask/types';
+import { ScheduledTaskTemplateId } from '../../components/scheduledTasks/taskTemplates';
+import { resetAccountSessionData } from '../accountSessionBoundary';
 import scheduledTaskReducer, {
   addOrUpdateRun,
   appendAllRuns,
+  createTaskFromTemplate,
+  selectTask,
   setAllRuns,
   setAllRunsError,
   setAllRunsStatus,
   setTaskListError,
   setTaskListStatus,
   setTasks,
+  setViewMode,
   updateTaskState,
 } from './scheduledTaskSlice';
 
@@ -51,6 +56,17 @@ function makeTask(id: string, name: string, enabled = true): ScheduledTask {
 }
 
 describe('scheduledTaskSlice data status', () => {
+  test('opening a home template clears the prior detail and never leaks into a later blank form or account', () => {
+    const detail = scheduledTaskReducer(undefined, selectTask('old-task'));
+    const templateId = ScheduledTaskTemplateId.WeeklyReport;
+    const form = scheduledTaskReducer(detail, createTaskFromTemplate(templateId));
+    expect(form).toMatchObject({ viewMode: 'create', selectedTaskId: null, createTemplateId: templateId });
+    expect(form.tasks).toEqual([]);
+    expect(scheduledTaskReducer(form, selectTask(null))).toMatchObject({ viewMode: 'list', createTemplateId: null });
+    expect(scheduledTaskReducer(form, setViewMode('create')).createTemplateId).toBeNull();
+    expect(scheduledTaskReducer(form, resetAccountSessionData(undefined)).createTemplateId).toBeNull();
+  });
+
   test('distinguishes service startup from a loaded empty task list', () => {
     const initial = scheduledTaskReducer(undefined, { type: 'init' });
     expect(initial.taskListStatus).toBe(ScheduledTaskDataStatus.Starting);

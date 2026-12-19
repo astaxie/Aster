@@ -8,7 +8,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { ScheduledTaskDataStatus } from '../../../scheduledTask/constants';
+import { PayloadKind, ScheduledTaskDataStatus } from '../../../scheduledTask/constants';
 import type { ScheduledTask } from '../../../scheduledTask/types';
 import { i18nService } from '../../services/i18n';
 import { scheduledTaskService } from '../../services/scheduledTask';
@@ -29,7 +29,7 @@ import TaskToggle from './TaskToggle';
 import {
   formatDateTimeMinute,
   formatNextRunRelative,
-  formatScheduleLabel,
+  formatTaskSchedule,
   getTaskDisplayStatus,
   getTaskPromptText,
 } from './utils';
@@ -128,7 +128,8 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onRequestDelete }) => {
   const displayStatus = getTaskDisplayStatus(task);
   const isRunning = displayStatus === 'running';
   const promptText = getTaskPromptText(task);
-  const nextRunLabel = task.enabled ? formatNextRunRelative(task.state.nextRunAtMs) : null;
+  const isStockWatch = task.payload.kind === PayloadKind.StockWatch;
+  const nextRunLabel = task.enabled && !isStockWatch ? formatNextRunRelative(task.state.nextRunAtMs) : null;
   const analyticsParams = React.useMemo(
     () => getTaskAnalyticsParams(task, availableModels),
     [availableModels, task],
@@ -267,7 +268,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onRequestDelete }) => {
                     className={`${menuItemClassName} disabled:opacity-50`}
                   >
                     <PlayIcon className={menuIconClassName} />
-                    {i18nService.t('scheduledTasksRun')}
+                    {i18nService.t(isStockWatch ? 'scheduledTasksStockWatchPreview' : 'scheduledTasksRun')}
                   </button>
                   <button
                     type="button"
@@ -307,14 +308,14 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onRequestDelete }) => {
       </div>
 
       <p className={`mt-1.5 min-h-[40px] ${MANAGEMENT_BODY_TEXT} leading-5 text-secondary line-clamp-2`}>
-        {task.description || promptText}
+        {isStockWatch ? promptText : task.description || promptText}
       </p>
 
       <div className="mt-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5 text-xs text-secondary">
           <ClockIcon className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">
-            {formatScheduleLabel(task.schedule)}
+            {formatTaskSchedule(task)}
             {nextRunLabel && <span className="text-secondary/60"> · {nextRunLabel}</span>}
           </span>
         </div>

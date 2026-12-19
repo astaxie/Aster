@@ -1,5 +1,5 @@
 import { ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline';
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useDispatch,useSelector } from 'react-redux';
 
 import { AgentId, AgentUiEvent } from '../shared/agent/constants';
@@ -46,23 +46,18 @@ import CoworkPermissionModal from './components/cowork/CoworkPermissionModal';
 import CoworkQuestionWizard from './components/cowork/CoworkQuestionWizard';
 import EngineFailureOverlay from './components/cowork/EngineFailureOverlay';
 import { DailyCheckInCelebrationHost } from './components/DailyCheckInCelebration';
-import { DshEmbeddedPluginView } from './components/dsh/DshEmbeddedPluginView';
 import { type BotWorkspaceTarget, getDshPluginPanelKey } from './components/dsh/pluginViewModel';
-import ExpertPlazaView from './components/experts/ExpertPlazaView';
-import FeedbackDialog from './components/feedback/FeedbackDialog';
 import LaunchAdModal from './components/LaunchAdModal';
-import LibraryView from './components/library/LibraryView';
 import LinkedPromptHost from './components/LinkedPromptHost';
 import { AccountUiContext } from './components/login/AccountUiContext';
 import FirstRunLoginIntroduction from './components/login/FirstRunLoginIntroduction';
 import { MigrationReportModal } from './components/migration/MigrationReportModal';
 import LegacyHistorySyncModal from './components/ownership/LegacyHistorySyncModal';
 import OwnershipHost from './components/ownership/OwnershipHost';
-import { ScheduledTasksView } from './components/scheduledTasks';
-import Settings, { type SettingsOpenOptions } from './components/Settings';
+import type { SettingsOpenOptions } from './components/Settings';
 import { SettingsTabId } from './components/settings/settingsTabs';
 import Sidebar from './components/Sidebar';
-import { SkillsAndConnectorsView, SkillsConnectorsSection } from './components/skillsAndConnectors';
+import { SkillsConnectorsSection } from './components/skillsAndConnectors/sections';
 import SkinBackdrop, { SkinBackdropVariant } from './components/skin/SkinBackdrop';
 import SkinPresentationScope from './components/skin/SkinPresentationScope';
 import StartupCreditCampaign from './components/StartupCreditCampaign';
@@ -200,6 +195,29 @@ const INIT_CONFIG_REPAIR_MAX = 4;
 const INIT_REQUIRED_GATE_MAX_ATTEMPTS = 2;
 /** Defer startup update check (which may hash cached installers) past first paint and engine boot. */
 const APP_UPDATE_STARTUP_DELAY_MS = 5_000;
+
+// Management pages are infrequently used and pull in large editor, catalog,
+// and form dependencies. Keep the initial Cowork bundle focused on the first
+// task and load each page when the user opens it.
+const LazySettings = lazy(() => import('./components/Settings'));
+const LazyFeedbackDialog = lazy(() => import('./components/feedback/FeedbackDialog'));
+const LazyLibraryView = lazy(() => import('./components/library/LibraryView'));
+const LazyExpertPlazaView = lazy(() => import('./components/experts/ExpertPlazaView'));
+const LazyScheduledTasksView = lazy(() => import('./components/scheduledTasks').then(module => ({
+  default: module.ScheduledTasksView,
+})));
+const LazySkillsAndConnectorsView = lazy(() => import('./components/skillsAndConnectors').then(module => ({
+  default: module.SkillsAndConnectorsView,
+})));
+const LazyDshEmbeddedPluginView = lazy(() => import('./components/dsh/DshEmbeddedPluginView').then(module => ({
+  default: module.DshEmbeddedPluginView,
+})));
+
+const LazyViewFallback: React.FC = () => (
+  <div className="flex h-full min-h-0 items-center justify-center bg-background" aria-busy="true">
+    <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-action" />
+  </div>
+);
 
 export const InitPassMode = {
   Startup: 'startup',
@@ -2265,16 +2283,18 @@ const App: React.FC = () => {
           </div>
           {showSettings && (
             <SkinProvider>
-              <Settings
-                onShowLogin={handleShowLogin}
-                onClose={handleCloseSettings}
-                initialTab={settingsOptions.initialTab}
-                initialMemoryAgentId={settingsOptions.initialMemoryAgentId}
-                initialTabRequestId={settingsOptions.requestId}
-                notice={settingsOptions.notice}
-                onUpdateFound={handleUpdateFound}
-                enterpriseConfig={enterpriseConfig}
-              />
+              <Suspense fallback={null}>
+                <LazySettings
+                  onShowLogin={handleShowLogin}
+                  onClose={handleCloseSettings}
+                  initialTab={settingsOptions.initialTab}
+                  initialMemoryAgentId={settingsOptions.initialMemoryAgentId}
+                  initialTabRequestId={settingsOptions.requestId}
+                  notice={settingsOptions.notice}
+                  onUpdateFound={handleUpdateFound}
+                  enterpriseConfig={enterpriseConfig}
+                />
+              </Suspense>
             </SkinProvider>
           )}
         </div>
@@ -2415,8 +2435,9 @@ const App: React.FC = () => {
             {mainView !== MainView.Cowork && (
               <SkinBackdrop variant={SkinBackdropVariant.Management} />
             )}
+            <Suspense fallback={<LazyViewFallback />}>
             {mainView === MainView.Marketplace || mainView === MainView.Teams || mainView === MainView.Skills || mainView === MainView.Connectors || mainView === MainView.Kits ? (
-              <SkillsAndConnectorsView
+              <LazySkillsAndConnectorsView
                 onReturnToTask={handleOpenOwnershipTask}
                 onShowBots={handleShowBots}
                 activeSection={{
@@ -2438,14 +2459,14 @@ const App: React.FC = () => {
                 skillsReadOnly={enterpriseConfig?.ui?.skills === 'readonly'}
               />
             ) : mainView === MainView.ScheduledTasks ? (
-              <ScheduledTasksView
+              <LazyScheduledTasksView
                 isSidebarCollapsed={isSidebarCollapsed}
                 onToggleSidebar={handleToggleSidebar}
                 onNewChat={handleNewChat}
                 updateBadge={collapsedHeaderUpdateBadge}
               />
             ) : ENABLE_EXPERT_PLAZA_UI && mainView === MainView.Experts ? (
-              <ExpertPlazaView
+              <LazyExpertPlazaView
                 onSectionChange={handleSkillsConnectorsSectionChange}
                 initialRequest={expertRequest}
                 isSidebarCollapsed={isSidebarCollapsed}
@@ -2455,7 +2476,7 @@ const App: React.FC = () => {
                 onSummon={handleExpertSummon}
               />
             ) : mainView === MainView.Library ? (
-              <LibraryView
+              <LazyLibraryView
                 isAuthenticated={Boolean(authUser)}
                 isSidebarCollapsed={isSidebarCollapsed}
                 onToggleSidebar={handleToggleSidebar}
@@ -2467,7 +2488,7 @@ const App: React.FC = () => {
                 navigationRequestId={libraryNavigationRequest.requestId}
               />
             ) : mainView === MainView.Bots ? (
-              <DshEmbeddedPluginView
+              <LazyDshEmbeddedPluginView
                 key={MainView.Bots}
                 bots={{ target: botTarget, onShowBots: handleShowBots }}
                 isSidebarCollapsed={isSidebarCollapsed}
@@ -2476,7 +2497,7 @@ const App: React.FC = () => {
                 updateBadge={collapsedHeaderUpdateBadge}
               />
             ) : mainView === MainView.PluginPanel && activePluginPanel ? (
-              <DshEmbeddedPluginView
+              <LazyDshEmbeddedPluginView
                 plugin={activePluginPanel}
                 isSidebarCollapsed={isSidebarCollapsed}
                 onToggleSidebar={handleToggleSidebar}
@@ -2487,6 +2508,8 @@ const App: React.FC = () => {
             ) : (
               <CoworkView
                 onRequestAppSettings={handleShowSettings}
+                onShowScheduledTasks={handleShowScheduledTasks}
+                onShowMarketplace={handleShowMarketplace}
                 onShowSkills={handleShowSkills}
                 onShowKits={handleShowKits}
                 isSidebarCollapsed={isSidebarCollapsed}
@@ -2498,6 +2521,7 @@ const App: React.FC = () => {
                 onRespondToPermission={handlePermissionResponse}
               />
             )}
+            </Suspense>
           </div>
         </div>
         {isUpdateInteractionBlocked && (
@@ -2519,7 +2543,8 @@ const App: React.FC = () => {
 
       {/* 设置窗口显示在所有主内容之上，但不影响主界面的交互 */}
       {showSettings && (
-        <Settings
+        <Suspense fallback={null}>
+        <LazySettings
           onShowLogin={handleShowLogin}
           onClose={handleCloseSettings}
           onStartAiSkin={handleStartAiSkinFromSettings}
@@ -2530,8 +2555,13 @@ const App: React.FC = () => {
           onUpdateFound={handleUpdateFound}
           enterpriseConfig={enterpriseConfig}
         />
+        </Suspense>
       )}
-      {showFeedback && <FeedbackDialog onClose={() => setShowFeedback(false)} />}
+      {showFeedback && (
+        <Suspense fallback={null}>
+          <LazyFeedbackDialog onClose={() => setShowFeedback(false)} />
+        </Suspense>
+      )}
       {showUpdateModal && updateInfo && (
         <AppUpdateModal
           updateState={appUpdateState}

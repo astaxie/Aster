@@ -5231,7 +5231,10 @@ private struct RemoteReadableText: View {
     var body: some View {
         Group {
             if isAnimating && shouldSmoothReveal {
-                TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { context in
+                // Rebuilding the full attributed Text tree and its line layout
+                // every frame is expensive while a response streams. 30 FPS
+                // keeps the reveal fluid while halving that hot-path work.
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
                     rendered(displayedSource(at: context.date))
                         .lineSpacing(lineSpacing)
                         .foregroundColor(foregroundColor)

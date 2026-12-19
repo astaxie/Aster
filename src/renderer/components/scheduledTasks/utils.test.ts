@@ -11,6 +11,7 @@ import {
   formatElapsedDuration,
   formatScheduleLabel,
   getTaskDisplayStatus,
+  getUpcomingTask,
   stripCronMetadataPrefix,
   TaskDisplayStatus,
 } from './utils';
@@ -25,6 +26,7 @@ test('matches saved Feishu topics by exact native identity even if the reply anc
 
 function makeTask(overrides: {
   enabled?: boolean;
+  nextRunAtMs?: number;
   runningAtMs?: number | null;
   lastStatus?: ScheduledTask['state']['lastStatus'];
 }): ScheduledTask {
@@ -41,7 +43,7 @@ function makeTask(overrides: {
     agentId: null,
     sessionKey: null,
     state: {
-      nextRunAtMs: null,
+      nextRunAtMs: overrides.nextRunAtMs ?? null,
       lastRunAtMs: null,
       lastStatus: overrides.lastStatus ?? null,
       lastError: null,
@@ -53,6 +55,20 @@ function makeTask(overrides: {
     updatedAt: '2026-01-01T00:00:00.000Z',
   } as ScheduledTask;
 }
+
+test('the home assistant prioritizes running tasks, then the nearest eligible scheduled run', () => {
+  const skipped = [
+    makeTask({ enabled: false, nextRunAtMs: 110 }),
+    makeTask({ nextRunAtMs: 99 }),
+    { ...makeTask({ runningAtMs: 98 }), requiresOriginReview: true },
+    makeTask({}),
+  ];
+  const next = makeTask({ nextRunAtMs: 120 });
+  const running = makeTask({ runningAtMs: 95 });
+  expect(getUpcomingTask(skipped, 100)).toBeUndefined();
+  expect(getUpcomingTask([...skipped, makeTask({ nextRunAtMs: 150 }), next], 100)).toBe(next);
+  expect(getUpcomingTask([next, running], 100)).toBe(running);
+});
 
 describe('getTaskDisplayStatus', () => {
   test('running wins over everything, including paused', () => {

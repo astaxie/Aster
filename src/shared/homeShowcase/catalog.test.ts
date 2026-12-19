@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
+import { getScenarioPackage } from '../scenario/packages';
 import {
   BUILTIN_SHOWCASE_CATALOGS,
   getBuiltinShowcaseExamples,
@@ -8,7 +9,7 @@ import { HomeShowcaseCategoryId } from './constants';
 import { homeShowcaseTranslations } from './copy';
 
 describe('homeShowcase catalogs and translations', () => {
-  test('provides 8 unique bilingual remixable examples for each built-in vertical', () => {
+  test('provides 8 unique bilingual remixable examples for each standard built-in vertical', () => {
     const categories = [
       HomeShowcaseCategoryId.DeepResearch,
       HomeShowcaseCategoryId.Pptx,
@@ -48,6 +49,16 @@ describe('homeShowcase catalogs and translations', () => {
     const hybridResearch = getBuiltinShowcaseExamples(HomeShowcaseCategoryId.DeepResearch)
       .find(item => item.id === 'research-hybrid-local');
     expect(hybridResearch?.sampleFiles?.[0]?.name).toContain('.md');
+  });
+
+  test('provides ready-to-run marketing acquisition examples with the bundled growth skill', () => {
+    const marketing = getBuiltinShowcaseExamples(HomeShowcaseCategoryId.Marketing);
+    expect(marketing).toHaveLength(8);
+    expect(marketing.filter(example => example.skillId === 'marketing-growth')).toHaveLength(3);
+    expect(marketing.find(example => example.id === 'marketing-brand-shortfilm-remix')?.skillId).toBe('brand-shortfilm-remix');
+    expect(marketing.every(example => example.demoPrompt.zh.trim().length > 40)).toBe(true);
+    expect(marketing.some(example => example.id === 'marketing-overseas-lead-radar')).toBe(true);
+    expect(marketing.every(example => getScenarioPackage(example.scenarioPackageId)?.skillId === example.skillId)).toBe(true);
   });
 
   test('filters examples cleanly by tag', () => {

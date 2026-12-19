@@ -12,6 +12,7 @@ import type { LocalizedText } from '../../types/skill';
  */
 export const BUNDLED_SKILL_DISPLAY_NAMES: Record<string, LocalizedText> = {
   'baidu-drive': { zh: '百度网盘', en: 'Baidu Netdisk' },
+  'brand-shortfilm-remix': { zh: '品牌短片复刻', en: 'Brand Shortfilm Remix' },
   'connector-dingtalk': { zh: '钉钉', en: 'DingTalk' },
   'connector-feishu': { zh: '飞书', en: 'Feishu' },
   'connector-github': { zh: 'GitHub', en: 'GitHub' },
@@ -19,11 +20,17 @@ export const BUNDLED_SKILL_DISPLAY_NAMES: Record<string, LocalizedText> = {
   'docx': { zh: 'Word 文档处理', en: 'Word Documents' },
   'frontend-design': { zh: '前端页面设计', en: 'Frontend Design' },
   'imap-smtp-email': { zh: '邮件收发', en: 'Email (IMAP/SMTP)' },
+  'marketing-growth': { zh: '营销与获客', en: 'Marketing & Customer Acquisition' },
+  'local-shop-video-campaign': { zh: '本地门店视频获客', en: 'Local Shop Video Campaigns' },
+  'opc-video-sales-kit': { zh: 'OPC 视频销售包', en: 'OPC Video Sales Kit' },
   'aster-image-processing': { zh: '图片处理', en: 'Image Processing' },
   'pdf': { zh: 'PDF 处理', en: 'PDF Toolkit' },
   'pkulaw': { zh: '北大法宝', en: 'PKULaw' },
   'pptx': { zh: 'PPT 制作', en: 'PowerPoint Slides' },
   'skill-creator': { zh: '技能创建', en: 'Skill Creator' },
+  'reference-video-remix': { zh: '参考视频创意改编', en: 'Reference Video Remix' },
+  'video-remix-batch': { zh: '视频复刻批量变体', en: 'Video Remix Batch' },
+  'stock-watch': { zh: 'AI 盯盘台', en: 'AI Stock Watch' },
   'web-search': { zh: '联网搜索', en: 'Web Search' },
   'xlsx': { zh: '表格处理', en: 'Excel Spreadsheets' },
 };

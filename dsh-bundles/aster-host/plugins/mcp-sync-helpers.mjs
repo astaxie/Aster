@@ -130,6 +130,7 @@ export function normalizeMcpServerEntry(entry) {
     transport: 'streamable-http',
     url,
     headers: normalizeStringRecord(entry.headers),
+    ...(Array.isArray(entry.desktopTools) ? { desktopTools: entry.desktopTools } : {}),
     reconnect,
     ...(startupTimeoutMs !== undefined ? { startupTimeoutMs } : {}),
     ...(toolCallTimeoutMs !== undefined ? { toolCallTimeoutMs } : {}),

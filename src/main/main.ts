@@ -77,7 +77,6 @@ import {
   AuthSessionChangeReason,
   AuthSessionStatus,
 } from '../shared/auth/constants';
-import { BrowserCredentialMcpServer, BrowserCredentialTimeout } from '../shared/browserCredentials/constants';
 import {
   type AgentBrowserCredentialSavePromptRequest,
   AgentBrowserHostMenuAction,
@@ -90,8 +89,6 @@ import {
   type AgentBrowserHostSetViewRequest,
   type AgentBrowserHostState,
   type AgentBrowserHostZoomRequest,
-  AgentBrowserMcpBindingEnv,
-  AgentBrowserMcpServerName,
   AgentBrowserPartition,
   AgentBrowserZoom,
   BrowserDisplayMode,
@@ -442,9 +439,6 @@ import { hideAppWindowsForQuit } from './libs/appQuitWindows';
 import { AppUpdateCoordinator, INSTALLATION_UUID_KEY } from './libs/appUpdateCoordinator';
 import { AppUpdateGrayClient, type AppUpdateGraySession } from './libs/appUpdateGrayClient';
 import { ArtifactFileWatcher } from './libs/artifactFileWatcher';
-import {
-  resolveAsterBrowserMcpStdioLaunch,
-} from './libs/asterBrowserMcpServer';
 import { CoworkAttachmentStageService } from './libs/attachments/coworkAttachmentStageService';
 import { createDesktopAttachmentImageEncoder } from './libs/attachments/desktopImageEncoder';
 import { readDshLocalFileAttachment } from './libs/attachments/dshLocalAttachmentReader';
@@ -2459,6 +2453,7 @@ const getDshBootstrap = (): DshBootstrap => {
     const storeInstance = getCoworkStore();
     dshBootstrap = new DshBootstrap({
       resolvePopoScheduleGroup: (sessionId, group) => imInboundHandler?.resolvePopoScheduleGroup(sessionId, group),
+      resolveStockWatchChat: sessionId => imInboundHandler?.resolveStockWatchChat(sessionId),
       toolProviders: [
         createFeishuHistoryToolProvider(
           sessionId => imInboundHandler?.getFeishuHistory(sessionId),
@@ -3363,44 +3358,8 @@ const syncOpenClawConfig = async (options: {
           ...(srv.connectionTimeoutMs ? { connectionTimeoutMs: srv.connectionTimeoutMs } : {}),
         });
       }
-      const generatedDir = path.join(app.getPath("userData"), "dsh-generated-mcp");
-      fs.mkdirSync(generatedDir, { recursive: true });
-      const browserBridgeUrl = getMcpRuntime().getBrowserCallbackUrl();
-      if (browserBridgeUrl) {
-        const browserLaunch = resolveAsterBrowserMcpStdioLaunch(generatedDir, {
-          nodeRuntimePath: process.execPath,
-          bridgeUrl: browserBridgeUrl,
-          bridgeSecret: getMcpRuntime().getBridgeSecret(),
-        });
-        if (browserLaunch) {
-          mcpServers.push({
-            id: AgentBrowserMcpServerName,
-            name: AgentBrowserMcpServerName,
-            enabled: true,
-            transportType: "stdio",
-            requestTimeoutMs: BrowserCredentialTimeout.McpRequest,
-            command: browserLaunch.command,
-            args: [...browserLaunch.args, BrowserCredentialMcpServer.WithoutCredentialsArgument],
-            env: { ...browserLaunch.env, [AgentBrowserMcpBindingEnv]: currentBrowserBridgeBinding() },
-          });
-        }
-      }
-      const officeServers = officeEditing.mcpServers(generatedDir, {
-        nodeRuntimePath: process.execPath,
-        bridgeSecret: getMcpRuntime().getBridgeSecret(),
-        callbackUrl: id => getMcpRuntime().getEditorCallbackUrl(id),
-      });
-      for (const [officeName, srv] of Object.entries(officeServers)) {
-        mcpServers.push({
-          id: officeName,
-          name: officeName,
-          enabled: true,
-          transportType: "stdio",
-          command: srv.command,
-          args: srv.args,
-          env: srv.env,
-        });
-      }
+      // Reserve built-in names before DSH resolves collisions with user-defined servers.
+      mcpServers.unshift(...getMcpRuntime().getDesktopMcpServers(officeEditing.editors, currentBrowserBridgeBinding()));
     } catch (mcpErr) {
       console.warn("[DSH] Failed to collect MCP servers during config sync:", mcpErr);
     }
@@ -3516,7 +3475,7 @@ const syncOpenClawConfig = async (options: {
         disabledIds,
         skillsDir: getSkillManager().getSkillsRoot(),
         bundledDir: getSkillManager().getBundledSkillsRoot(),
-        bundledIds: [...getSkillManager().listBuiltInSkillIds()],
+        bundledIds: [...getSkillManager().listBuiltInSkillIds()].filter(id => !disabledIds.includes(id)),
         modelHiddenIds: getSkillManager().hasEnabledEmailAccount() ? [] : [CoreSkillId.Email],
       },
       memoryEnabled: getCoworkStore().getConfig().memoryEnabled !== false,
@@ -6638,6 +6597,7 @@ if (!gotTheLock) {
     const fence = (preserveCompanionLogin = false) => {
       ownershipClaimProbe.reset();
       browserBridgeGeneration = crypto.randomUUID();
+      mcpRuntime?.revokeDesktopMcpServers();
       desktopCompanionManager?.resetForAccountChange(preserveCompanionLogin);
       browserCredentialApprovalService?.clearAllGrants();
       browserCredentialService = null;

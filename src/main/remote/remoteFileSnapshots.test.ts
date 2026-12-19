@@ -19,6 +19,33 @@ afterEach(() => { vi.useRealTimers(); });
 const snapshot = { path: '/tmp/test-remote-file', sizeBytes: '1', identity: 'test' };
 
 describe('file snapshot worker scheduling', () => {
+  it('reuses the worker across a burst and queues new work during idle retirement', async () => {
+    const { verifyRemoteFileSnapshot } = await import('./remoteFileSnapshots');
+    const first = verifyRemoteFileSnapshot(snapshot, () => true);
+    const current = state.workers[0];
+    current.emit('message', { id: 1, value: 'first' });
+    expect(await first).toBe('first');
+
+    await vi.advanceTimersByTimeAsync(29_000);
+    const second = verifyRemoteFileSnapshot(snapshot, () => true);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(current.terminate).not.toHaveBeenCalled();
+    expect(current.messages).toHaveLength(2);
+    current.emit('message', { id: 2, value: 'second' });
+    expect(await second).toBe('second');
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(current.terminate).toHaveBeenCalledOnce();
+    const third = verifyRemoteFileSnapshot(snapshot, () => true);
+    expect(state.workers).toHaveLength(1);
+    expect(current.messages).toHaveLength(2);
+    current.finishTermination();
+    const replacement = state.workers[1];
+    expect(replacement.messages).toHaveLength(1);
+    replacement.emit('message', { id: 3, value: 'third' });
+    expect(await third).toBe('third');
+  });
+
   it('removes only its unfinished output after actual worker termination', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'remote-file-cancel-'));
     try {

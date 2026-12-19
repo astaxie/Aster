@@ -16,6 +16,7 @@ import type {
 } from '../../../scheduledTask/types';
 import { AgentId } from '../../../shared/agent/constants';
 import { RetainedImPlatform } from '../../../shared/dshEngine/hostConstants';
+import { DEFAULT_IM_INSTANCE_ID } from '../../../shared/im/agentBinding';
 import { buildFeishuTopicConversationId, formatFeishuReplyRoute, parseFeishuReplyRoute } from '../../../shared/im/feishuTopicRoute';
 import { parseTelegramGroupTopic } from '../../../shared/im/telegramTopicRoute';
 import { sanitizeWeixinDeliveryError } from '../../../shared/im/weixin';
@@ -503,7 +504,17 @@ export function registerScheduledTaskHandlers(deps: ScheduledTaskHandlerDeps): v
         const platformAgentBindings = imSettings
           ? (imSettings.platformAgentBindings ?? {})
           : undefined;
-        const rawMappings = imStore.listSessionMappings(platform, selectedAccountId).filter(m => deps.canViewSession?.(m.coworkSessionId) !== false);
+        // DSH stores the default Weixin DM under the bare platform and peer ID.
+        // The store's account query requires an explicit scope in one of those columns.
+        const defaultWeixin = platform === RetainedImPlatform.Weixin && selectedAccountId === DEFAULT_IM_INSTANCE_ID;
+        const rawMappings = imStore.listSessionMappings(platform, defaultWeixin ? undefined : selectedAccountId).filter(m => {
+          if (defaultWeixin) {
+            if (m.platform !== platform && m.platform !== `${platform}:${selectedAccountId}`) return false;
+            const legacyAccount = parseImConversationId(m.imConversationId).accountId;
+            if (legacyAccount && legacyAccount !== selectedAccountId) return false;
+          }
+          return deps.canViewSession?.(m.coworkSessionId) !== false;
+        });
         const filteredMappings = filterConversationMappingsForSelectedAccount(
           rawMappings,
           platform,

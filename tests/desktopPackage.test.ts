@@ -60,3 +60,45 @@ test('copies native modules, CLI dependencies and platform packages from a locke
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('the packaged native addons retain compatible binaries, fallback builds and licenses', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gpui-native-package-'));
+  const output = path.join(root, 'out');
+  const host = process.platform + '-' + process.arch;
+  const foreign = process.platform === 'darwin' ? 'win32-x64' : 'darwin-arm64';
+  const packages = {
+    'node_modules/better-sqlite3': {},
+    'node_modules/selection-hook': {},
+    'node_modules/utf-8-validate': {},
+    'node_modules/npm': {},
+  };
+  const keep = [
+    'better-sqlite3/prebuilds/' + host + '.node',
+    'better-sqlite3/build/Release/better_sqlite3.node',
+    'selection-hook/prebuilds/' + host + '/selection-hook.node',
+    'selection-hook/prebuilds/' + host + '+other/selection-hook.node',
+    'utf-8-validate/deps/is_utf8/LICENSE-MIT',
+    'npm/node_modules/other/src/addon.cpp',
+    'npm/node_modules/other/prebuilds/' + foreign + '.node',
+  ];
+  const omit = [
+    'better-sqlite3/prebuilds/' + foreign + '.node',
+    'better-sqlite3/deps/sqlite3/sqlite3.c',
+    'selection-hook/prebuilds/' + foreign + '/selection-hook.node',
+    'selection-hook/src/addon.cpp',
+  ];
+  if (process.platform === 'linux') keep.push('better-sqlite3/prebuilds/linuxmusl-' + process.arch + '.node');
+  try {
+    fs.writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify({ packages }));
+    for (const file of [...keep, ...omit]) {
+      const source = path.join(root, 'node_modules', file);
+      fs.mkdirSync(path.dirname(source), { recursive: true });
+      fs.writeFileSync(source, file);
+    }
+    copyProductionDependencies(root, output);
+    for (const file of keep) expect(fs.readFileSync(path.join(output, 'node_modules', file), 'utf8')).toBe(file);
+    for (const file of omit) expect(fs.existsSync(path.join(output, 'node_modules', file))).toBe(false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

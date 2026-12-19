@@ -1,6 +1,8 @@
 export const homeShowcaseTranslations = {
   zh: {
-    // Single-row 5-card labels & Explore More discovery copy
+    // Single-row category labels & Explore More discovery copy
+    homeCategoryMarketing: '营销获客',
+    homeCategoryMarketingSub: '找客户、做内容、跟进线索',
     homeCategoryDeepResearch: '深度调研',
     homeCategoryDeepResearchSub: '多源查证出研报',
     homeCategoryPptx: '制作幻灯片',
@@ -15,6 +17,7 @@ export const homeShowcaseTranslations = {
     homeCategoryImageCreationSub: '选图一键做同款',
     homeCategoryExploreMore: '探索更多',
     homeExploreRecommended: '为你推荐',
+    homeExploreMarketingTab: '营销获客',
     homeExploreBrowseAll: '浏览全部',
     homeExploreModalTitle: '探索更多可能',
     homeExploreModalHint: '挑选一个喜欢的真实案例，替换你的主题或数据一键做同款。',
@@ -29,6 +32,8 @@ export const homeShowcaseTranslations = {
     homeShowcaseAllFilter: '全部',
     homeShowcaseHeadingDeepResearch: '选一份样板研报，换上你的调研主题',
     homeShowcaseHintDeepResearch: '自带多源查证框架与对比表，支持结合本地资料并导出为 Word 或 PPT。',
+    homeShowcaseHeadingMarketing: '从一份产品资料开始找客户',
+    homeShowcaseHintMarketing: '公开来源验证公司和购买信号，输出线索评分、联系理由与待审批的触达草稿。',
     homeShowcaseHeadingPptx: '先挑喜欢的视觉风格，再装入你的内容',
     homeShowcaseHintPptx: '每个风格模板均附真实多页样张，支持套用模板制作或先用示例数据试做。',
     homeShowcaseHeadingDataAnalysis: '从真实分析看板开始，一键换成你的数据',
@@ -76,6 +81,8 @@ export const homeShowcaseTranslations = {
     imageRatioDefault: '沿用示例',
   },
   en: {
+    homeCategoryMarketing: 'Marketing & Growth',
+    homeCategoryMarketingSub: 'Find leads, write content, follow up',
     homeCategoryDeepResearch: 'Deep Research',
     homeCategoryDeepResearchSub: 'Cited multi-source reports',
     homeCategoryPptx: 'Create Slides',
@@ -90,6 +97,7 @@ export const homeShowcaseTranslations = {
     homeCategoryImageCreationSub: 'Pick a visual & remix',
     homeCategoryExploreMore: 'Explore More',
     homeExploreRecommended: 'For You',
+    homeExploreMarketingTab: 'Marketing',
     homeExploreBrowseAll: 'Browse all',
     homeExploreModalTitle: 'Explore More Possibilities',
     homeExploreModalHint: 'Pick an example you like and remix it with your own topic or files.',
@@ -103,6 +111,8 @@ export const homeShowcaseTranslations = {
     homeShowcaseAllFilter: 'All',
     homeShowcaseHeadingDeepResearch: 'Start from a proven research blueprint',
     homeShowcaseHintDeepResearch: 'Multi-source verification with comparison tables, optional local files, and Word/PPT export.',
+    homeShowcaseHeadingMarketing: 'Start finding customers from one product brief',
+    homeShowcaseHintMarketing: 'Verify companies and buying signals with public sources, then deliver scored leads, contact reasons, and drafts for approval.',
     homeShowcaseHeadingPptx: 'Pick a visual deck style, then add your content',
     homeShowcaseHintPptx: 'Every template previews real multi-slide layouts—remix with your own notes or try the sample data.',
     homeShowcaseHeadingDataAnalysis: 'Start from a live analytics deliverable',

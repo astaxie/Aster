@@ -32,6 +32,14 @@ function makeDelivery(taskOverride: Partial<ScheduledTask> = {}, runOverride: Pa
 }
 
 describe('manual Weixin report recovery', () => {
+  test('keeps local stock snapshots out of the resend path', async () => {
+    const { deps, delivery } = makeDelivery({
+      payload: { kind: PayloadKind.StockWatch, symbol: '600519', changePercent: 3, news: true },
+    }, { deliveryStatus: RunDeliveryStatus.NotRequested });
+    await expect(delivery.resend(task.id, report.id)).rejects.toThrow(WeixinDeliveryError.ReportUnavailable);
+    expect(deps.send).not.toHaveBeenCalled();
+  });
+
   test('sends stored text to the configured Weixin account without starting an agent or cron run', async () => {
     const { deps, delivery } = makeDelivery();
     await delivery.resend(task.id, report.id);

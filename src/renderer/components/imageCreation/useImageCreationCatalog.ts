@@ -5,7 +5,7 @@ import { ConfigServiceEvent } from '../../services/config';
 
 let cachedCatalog: ImageCreationCatalog | null = null;
 
-export function useImageCreationCatalog() {
+export function useImageCreationCatalog(active = true) {
   const [catalog, setCatalog] = useState<ImageCreationCatalog | null>(() => cachedCatalog);
   const [failed, setFailed] = useState(false);
   const sequence = useRef(0);
@@ -20,20 +20,28 @@ export function useImageCreationCatalog() {
     }
   }, []);
   useEffect(() => {
-    const invalidate = () => { sequence.current++; };
-    void load();
-    const timer = window.setInterval(() => { void load(); }, ImageCreation.RefreshMs);
-    const refresh = () => { void load(); };
-    // Clear immediately on environment changes; the main cache is keyed by endpoint.
-    const configChanged = () => { sequence.current++; cachedCatalog = null; setCatalog(null); void load(); };
-    window.addEventListener('focus', refresh);
+    const configChanged = () => {
+      sequence.current++;
+      cachedCatalog = null;
+      setCatalog(null);
+      setFailed(false);
+      if (active) void load();
+    };
     window.addEventListener(ConfigServiceEvent.Updated, configChanged);
+    return () => window.removeEventListener(ConfigServiceEvent.Updated, configChanged);
+  }, [active, load]);
+  useEffect(() => {
+    if (!active) return;
+    void load();
+    const refresh = () => { void load(); };
+    const invalidate = () => { sequence.current++; };
+    const timer = window.setInterval(refresh, ImageCreation.RefreshMs);
+    window.addEventListener('focus', refresh);
     return () => {
       invalidate();
       window.clearInterval(timer);
       window.removeEventListener('focus', refresh);
-      window.removeEventListener(ConfigServiceEvent.Updated, configChanged);
     };
-  }, [load]);
+  }, [active, load]);
   return { catalog, failed, retry: load };
 }

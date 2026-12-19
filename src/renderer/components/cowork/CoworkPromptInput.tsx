@@ -657,13 +657,16 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
     const availableModels = useSelector((state: RootState) => state.model.availableModels);
     const serverModelLoadStatus = useSelector((state: RootState) => state.model.serverModelLoadStatus);
     const currentSession = useSelector((state: RootState) => state.cowork.currentSession);
-    const auth = useSelector((state: RootState) => state.auth);
-    const { isLoggedIn } = auth;
+    const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn);
+    const authIsLoading = useSelector((state: RootState) => state.auth.isLoading);
+    const authSessionStatus = useSelector((state: RootState) => state.auth.sessionStatus);
     const { loginAllowed } = React.useContext(AccountUiContext);
-    const authQuota = useSelector((state: RootState) => state.auth.quota);
+    const authSubscriptionStatus = useSelector((state: RootState) => state.auth.quota?.subscriptionStatus);
     const authOwnerAccountKey = useSelector((state: RootState) => state.auth.ownerAccountKey);
     const authAccountGeneration = useSelector((state: RootState) => state.auth.accountGeneration);
-    const asrQuota = useSelector((state: RootState) => state.asrQuota);
+    const asrQuotaStatus = useSelector((state: RootState) => state.asrQuota.status);
+    const asrQuotaDayKey = useSelector((state: RootState) => state.asrQuota.dayKey);
+    const asrQuotaLimitSecondsToday = useSelector((state: RootState) => state.asrQuota.limitSecondsToday);
     const [value, setValue] = useState(draftPrompt);
     const currentDraft = useMemo<FollowUpDraft>(() => ({ text: value, attachments, selectedTextSnippets, browserAnnotationBatches }),
       [value, attachments, selectedTextSnippets, browserAnnotationBatches]);
@@ -851,7 +854,11 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
   const unavailableModelIsServer = !!invalidSessionPresetId
     || getModelRefBillingSide(unavailableModelRef) === ModelBillingSide.Plan;
   const unavailableModelConnectionState = selectedModelUnavailable && unavailableModelIsServer
-    ? getModelConnectionState(auth, serverModelLoadStatus, availableModels.some(model => model.isServerModel))
+    ? getModelConnectionState(
+      { isLoading: authIsLoading, isLoggedIn, sessionStatus: authSessionStatus },
+      serverModelLoadStatus,
+      availableModels.some(model => model.isServerModel),
+    )
     : null;
 
   const isCompact = size === 'compact';
@@ -1009,9 +1016,9 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
     onQuotaExhausted: () => setShowVoiceQuotaPrompt(true),
   });
 
-  const isAsrSubscribed = authQuota?.subscriptionStatus === AuthSubscriptionStatus.Active;
-  const isAsrQuotaExhaustedToday = asrQuota.status === AsrQuotaStatus.Exhausted
-    && asrQuota.dayKey === getLocalAsrQuotaDayKey();
+  const isAsrSubscribed = authSubscriptionStatus === AuthSubscriptionStatus.Active;
+  const isAsrQuotaExhaustedToday = asrQuotaStatus === AsrQuotaStatus.Exhausted
+    && asrQuotaDayKey === getLocalAsrQuotaDayKey();
   const voiceInputLocksEditing = isVoiceRecording || isVoiceRecognizing;
   const promptAnalyticsSurface = getPromptAnalyticsSurface(sessionId, analyticsSurface);
   const promptAnalyticsConversationState = getPromptAnalyticsConversationState(sessionId);
@@ -1135,24 +1142,24 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
       return;
     }
     const todayKey = getLocalAsrQuotaDayKey();
-    if (asrQuota.dayKey && asrQuota.dayKey !== todayKey) {
+    if (asrQuotaDayKey && asrQuotaDayKey !== todayKey) {
       dispatch(ensureAsrQuotaFreshForDay(todayKey));
-    } else if (asrQuota.status === AsrQuotaStatus.Exhausted && asrQuota.dayKey === todayKey) {
+    } else if (asrQuotaStatus === AsrQuotaStatus.Exhausted && asrQuotaDayKey === todayKey) {
       reportPromptControl('voice_record_blocked', {
         blockedReason: 'quota_exhausted',
-        asrQuotaStatus: asrQuota.status,
+        asrQuotaStatus,
       });
       setShowVoiceQuotaPrompt(true);
       return;
     }
     reportPromptControl('voice_record_start', {
-      asrQuotaStatus: asrQuota.status,
+      asrQuotaStatus,
       isAsrSubscribed,
     });
     void handleVoiceInput();
   }, [
-    asrQuota.dayKey,
-    asrQuota.status,
+    asrQuotaDayKey,
+    asrQuotaStatus,
     disabled,
     dispatch,
     handleVoiceInput,
@@ -4046,7 +4053,7 @@ const CoworkPromptInput = React.forwardRef<CoworkPromptInputRef, CoworkPromptInp
     </div>
   ) : null;
 
-  const voiceQuotaLimitSeconds = asrQuota.limitSecondsToday
+  const voiceQuotaLimitSeconds = asrQuotaLimitSecondsToday
     ?? (isAsrSubscribed ? DEFAULT_SUBSCRIBED_ASR_LIMIT_SECONDS : DEFAULT_FREE_ASR_LIMIT_SECONDS);
   const voiceQuotaLimitText = formatVoiceInputQuotaLimit(voiceQuotaLimitSeconds);
   const voiceSubscribedQuotaLimitText = formatVoiceInputQuotaLimit(DEFAULT_SUBSCRIBED_ASR_LIMIT_SECONDS);

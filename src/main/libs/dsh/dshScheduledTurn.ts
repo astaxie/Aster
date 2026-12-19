@@ -20,6 +20,7 @@ import type { DshRuntimeAdapter } from '../agentEngine/dshRuntimeAdapter';
 type ScheduledRuntime = Pick<DshRuntimeAdapter, 'on' | 'off' | 'startSession' | 'stopSession'>;
 
 export interface ExecuteDshScheduledTaskDeps {
+  prepareHost?: () => Promise<void>;
   hostManager: {
     isReady(): boolean;
     start(): Promise<void>;
@@ -246,23 +247,24 @@ export async function deliverScheduledTaskWebhook(
   }
 }
 
-/**
- * Full execution handler for `AsterScheduler` backed by DSH:
- * appends to the task's Cowork conversation using the current workspace and model,
- * runs the auto-approved turn with `timeoutSeconds`, and performs Announce or
- * Webhook delivery.
- */
+async function readyHost(deps: ExecuteDshScheduledTaskDeps, signal: AbortSignal): Promise<void> {
+  await deps.prepareHost?.();
+  signal.throwIfAborted();
+  if (!deps.hostManager.isReady()) await deps.hostManager.start();
+  signal.throwIfAborted();
+}
+
+/** Native monitors use the same task ownership and delivery rules as DSH turns. */
 export async function executeDshScheduledTask(
   deps: ExecuteDshScheduledTaskDeps,
   task: ScheduledTask,
   signal: AbortSignal,
   runId: string,
+  manual = false,
 ): Promise<AsterSchedulerRunResult> {
   signal.throwIfAborted();
-  if (!deps.hostManager.isReady()) {
-    await deps.hostManager.start();
-  }
-  signal.throwIfAborted();
+  const { payload } = task;
+  if (payload.kind !== PayloadKind.StockWatch) await readyHost(deps, signal);
 
   const store = deps.coworkStore;
   const sourceId = scheduledAutomationSourceId(task.id);
@@ -270,7 +272,19 @@ export async function executeDshScheduledTask(
   if (store.agentOwnership?.canView(task.agentId || 'main', creationOptions.owner) === false) {
     throw new Error('Scheduled task agent is unavailable');
   }
-  const { payload } = task;
+  if (payload.kind === PayloadKind.StockWatch) {
+    const { checkStockWatch } = await import('../../stockWatch/check');
+    signal.throwIfAborted();
+    return checkStockWatch(task, signal, manual, async summary => {
+      // No model turn or workspace file interpretation for third-party headlines.
+      if (task.delivery.mode === DeliveryMode.Announce) await readyHost(deps, signal);
+      if (!canUseAutomationSource(store, sourceId)
+        || store.agentOwnership?.canView(task.agentId || DefaultAgentId, creationOptions.owner) === false) {
+        return { stopped: true, deliveryStatus: RunDeliveryStatus.NotRequested };
+      }
+      return deliverScheduledReport(deps, task, signal, summary);
+    });
+  }
   const promptText = payload.kind === PayloadKind.AgentTurn ? payload.message : payload.text;
   const popoGroup = task.delivery.mode === DeliveryMode.Announce && isPopoGroupDelivery(task.delivery.channel, task.delivery.to);
   const modelOverride =
@@ -349,7 +363,18 @@ export async function executeDshScheduledTask(
   }
 
   const summary = store.getScheduledRunSummary(sessionId, runId);
+  return deliverScheduledReport(deps, task, signal, summary, { sessionId, promptText, cwd });
+}
 
+async function deliverScheduledReport(
+  deps: ExecuteDshScheduledTaskDeps,
+  task: ScheduledTask,
+  signal: AbortSignal,
+  summary: string,
+  turn?: { sessionId: string; promptText: string; cwd: string },
+): Promise<AsterSchedulerRunResult> {
+  const store = deps.coworkStore;
+  const popoGroup = isPopoGroupDelivery(task.delivery.channel, task.delivery.to);
   let deliveryStatus: RunDeliveryStatus = RunDeliveryStatus.NotRequested;
   let deliveryError: string | null = null;
   if (
@@ -363,13 +388,13 @@ export async function executeDshScheduledTask(
       const platform = PlatformRegistry.platformOfChannel(task.delivery.channel) ?? task.delivery.channel;
       if (!canUseAutomationSource(store, imAutomationSourceId(platform, task.delivery.accountId))) throw new Error('Delivery channel belongs to another account');
       const text = summary || `[${task.name}] Completed.`;
-      const message = popoGroup ? scheduledPopoMessage(task.delivery, promptText, text) : { text };
+      const message = popoGroup ? scheduledPopoMessage(task.delivery, turn?.promptText ?? '', text) : { text };
       await deps.channelsBridge.sendProactiveMessage({
         platform: task.delivery.channel,
         instanceId: task.delivery.accountId,
         chatId: task.delivery.to,
         ...message,
-        workspaceRoot: cwd,
+        ...(turn ? { workspaceRoot: turn.cwd } : {}),
       });
       deliveryStatus = RunDeliveryStatus.Delivered;
     } catch (error) {
@@ -383,7 +408,7 @@ export async function executeDshScheduledTask(
         {
           taskId: task.id,
           taskName: task.name,
-          sessionId,
+          sessionId: turn?.sessionId ?? '',
           summary,
           text: summary || `[${task.name}] Completed.`,
           completedAt: new Date().toISOString(),
@@ -398,7 +423,7 @@ export async function executeDshScheduledTask(
   }
 
   return {
-    sessionId,
+    sessionId: turn?.sessionId,
     summary,
     deliveryStatus,
     deliveryError,

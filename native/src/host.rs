@@ -65,14 +65,30 @@ impl Host {
         let (writer, messages) = mpsc::channel::<Value>();
         thread::spawn(move || {
             for message in messages {
-                if writeln!(stdin, "{message}").is_err() {
+                // Serialize directly into the pipe. Formatting the JSON into a
+                // temporary String first adds an allocation for every IPC
+                // message, which is especially visible while a response is
+                // streaming.
+                if serde_json::to_writer(&mut stdin, &message).is_err()
+                    || stdin.write_all(b"\n").is_err()
+                {
                     break;
                 }
             }
         });
         let (sender, receiver) = async_channel::bounded(256);
         thread::spawn(move || {
-            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+            let mut reader = BufReader::new(stdout);
+            let mut line = String::new();
+            loop {
+                line.clear();
+                let read = match reader.read_line(&mut line) {
+                    Ok(read) => read,
+                    Err(_) => break,
+                };
+                if read == 0 {
+                    break;
+                }
                 match serde_json::from_str::<Value>(&line) {
                     Ok(message) if message["type"].is_string() => {
                         if sender.send_blocking(message).is_err() {

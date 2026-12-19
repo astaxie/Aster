@@ -349,6 +349,7 @@ export class RemoteBridge {
   private readonly replies = new RemoteReplyTransport();
   private readonly importSnapshots: RemoteImportSnapshots;
   private fileTimer: ReturnType<typeof setInterval> | null = null;
+  private lastStateNotificationKey: string | null = null;
   constructor(private readonly deps: BridgeDependencies) {
     deps.store.publicationOrigins.setRouteProvider(deps.getApiBaseUrl);
     deps.agentOwnership?.publicationOrigins?.setRouteProvider(deps.getApiBaseUrl);
@@ -612,7 +613,50 @@ export class RemoteBridge {
     await Promise.all([this.availability.dispose(), this.displayJob.dispose(), this.contentJob.dispose(), this.importSnapshots.dispose()]);
   }
   accountChanged(): void { if (!this.disposed) { this.ensureAccount(); this.schedule(0); } }
-  private changed(): void { try { remotePerformance.sync(RemotePerformanceStage.StateNotify, () => this.deps.onStateChange?.()); } catch { remoteLogMessage('warn', '[RemoteSync] State notification deferred', {}); } }
+  private stateNotificationKey(): string {
+    let databaseChanges: [number | null, number | null] = [null, null];
+    try {
+      if (!this.deps.store.db.inTransaction) {
+        databaseChanges = [this.totalChangesStmt.get() as number, this.dataVersionStmt.get() as number];
+      }
+    } catch {
+      // A notification can happen during teardown after the database is closed.
+    }
+    const displayObservedAt = this.displaySnapshot.read(this.displayKey(), false)?.observedAt ?? null;
+    return stableJson([
+      this.accountGeneration,
+      this.accountRoute,
+      this.owner?.userId ?? null,
+      this.owner?.scopeKey ?? null,
+      this.targetId,
+      this.generation,
+      this.stopped,
+      this.running,
+      this.connectionReason,
+      this.connectionRemoved,
+      this.quotaBlocked,
+      this.workspaceUnavailable,
+      this.error ?? null,
+      this.errorCode ?? null,
+      this.suspended,
+      this.disablingLocally,
+      this.registration?.deviceId ?? null,
+      this.generation !== null && Date.now() - this.lastPong < this.heartbeatTimeout,
+      this.accesses.map(item => item.requestId),
+      databaseChanges,
+      displayObservedAt,
+    ]);
+  }
+  private changed(force = false): void {
+    try {
+      const key = this.stateNotificationKey();
+      if (!force && key === this.lastStateNotificationKey) return;
+      this.lastStateNotificationKey = key;
+      remotePerformance.sync(RemotePerformanceStage.StateNotify, () => this.deps.onStateChange?.());
+    } catch {
+      remoteLogMessage('warn', '[RemoteSync] State notification deferred', {});
+    }
+  }
   private targetKey(prefix: string): string { return `${prefix}:${this.targetId ? `${this.targetId}:` : ''}${this.owner?.userId}:${this.owner?.scopeKey}`; }
   private settingsKey(): string { return this.targetKey('settings'); }
   private controlKey(): string { return this.targetKey('controlQueue'); }
@@ -2321,7 +2365,7 @@ export class RemoteBridge {
         } else if (frame.type === 'pong' && this.generation) {
           const wasConnected = Date.now() - this.lastPong < this.heartbeatTimeout;
           this.lastPong = Date.now();
-          if (!wasConnected) this.changed();
+          if (!wasConnected) this.changed(true);
         }
         else if (frame.type === 'reconnect.required' || frame.type === 'access.changed') {
           if (!this.error) this.connectionReason = RemoteConnectionReason.Reconnecting;

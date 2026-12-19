@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -25,10 +27,11 @@ import java.util.concurrent.atomic.AtomicInteger
 class LoginConsentInteractionTest {
     @get:org.junit.Rule val installation = ComposerAcceptedInstallationRule()
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
-    private fun find(root: AccessibilityNodeInfo?, label: String): AccessibilityNodeInfo? {
+    private fun find(root: AccessibilityNodeInfo?, label: String, prefix: Boolean = false): AccessibilityNodeInfo? {
         if (root == null) return null
-        if (root.text?.toString() == label || root.contentDescription?.toString() == label) return root
-        for (index in 0 until root.childCount) find(root.getChild(index), label)?.let { return it }
+        fun matches(value: CharSequence?) = value?.toString() == label || (prefix && value?.startsWith(label) == true)
+        if (matches(root.text) || matches(root.contentDescription)) return root
+        for (index in 0 until root.childCount) find(root.getChild(index), label, prefix)?.let { return it }
         return null
     }
     private fun node(label: String): AccessibilityNodeInfo {
@@ -55,7 +58,7 @@ class LoginConsentInteractionTest {
         } while (SystemClock.uptimeMillis() < deadline)
         error("Missing clickable control: $label")
     }
-    private fun clickLink(label: String, activity: MainActivity) {
+    private fun clickLink(label: String, activity: MainActivity, readyLabel: String = "同意并登录") {
         fun linkedSpan(root: AccessibilityNodeInfo?): android.text.style.ClickableSpan? {
             if (root == null) return null
             val text = root.text as? android.text.Spanned
@@ -65,7 +68,7 @@ class LoginConsentInteractionTest {
             for (index in 0 until root.childCount) linkedSpan(root.getChild(index))?.let { return it }
             return null
         }
-        node("同意并登录")
+        node(readyLabel)
         if (Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.clearCache()
         val span = requireNotNull(linkedSpan(instrumentation.uiAutomation.rootInActiveWindow)) { "Missing inline link: $label" }
         instrumentation.runOnMainSync { span.onClick(activity.window.decorView) }
@@ -161,33 +164,44 @@ class LoginConsentInteractionTest {
         } finally { instrumentation.runOnMainSync { activity.finish() } }
     }
 
-    @Test fun capabilityCarouselWrapsWithoutMovingLoginControls() {
-        val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+    @Test fun welcomeShowsAllFourBenefitsAndKeepsBrowserLoginInPlace() {
+        val activity = foregroundUiTestActivity()
+        val privacy = AtomicInteger()
+        val terms = AtomicInteger()
+        val consentChanges = AtomicInteger()
+        fun buttonBounds(label: String): Rect {
+            var control = node(label)
+            while (!control.isClickable) control = requireNotNull(control.parent)
+            return Rect().also { control.getBoundsInScreen(it) }
+        }
         try {
             instrumentation.runOnMainSync {
                 activity.setContent {
-                    AsterTheme {
-                        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                            LoginMethodPage(false, true, true, null, {}, {}, {}, {}, {})
+                    var waiting by remember { mutableStateOf(false) }
+                    // Assert simultaneous visibility on a standard phone, regardless of the test device's orientation.
+                    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+                        val density = minOf(constraints.maxWidth / 360f, constraints.maxHeight / 700f)
+                        CompositionLocalProvider(LocalDensity provides Density(density)) {
+                            AsterTheme {
+                                Box(Modifier.size(360.dp, 700.dp)) {
+                                    LoginMethodPage(true, true, true, null, { consentChanges.incrementAndGet() },
+                                        { privacy.incrementAndGet() }, { terms.incrementAndGet() }, {}, {},
+                                        allowsDismissal = false, employeeLogo = R.drawable.launch_logo,
+                                        phoneLoginAvailable = false, waiting = waiting,
+                                        onEmployee = { waiting = true }, onCancelEmployee = { waiting = false })
+                                }
+                            }
                         }
                     }
                 }
             }
-            val capabilities = listOf(
-                "调研报告。从搜集资料，到完成汇报",
-                "数据分析。把杂乱数据，变成清晰报告",
-                "文档处理。成堆的资料，也能有条有理",
-                "应用开发。一句需求，做出能用的应用",
-                "定时任务。每天要看的，它会准时送到",
-                "网页操作。重复的网页操作，让它代劳",
-                "长期记忆。你的习惯，不用每次重说",
-            )
-            node(capabilities.first())
-            // Sample resting controls after the staggered 460 ms entrance completes.
-            SystemClock.sleep(700)
-            val button = Rect().also { node("手机号登录").getBoundsInScreen(it) }
-            val consent = Rect().also { node("同意协议").getBoundsInScreen(it) }
+            node("欢迎使用 Aster")
+            val root = instrumentation.uiAutomation.rootInActiveWindow
+            for (title in listOf("极致性能，轻量运行", "精选技能", "7×24 小时助手", "手机与电脑互通")) {
+                assertTrue(title, find(root, title, prefix = true)?.isVisibleToUser == true)
+            }
+            val button = buttonBounds("Aster 账号登录")
+            val consent = Rect().also { node("已同意协议").getBoundsInScreen(it) }
             val screenshot = instrumentation.uiAutomation.takeScreenshot()
             try {
                 File(instrumentation.targetContext.getExternalFilesDir(null), "login-method-parity.png")
@@ -195,12 +209,16 @@ class LoginConsentInteractionTest {
             } finally {
                 screenshot.recycle()
             }
-            for (capability in capabilities.drop(1) + capabilities.first()) {
-                node(capability)
-                val root = instrumentation.uiAutomation.rootInActiveWindow
-                assertEquals(button, Rect().also { requireNotNull(find(root, "手机号登录")).getBoundsInScreen(it) })
-                assertEquals(consent, Rect().also { requireNotNull(find(root, "同意协议")).getBoundsInScreen(it) })
-            }
+            clickLink("个人信息处理规则", activity, "Aster 账号登录")
+            clickLink("服务协议", activity, "Aster 账号登录")
+            assertEquals(1, privacy.get())
+            assertEquals(1, terms.get())
+            assertEquals(0, consentChanges.get())
+            click("Aster 账号登录")
+            assertEquals(button, buttonBounds("取消等待登录"))
+            assertEquals(consent, Rect().also { node("已同意协议").getBoundsInScreen(it) })
+            click("取消等待登录")
+            assertTrue(node("Aster 账号登录").isVisibleToUser)
         } finally {
             instrumentation.runOnMainSync { activity.finish() }
         }

@@ -4,6 +4,7 @@ import {
   type HomeShowcaseExample,
   ShowcaseRemixMode,
 } from '../../shared/homeShowcase/constants';
+import { getScenarioPackage } from '../../shared/scenario/packages';
 import { store } from '../store';
 import {
   setDraftAttachments,
@@ -176,7 +177,9 @@ export async function prepareHomeShowcaseDraft(
 
   const selections = resolveShowcaseSelections(example, options.selectedChoices);
   const availableSkillIds = new Set(store.getState().skill.skills.map(skill => skill.id));
+  const scenarioPackage = getScenarioPackage(example.scenarioPackageId);
   const candidateSkillIds = [
+    ...(scenarioPackage ? [scenarioPackage.skillId] : []),
     ...(example.skillId ? [example.skillId] : []),
     ...selections.extraSkillIds,
   ];

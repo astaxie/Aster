@@ -43,20 +43,32 @@ describe('report generation and delivery are shown separately', () => {
       .toBe('scheduledTasksWeixinAccountExpired');
   });
 
+  const task: ScheduledTask = {
+    id: run.taskId, name: 'Report', description: '', enabled: true,
+    schedule: { kind: ScheduleKind.Cron, expr: '0 9 * * *' },
+    sessionTarget: SessionTarget.Isolated, wakeMode: WakeMode.Now,
+    payload: { kind: PayloadKind.AgentTurn, message: 'Generate report' },
+    delivery: { mode: DeliveryMode.Announce, channel: WeixinPlugin.Id, to: 'recipient@im.wechat' },
+    agentId: null, sessionKey: null, createdAt: '', updatedAt: '',
+    state: { nextRunAtMs: null, lastRunAtMs: null, lastStatus: null, lastError: null, lastDurationMs: null, runningAtMs: null, consecutiveErrors: 0 },
+  };
+
   test('renders the expired-session guidance for a ret=-2 Weixin report delivery', () => {
-    const task: ScheduledTask = {
-      id: run.taskId, name: 'Report', description: '', enabled: true,
-      schedule: { kind: ScheduleKind.Cron, expr: '0 9 * * *' },
-      sessionTarget: SessionTarget.Isolated, wakeMode: WakeMode.Now,
-      payload: { kind: PayloadKind.AgentTurn, message: 'Generate report' },
-      delivery: { mode: DeliveryMode.Announce, channel: WeixinPlugin.Id, to: 'recipient@im.wechat' },
-      agentId: null, sessionKey: null, createdAt: '', updatedAt: '',
-      state: { nextRunAtMs: null, lastRunAtMs: null, lastStatus: null, lastError: null, lastDurationMs: null, runningAtMs: null, consecutiveErrors: 0 },
-    };
     const expired = { ...run, deliveryError: `${WeixinDeliveryError.Rejected} ret=-2 errcode=0` };
     const html = renderToStaticMarkup(React.createElement(RunDeliveryNotice, { run: expired, task }));
     expect(html).toContain(i18nService.t('scheduledTasksWeixinSessionExpired'));
     expect(html).not.toContain(i18nService.t('scheduledTasksWeixinRejected'));
+  });
+
+  test('keeps a local stock preview private while allowing a failed alert to be resent', () => {
+    const watch: ScheduledTask = {
+      ...task,
+      payload: { kind: PayloadKind.StockWatch, symbol: '000001', changePercent: 3, news: true },
+    };
+    const preview = { ...run, deliveryStatus: RunDeliveryStatus.NotRequested };
+    expect(renderToStaticMarkup(React.createElement(RunDeliveryNotice, { run: preview, task: watch }))).toBe('');
+    const failed = renderToStaticMarkup(React.createElement(RunDeliveryNotice, { run, task: watch }));
+    expect(failed).toContain(i18nService.t('scheduledTasksWeixinResend'));
   });
 
   test('does not reintroduce stale mode:none delivery errors or change other channel UI', () => {

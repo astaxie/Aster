@@ -8,6 +8,8 @@ const plist = require('plist');
 const { verifyRemoteWorkers } = require('./build-remote-workers.cjs');
 const { PackagingEnv, readBuildEnv } = require('./build-env.cjs');
 const { readBuildKeyfrom } = require('./build-keyfrom.cjs');
+const { compactDsBot } = require('./compact-ds-bot.cjs');
+const { createDshRuntimeFilter } = require('./dsh-runtime-payload.cjs');
 const { prepareMacSkills, verifyPackagedMacSkills } = require('./skill-mac-dependencies.cjs');
 const { copySkills } = require('./skill-payload.cjs');
 const { version, dsh } = require('../package.json');
@@ -47,8 +49,28 @@ function includeRuntime(file) {
     && !name.startsWith('.env.') && !/\.(?:map|d\.[cm]?ts)$|\.(?:test|spec)\.[jt]s$/.test(name);
 }
 
-function copy(source, destination) {
-  fs.cpSync(source, destination, { recursive: true, verbatimSymlinks: true, filter: includeRuntime });
+function copy(source, destination, filter = includeRuntime) {
+  fs.cpSync(source, destination, { recursive: true, verbatimSymlinks: true, filter });
+}
+
+// These addons ship their build inputs and binaries for multiple OS/CPU pairs.
+// Scope filtering to their own package roots, never npm, plugins or the DSH tree.
+const nativeAddons = new Set(['better-sqlite3', 'bufferutil', 'selection-hook', 'utf-8-validate']);
+
+function includeNativeAddon(directory, file) {
+  if (!includeRuntime(file)) return false;
+  const [folder, entry] = path.relative(directory, file).split(path.sep);
+  if (folder === 'src' || folder === 'deps') {
+    return !/\.(?:c|cc|cpp|h|hh|hpp|mm)$/.test(file);
+  }
+  if (folder !== 'prebuilds' || !entry) return true;
+
+  // SQLite uses <target>.node, node-gyp-build uses <target>/ and supports
+  // multi-arch directories. Keep both Linux libc variants and local builds.
+  const match = /^(darwin|win32|linux|linuxmusl)-([\w+]+)(?:\.node)?$/.exec(entry);
+  if (!match) return true;
+  const osName = match[1] === 'linuxmusl' ? 'linux' : match[1];
+  return osName === platform && match[2].split('+').includes(arch);
 }
 
 // npm's lockfile marks every installed production dependency, including the
@@ -60,8 +82,43 @@ function copyProductionDependencies(root, resources) {
     if (relative.includes('/node_modules/')) continue;
     const directory = path.join(root, relative);
     if (!fs.existsSync(directory) && (info.optional || info.devOptional)) continue;
-    copy(directory, path.join(resources, relative));
+    const filter = nativeAddons.has(relative.slice('node_modules/'.length))
+      ? file => includeNativeAddon(directory, file)
+      : includeRuntime;
+    copy(directory, path.join(resources, relative), filter);
   }
+}
+
+// Vite bundles these packages for both renderers. The HTML preview server
+// also serves the self-contained PowerPoint browser script directly.
+const pptxPreviewScript = 'node_modules/pptx-preview/dist/pptx-preview.umd.js';
+
+function copyRendererResources(root, resources) {
+  for (const file of [pptxPreviewScript, 'node_modules/pptx-preview/package.json']) {
+    copy(path.join(root, file), path.join(resources, file));
+  }
+
+  // Retain the license files that used to travel with the npm dependency tree.
+  const visited = new Set();
+  function copyNotices(name, parent) {
+    let directory = parent;
+    while (!fs.existsSync(path.join(directory, 'node_modules', name, 'package.json'))) {
+      if (directory === root) throw new Error('Missing renderer dependency: ' + name);
+      directory = path.dirname(directory);
+    }
+    const source = path.join(directory, 'node_modules', name);
+    if (visited.has(source)) return;
+    visited.add(source);
+    const manifest = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8'));
+    for (const file of fs.readdirSync(source)) {
+      if (/^(?:licen[cs]es?|notice|copyrightnotice|copying)(?:\.|$)/i.test(file)
+          || (manifest.name === 'isarray' && file === 'README.md')) {
+        copy(path.join(source, file), path.join(resources, 'licenses/renderer', manifest.name, manifest.version, file));
+      }
+    }
+    for (const dependency of Object.keys(manifest.dependencies || {})) copyNotices(dependency, source);
+  }
+  for (const name of ['react', 'react-dom', 'pptx-preview']) copyNotices(name, root);
 }
 
 function verifyPayload(resources) {
@@ -77,7 +134,7 @@ function verifyPayload(resources) {
     'dsh-bundles/aster-host/plugins/ds-bot/NOTICE',
     'dsh-bundles/aster-host/plugins/ds-bot/node_modules/ds-bot/plugin.js',
     'dsh-bundles/aster-host/plugins/ds-bot/node_modules/ds-bot/index.js',
-    'node_modules/npm/bin/npm-cli.js', node]) {
+    'node_modules/npm/bin/npm-cli.js', pptxPreviewScript, node]) {
     const file = path.join(resources, name);
     if (!fs.statSync(file, { throwIfNoEntry: false })?.size) throw new Error(`Missing desktop resource: ${file}`);
   }
@@ -89,6 +146,16 @@ function verifyPayload(resources) {
       const addon = require(path.resolve('node_modules', name));
       if (name === 'better-sqlite3') new addon(':memory:').close();
     }
+    const { EnvHttpProxyAgent } = require(path.resolve('node_modules/undici'));
+    const { load } = require(path.resolve('node_modules/cheerio'));
+    if (typeof EnvHttpProxyAgent !== 'function' || typeof load !== 'function') {
+      throw new Error('Missing on-demand desktop dependencies');
+    }
+    import('./dist-desktop/lark-sdk.cjs').then(({ Client, AppType, Domain }) => {
+      if (typeof Client !== 'function' || AppType?.SelfBuild == null || Domain?.Feishu == null || Domain?.Lark == null) {
+        throw new Error('Missing Feishu SDK exports');
+      }
+    });
   `], { cwd: resources, stdio: 'inherit' });
 }
 
@@ -98,6 +165,21 @@ function writeMacBundle(bundle, resources) {
   copy(path.join(project, 'build/icons/mac/icon.icns'), path.join(resources, 'icon.icns'));
   copy(path.join(project, 'scripts/support/remote-identity/after-profile-removal.sh'), path.join(resources, 'support/after-profile-removal.sh'));
   copy(path.join(project, 'resources/computer-use'), path.join(resources, 'computer-use'));
+}
+
+function stageNode(resources) {
+  const staged = path.join(resources, node);
+  copy(process.execPath, staged);
+  if (!mac) return;
+
+  // Keep global symbols for native addons. Stripping invalidates the Mach-O
+  // signature, so sign the staged executable before running payload checks.
+  execFileSync('xcrun', ['strip', '-x', staged], { stdio: 'inherit' });
+  const identity = process.env.CSC_NAME || '-';
+  const options = identity === '-' ? [] : [
+    '--timestamp', '--options', 'runtime', '--entitlements', path.join(project, 'build/entitlements.mac.plist'),
+  ];
+  execFileSync('codesign', ['--force', '--sign', identity, ...options, staged], { stdio: 'inherit' });
 }
 
 function signMacBundle(bundle) {
@@ -137,7 +219,7 @@ async function packageDesktop() {
   try {
     fs.mkdirSync(resources, { recursive: true });
     copy(native, executable);
-    copy(process.execPath, path.join(resources, node));
+    stageNode(resources);
     for (const name of ['package.json', 'LICENSE', 'NOTICE', 'dist', 'resources/desktop-entry.cjs', 'resources/SYSTEM_PROMPT.md',
       'resources/error.html', 'resources/marketplace', 'dsh-bundles']) copy(path.join(project, name), path.join(resources, name));
     for (const file of fs.readdirSync(path.join(project, 'dist-desktop'), { withFileTypes: true })) {
@@ -147,8 +229,11 @@ async function packageDesktop() {
       ['.keyfrom-build', 'keyfrom'], ['resources/word-licenses', 'licenses/word'], ['resources/sheet-licenses', 'licenses/sheet'],
       ['resources/tray', 'tray'], ['resources/skin-pack', 'skin-pack'], ['build/icons/png/512x512.png', 'app-icon/512x512.png'],
     ]) copy(path.join(project, from), path.join(resources, to));
-    copy(fs.realpathSync(path.join(project, 'vendor/dsh-runtime/current')), path.join(resources, 'dsh-runtime'));
+    const runtime = fs.realpathSync(path.join(project, 'vendor/dsh-runtime/current'));
+    copy(runtime, path.join(resources, 'dsh-runtime'), createDshRuntimeFilter(runtime, includeRuntime));
     copyProductionDependencies(project, resources);
+    compactDsBot(resources);
+    copyRendererResources(project, resources);
     const context = { arch, platform, appOutDir: stage, projectDir: project };
     const skills = mac ? prepareMacSkills(context) : path.join(project, 'SKILLs');
     copySkills(skills, path.join(resources, 'SKILLs'));

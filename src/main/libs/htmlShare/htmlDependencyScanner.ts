@@ -1,4 +1,3 @@
-import { load } from 'cheerio';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -105,6 +104,7 @@ export async function scanHtmlDependencies(
   entryFilePath: string,
   options: HtmlDependencyScanOptions,
 ): Promise<HtmlDependencyScanResult> {
+  const { load } = await import('cheerio');
   const resolvedEntry = path.resolve(entryFilePath);
   const resolvedAllowedRoot = path.resolve(options.allowedRoot);
   const scanOptions = { ...options, allowedRoot: resolvedAllowedRoot };

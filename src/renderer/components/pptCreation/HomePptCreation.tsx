@@ -14,8 +14,9 @@ import PptExampleDialog, { type PptExampleDialogState } from './PptExampleDialog
 import PptExampleGallery from './PptExampleGallery';
 import { usePptCatalog } from './usePptCatalog';
 
-export default function HomePptCreation({ active, embedded = false, browseAllTrigger = 0, onClose, onDraftReady, children }: {
+export default function HomePptCreation({ active, catalogState, embedded = false, browseAllTrigger = 0, onClose, onDraftReady, children }: {
   active: boolean;
+  catalogState?: ReturnType<typeof usePptCatalog>;
   embedded?: boolean;
   browseAllTrigger?: number;
   onClose: () => void;
@@ -23,7 +24,8 @@ export default function HomePptCreation({ active, embedded = false, browseAllTri
   children: ReactNode;
 }) {
   const t = (key: string) => i18nService.t(key);
-  const { catalog, failed, retry } = usePptCatalog();
+  const ownCatalog = usePptCatalog(active && !catalogState);
+  const { catalog, failed, retry } = catalogState ?? ownCatalog;
   const owner = useSelector((state: RootState) => `${state.auth.ownerAccountKey}:${state.auth.accountGeneration}`);
   const [selected, setSelected] = useState<PptExample | null>(null);
   const [exampleState, setExampleState] = useState<PptExampleDialogState>();

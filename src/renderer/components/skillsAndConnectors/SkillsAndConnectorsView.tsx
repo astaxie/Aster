@@ -109,7 +109,6 @@ const SkillsAndConnectorsView: React.FC<SkillsAndConnectorsViewProps> = ({
             <MarketplaceDiscover
               query={query}
               onQueryChange={setQuery}
-              onBrowse={handleSectionSelect}
               onSelect={item => {
                 setSelection(item);
                 handleSectionSelect(item.section);
@@ -120,10 +119,15 @@ const SkillsAndConnectorsView: React.FC<SkillsAndConnectorsViewProps> = ({
           ) : activeSection === SkillsConnectorsSection.Kits ? (
             <KitsManager initialKit={selection?.kit} onTryAsking={onTryAsking} onUseKit={onUseKit} />
           ) : activeSection === SkillsConnectorsSection.Connectors ? (
-            <McpManager initialConnectorId={selection?.connectorId} onReturnToTask={onReturnToTask} />
+            <McpManager
+              initialConnectorId={selection?.connectorId}
+              initialShowAll={selection?.section === activeSection && (!selection.connectorId || !!query.trim())}
+              onReturnToTask={onReturnToTask}
+            />
           ) : (
             <SkillsManager
               initialSkill={selection?.skill}
+              initialShowAll={selection?.section === activeSection && (!selection.skill || !!query.trim())}
               readOnly={skillsReadOnly}
               onCreateByChat={onCreateSkillByChat}
               onUseSkill={onUseSkill}

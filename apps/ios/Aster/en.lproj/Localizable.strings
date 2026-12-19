@@ -12,6 +12,15 @@
 
 "login.title" = "Phone Sign-In";
 "login.headline" = "Welcome to Aster";
+"login.welcome.performance.title" = "Light on resources";
+"login.welcome.performance.detail" = "Aster starts fast on desktop and uses little CPU or memory.";
+"login.welcome.skills.title" = "Curated skills";
+"login.welcome.skills.detail" = "Turn your footage into a 15-second ad and design a poster with a virtual host.";
+"login.welcome.assistant.title" = "Your 24/7 assistant";
+"login.welcome.assistant.detail" = "Get daily competitor updates and weekly reports on WeChat and X.";
+"login.welcome.devices.title" = "Phone and desktop";
+"login.welcome.devices.detail" = "Use the same Pro account on both devices. While your computer is online, send, track and approve tasks from your phone.";
+"login.welcome.guest" = "Continue as Guest";
 "login.phone.placeholder" = "Phone number";
 "login.code.placeholder" = "Verification code";
 "login.code.send" = "Send code";

@@ -36,7 +36,7 @@ const RunDeliveryNotice: React.FC<{ run: ScheduledTaskRun; task?: ScheduledTask 
 
   const weixin = Boolean(resolvedTask && isWeixinReportDelivery(resolvedTask.delivery));
   const failed = hasRunDeliveryFailure(run, resolvedTask?.delivery);
-  const canResend = weixin && hasResendableReport(run);
+  const canResend = weixin && hasResendableReport(run, resolvedTask?.payload);
   if (!failed && !canResend) return null;
   const safeError = sanitizeWeixinDeliveryError(sendError ?? run.deliveryError ?? '');
 

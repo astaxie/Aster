@@ -75,10 +75,12 @@ jobs:
           selected = [d for d in desktops if publish or inputs.get('build_' + d['name'])]
           mobile_version = version.split('-')[0]
           major, minor, patch = map(int, mobile_version.split('.'))
+          # Continue after the last calendar build (20261218) so installed APKs can upgrade to 1.0.0.
+          build_number = 20_261_219 + (major - 1) * 10_000 + minor * 100 + patch
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print(f'version={version}', file=output)
               print(f'mobile_version={mobile_version}', file=output)
-              print(f'build_number={major * 10000 + minor * 100 + patch}', file=output)
+              print(f'build_number={build_number}', file=output)
               print('desktops=' + json.dumps(selected), file=output)
               print('publish=' + json.dumps(publish), file=output)
 
@@ -151,7 +153,8 @@ jobs:
         working-directory: apps/android
         run: |
           ./scripts/audit_open_source.sh
-          ./gradlew --no-daemon -Paster.build=public -Paster.subscriptions.enabled=false \
+          ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8' \
+            -Pkotlin.compiler.execution.strategy=in-process -Paster.build=public -Paster.subscriptions.enabled=false \
             "-Paster.versionName=$VERSION" "-Paster.versionCode=$BUILD_NUMBER" \
             :app:testDebugUnitTest :app:assembleRelease
       - name: Sign and verify APK

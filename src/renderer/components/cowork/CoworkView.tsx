@@ -134,6 +134,8 @@ const logCoworkViewModel = (message: string, level: 'debug' | 'warn' = 'debug'):
 
 export interface CoworkViewProps {
   onRequestAppSettings?: (options?: SettingsOpenOptions) => void;
+  onShowScheduledTasks?: () => void;
+  onShowMarketplace?: () => void;
   onShowSkills?: () => void;
   onShowKits?: () => void;
   isSidebarCollapsed?: boolean;
@@ -147,6 +149,8 @@ export interface CoworkViewProps {
 
 const CoworkView: React.FC<CoworkViewProps> = ({
   onRequestAppSettings,
+  onShowScheduledTasks,
+  onShowMarketplace,
   onShowSkills,
   onShowKits,
   isSidebarCollapsed,
@@ -1152,7 +1156,7 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                           ? 'w-full min-h-[12px] flex-[0.4_0_0px]'
                           : isAgentHome
                             ? 'w-full min-h-[24px] flex-1'
-                            : 'w-full min-h-[28px] flex-[3_0_0px]'
+                            : 'w-full min-h-[12px] flex-[3_0_0px]'
                       }
                     />
 
@@ -1198,14 +1202,21 @@ const CoworkView: React.FC<CoworkViewProps> = ({
                           >
                             {i18nService.t('coworkHomeHeadline')}
                           </h2>
+                          {!selectedActionId && (
+                            <p className="mt-2 text-sm leading-relaxed text-secondary">
+                              {i18nService.t('coworkHomeLightweight')}
+                            </p>
+                          )}
                         </div>
 
                         <div
-                          className={`relative z-0 flex flex-col items-center animate-fade-in-up ${selectedActionId ? 'mt-5' : 'mt-8'} ${COWORK_DETAIL_CONTENT_CLASS}`}
+                          className={`relative z-0 flex flex-col items-center animate-fade-in-up ${selectedActionId ? 'mt-5' : 'mt-8 [@media(max-height:760px)]:mt-4'} ${COWORK_DETAIL_CONTENT_CLASS}`}
                           style={{ animationDelay: '100ms', animationFillMode: 'both' }}
                         >
                           <HomeShowcaseHub
                             selectedCategoryId={selectedActionId}
+                            onShowScheduledTasks={onShowScheduledTasks}
+                            onShowMarketplace={onShowMarketplace}
                             onCategorySelect={handleHomeCategorySelect}
                             onDraftReady={prompt => {
                               promptInputRef.current?.setValue(prompt, 'template');

@@ -4,6 +4,8 @@
 // assistant reply back via `DshChannelsBridge`.
 
 import { classifyErrorKey } from '../../common/coworkErrorClassify';
+import { DeliveryMode } from '../../scheduledTask/constants';
+import type { ScheduledTaskDelivery } from '../../scheduledTask/types';
 import {
   buildCoworkImageAttachmentPreviews,
   type CoworkImageAttachmentPayload,
@@ -14,7 +16,7 @@ import {
 } from '../../shared/dshEngine/hostConstants';
 import { ImSlashCommand } from '../../shared/im/commands';
 import { IM_REPLY_FEEDBACK_PLATFORMS, type ImReplyFeedbackRequest, type ImReplyFeedbackState } from '../../shared/im/replyFeedback';
-import { ImPeerKind } from '../../shared/platform';
+import { ImPeerKind, PlatformRegistry } from '../../shared/platform';
 import type { RemoteOwner } from '../../shared/remote/constants';
 import type { CoworkMessage } from '../coworkStore';
 import { lookupTranslation, t } from '../i18n';
@@ -415,6 +417,30 @@ export class DshImInboundHandler {
   getFeishuHistory(sessionId: string): ActiveFeishuHistory | undefined {
     for (const { activeRun } of this.conversations.values()) {
       if (activeRun?.sessionId === sessionId && !activeRun.interrupted) return activeRun.feishuHistory;
+    }
+    return undefined;
+  }
+
+  resolveStockWatchChat(sessionId: string): ScheduledTaskDelivery | undefined {
+    for (const { activeRun } of this.conversations.values()) {
+      if (activeRun?.sessionId !== sessionId) continue;
+      if (!activeRun.dispatchedToRuntime || activeRun.interrupted || activeRun.finishedWithoutStop !== undefined) return undefined;
+      if (this.deps.runtime.isSessionActive?.(sessionId) === false) return undefined;
+      const event = activeRun.events[activeRun.events.length - 1];
+      const platform = event.platform.trim().toLowerCase();
+      if (platform !== RetainedImPlatform.Feishu && platform !== RetainedImPlatform.Weixin) return undefined;
+      if (event.chatType !== ImPeerKind.Direct || event.replyContext?.isGroup === true) return undefined;
+
+      const store = this.deps.coworkStore;
+      const accountId = inboundBot(event);
+      if (!sameDesktopAccount(event.desktopOwner, store.remoteCreationOwner?.() ?? null)
+        || !canUseAutomationSource(store, imAutomationSourceId(platform, accountId))) return undefined;
+      return {
+        mode: DeliveryMode.Announce,
+        channel: PlatformRegistry.channelOf(platform),
+        accountId,
+        to: event.chatId.trim(),
+      };
     }
     return undefined;
   }
