@@ -27,14 +27,18 @@ import type {
   ScheduledTaskPayload,
   ScheduledTaskRun,
   ScheduledTaskRunWithName,
+  StockWatchState,
   TaskState,
 } from '../../scheduledTask/types';
 import { AgentAccessErrorCode, AgentId } from '../../shared/agent/constants';
 import type { RemoteOwner } from '../../shared/remote/constants';
+import { STOCK_WATCH_SCHEDULE } from '../../shared/stockWatch/constants';
 import { t } from '../i18n';
 import { type AutomationOwnershipPort, scheduledAutomationSourceId } from '../remote/automationOwnership';
+import { nextStockWatchAt, updatedWatchState, validateStockWatch } from '../stockWatch/schedule';
 
 export interface AsterSchedulerRunResult {
+  stockWatch?: StockWatchState;
   stopped?: boolean;
   error?: string | null;
   sessionId?: string | null;
@@ -48,6 +52,7 @@ export type AsterSchedulerExecutor = (
   task: ScheduledTask,
   signal: AbortSignal,
   runId: string,
+  manual: boolean,
 ) => Promise<AsterSchedulerRunResult>;
 
 export interface AsterSchedulerOptions {
@@ -545,6 +550,10 @@ export function computeNextRunAtMs(schedule: Schedule, nowMs: number): number | 
   return computeNextCronRunMs(schedule, nowMs);
 }
 
+function nextTaskRun(schedule: Schedule, payload: ScheduledTaskPayload, now: number): number | null {
+  return payload.kind === PayloadKind.StockWatch ? nextStockWatchAt(payload, now) : computeNextRunAtMs(schedule, now);
+}
+
 function defaultState(nextRunAtMs: number | null): TaskState {
   return {
     nextRunAtMs,
@@ -684,7 +693,7 @@ export class AsterScheduler extends EventEmitter {
         if (this.runningControllers.has(task.id)) continue;
         closeRuns.run(TaskStatus.Stopped, finishedAt, RunDeliveryStatus.NotRequested, task.id, TaskStatus.Running);
         if (task.state.runningAtMs !== null || task.state.lastStatus === TaskStatus.Running) {
-          const nextRunAtMs = task.enabled ? computeNextRunAtMs(task.schedule, now) : null;
+          const nextRunAtMs = task.enabled ? nextTaskRun(task.schedule, task.payload, now) : null;
           const enabled =
             task.enabled
             && (task.schedule.kind !== ScheduleKind.At || nextRunAtMs !== null);
@@ -715,7 +724,7 @@ export class AsterScheduler extends EventEmitter {
     for (const task of this.listTasks()) {
       if (!task.enabled || this.runningControllers.has(task.id)) continue;
       if (task.state.nextRunAtMs !== null && task.state.nextRunAtMs < nowMs - this.tickIntervalMs) {
-        const nextRunAtMs = computeNextRunAtMs(task.schedule, nowMs);
+        const nextRunAtMs = nextTaskRun(task.schedule, task.payload, nowMs);
         task.state.nextRunAtMs = nextRunAtMs;
         const keepEnabled =
           task.schedule.kind === ScheduleKind.At ? nextRunAtMs !== null : task.enabled;
@@ -783,8 +792,12 @@ export class AsterScheduler extends EventEmitter {
     const nowIso = new Date(nowMs).toISOString();
     const id = explicitId || randomUUID();
     const delivery: ScheduledTaskDelivery = input.delivery ?? { mode: DeliveryMode.None };
-    const nextRunAtMs = input.enabled ? computeNextRunAtMs(input.schedule, nowMs) : null;
+    const watch = input.payload.kind === PayloadKind.StockWatch ? input.payload : undefined;
+    if (watch) validateStockWatch(watch);
+    const schedule = watch ? STOCK_WATCH_SCHEDULE : input.schedule;
+    const nextRunAtMs = input.enabled ? nextTaskRun(schedule, input.payload, nowMs) : null;
     const state = defaultState(nextRunAtMs);
+    if (watch) state.stockWatch = { sinceMs: nowMs };
 
     const bind = this.ownership?.remote?.prepareSourceBinding(this.actor, this.toolContext?.sessionId);
     this.db.transaction(() => {
@@ -801,7 +814,7 @@ export class AsterScheduler extends EventEmitter {
           input.name,
           input.description ?? '',
           input.enabled ? 1 : 0,
-          JSON.stringify(input.schedule),
+          JSON.stringify(schedule),
           input.sessionTarget ?? SessionTarget.Isolated,
           input.wakeMode ?? WakeMode.Now,
           JSON.stringify(input.payload),
@@ -823,12 +836,20 @@ export class AsterScheduler extends EventEmitter {
     if (!existing) return null;
 
     const nextEnabled = patch.enabled !== undefined ? patch.enabled : existing.enabled;
-    const nextSchedule = patch.schedule !== undefined ? patch.schedule : existing.schedule;
+    const rawPayload = patch.payload ?? existing.payload;
+    const watch = rawPayload.kind === PayloadKind.StockWatch;
+    const nextSchedule = watch ? STOCK_WATCH_SCHEDULE : patch.schedule ?? existing.schedule;
+    const now = this.now();
     const nextState: TaskState = {
       ...existing.state,
-      nextRunAtMs: nextEnabled ? computeNextRunAtMs(nextSchedule, this.now()) : null,
+      nextRunAtMs: nextEnabled ? nextTaskRun(nextSchedule, rawPayload, now) : null,
     };
-    const rawPayload = patch.payload ?? existing.payload;
+    if (watch) {
+      validateStockWatch(rawPayload);
+      nextState.stockWatch = updatedWatchState(existing, rawPayload, nextEnabled, now);
+    } else {
+      delete nextState.stockWatch;
+    }
     const nextPayload =
       rawPayload.kind === PayloadKind.AgentTurn && existing.payload.kind === PayloadKind.AgentTurn
         ? {
@@ -869,6 +890,9 @@ export class AsterScheduler extends EventEmitter {
         taskId,
       );
 
+    // Discard an in-flight snapshot before it can notify an old recipient or
+    // overwrite a newly edited rule's cursor.
+    if (existing.payload.kind === PayloadKind.StockWatch) this.runningControllers.get(taskId)?.abort();
     const updated = this.getTask(taskId)!;
     this.emit('statusUpdate', { taskId, state: updated.state, enabled: updated.enabled });
     return updated;
@@ -997,7 +1021,7 @@ export class AsterScheduler extends EventEmitter {
         let nextRunAtMs: number | null = null;
         if (item.input.enabled) {
           try {
-            nextRunAtMs = computeNextRunAtMs(item.input.schedule, nowMs);
+            nextRunAtMs = nextTaskRun(item.input.schedule, item.input.payload, nowMs);
           } catch {
             nextRunAtMs = null;
           }
@@ -1194,6 +1218,12 @@ export class AsterScheduler extends EventEmitter {
     return this.startRunNow(taskId).completion;
   }
 
+  private insertRunningRecord(task: ScheduledTask, runId: string, startedIso: string): void {
+    this.db.prepare(
+      'INSERT INTO aster_scheduled_task_runs (id, task_id, session_id, session_key, status, started_at, delivery_channel) VALUES (?, ?, NULL, ?, ?, ?, ?)',
+    ).run(runId, task.id, task.sessionKey, TaskStatus.Running, startedIso, task.delivery.channel ?? null);
+  }
+
   private startTaskExecution(
     task: ScheduledTask,
     options: { manual: boolean },
@@ -1206,6 +1236,13 @@ export class AsterScheduler extends EventEmitter {
     const runId = randomUUID();
     const controller = new AbortController();
 
+    // A background quote check has no Cowork turn. Reserve it in memory and
+    // only publish a history row if there is a report or a new failure.
+    if (task.payload.kind === PayloadKind.StockWatch && !options.manual) {
+      this.runningControllers.set(task.id, controller);
+      return { runId, completion: this.finishTaskExecution(task, runId, startedMs, startedIso, controller, false) };
+    }
+
     const nextState: TaskState = {
       ...task.state,
       runningAtMs: startedMs,
@@ -1213,21 +1250,7 @@ export class AsterScheduler extends EventEmitter {
     };
     this.db.transaction(() => {
       this.saveTaskState(task.id, nextState);
-      this.db
-        .prepare(`
-          INSERT INTO aster_scheduled_task_runs (
-            id, task_id, session_id, session_key, status, started_at, delivery_channel
-          ) VALUES (?, ?, ?, ?, ?, ?, ?)
-        `)
-        .run(
-          runId,
-          task.id,
-          null,
-          task.sessionKey,
-          TaskStatus.Running,
-          startedIso,
-          task.delivery.channel ?? null,
-        );
+      this.insertRunningRecord(task, runId, startedIso);
     })();
     this.runningControllers.set(task.id, controller);
     this.emit('statusUpdate', { taskId: task.id, state: nextState, enabled: task.enabled });
@@ -1275,7 +1298,7 @@ export class AsterScheduler extends EventEmitter {
       if (!this.executor) {
         throw new Error('No scheduler executor configured');
       }
-      runResult = await this.executor(task, controller.signal, runId);
+      runResult = await this.executor(task, controller.signal, runId, isManual);
       if (runResult.error) {
         status = TaskStatus.Error;
         errorMsg = runResult.error;
@@ -1313,10 +1336,24 @@ export class AsterScheduler extends EventEmitter {
     // `nextRunAtMs`. Recurring tasks compute the next slot after completion.
     const latestTask = this.readTask(task.id);
     if (!latestTask) return runRecord;
+    const backgroundWatch = task.payload.kind === PayloadKind.StockWatch && !isManual;
+    if (backgroundWatch && status === TaskStatus.Stopped) {
+      if (latestTask.enabled && latestTask.payload.kind === PayloadKind.StockWatch
+        && latestTask.state.nextRunAtMs === task.state.nextRunAtMs) {
+        const state = { ...latestTask.state, nextRunAtMs: nextStockWatchAt(latestTask.payload, finishedMs) };
+        this.saveTaskState(task.id, state);
+        if (this.canAccess(task.id)) this.emit('statusUpdate', { taskId: task.id, state, enabled: true });
+      }
+      return runRecord;
+    }
+    const recordRun = !backgroundWatch || Boolean(runRecord.summary) || (errorMsg !== null && errorMsg !== latestTask.state.lastError);
     let keepEnabled = latestTask.enabled;
     let nextRunAtMs: number | null = null;
     if (keepEnabled) {
-      if (latestTask.schedule.kind === ScheduleKind.At) {
+      if (isManual && latestTask.payload.kind === PayloadKind.StockWatch) {
+        // A preview can straddle the last scheduled sample before the close.
+        nextRunAtMs = latestTask.state.nextRunAtMs;
+      } else if (latestTask.schedule.kind === ScheduleKind.At) {
         if (isManual) {
           const futureRunMs = computeNextRunAtMs(latestTask.schedule, finishedMs);
           keepEnabled = futureRunMs !== null;
@@ -1326,11 +1363,12 @@ export class AsterScheduler extends EventEmitter {
           nextRunAtMs = null;
         }
       } else {
-        nextRunAtMs = computeNextRunAtMs(latestTask.schedule, finishedMs);
+        nextRunAtMs = nextTaskRun(latestTask.schedule, latestTask.payload, finishedMs);
       }
     }
 
     const updatedState: TaskState = {
+      ...(latestTask.state.stockWatch ? { stockWatch: latestTask.state.stockWatch } : {}),
       nextRunAtMs,
       lastRunAtMs: startedMs,
       lastStatus: status,
@@ -1339,8 +1377,10 @@ export class AsterScheduler extends EventEmitter {
       runningAtMs: null,
       consecutiveErrors: status === TaskStatus.Error ? latestTask.state.consecutiveErrors + 1 : 0,
     };
+    if (status !== TaskStatus.Stopped && runResult.stockWatch) updatedState.stockWatch = runResult.stockWatch;
     this.db.transaction(() => {
-      this.db.prepare(`
+      if (backgroundWatch && recordRun) this.insertRunningRecord(task, runId, startedIso);
+      if (recordRun) this.db.prepare(`
         UPDATE aster_scheduled_task_runs
         SET session_id = @sessionId, session_key = @sessionKey, status = @status, finished_at = @finishedAt,
             duration_ms = @durationMs, error = @error, summary = @summary,
@@ -1352,7 +1392,7 @@ export class AsterScheduler extends EventEmitter {
     })();
     if (this.canAccess(task.id)) {
       this.emit('statusUpdate', { taskId: task.id, state: updatedState, enabled: keepEnabled });
-      this.emit('runUpdate', { run: { ...runRecord, taskName: latestTask.name } });
+      if (recordRun) this.emit('runUpdate', { run: { ...runRecord, taskName: latestTask.name } });
     }
     return runRecord;
   }

@@ -118,6 +118,8 @@ import type { AutomationSessionFilter } from './remote/remotePublicationOrigins'
 import { RemoteStore } from './remote/remoteStore';
 import { remoteDiagnosticLog } from './remote/remoteSyncLog';
 import { captureRemoteTelemetry } from './remote/remoteTelemetry';
+import { ScenarioRunService } from './scenario/scenarioRunService';
+import { ScenarioRunStore } from './scenario/scenarioRunStore';
 import { foldScheduledSessions, UNFOLDED_SCHEDULED_SESSION_SQL } from './scheduledTask/foldScheduledSessions';
 
 const VISIBLE_COWORK_SESSION_SQL = `${VISIBLE_SUBAGENT_SESSION_SQL} AND ${UNFOLDED_SCHEDULED_SESSION_SQL}`;
@@ -959,6 +961,8 @@ export interface CreateCoworkSessionOptions {
 export class CoworkStore {
   private db: Database.Database;
   readonly botSessions?: BotSessionIndex;
+  readonly scenarioRuns: ScenarioRunStore;
+  readonly scenarioRunService: ScenarioRunService;
   private readonly dshDeletions: LocalDshSessionDeletions;
   readonly remote: RemoteStore;
   readonly agentOwnership: AgentOwnerStore;
@@ -969,10 +973,18 @@ export class CoworkStore {
   private readonly sessionProjectionNotifications: SessionProjectionNotifications;
   private readonly knownIMPlatforms = new Set<string>(PlatformRegistry.platforms);
   private coworkSessionColumnsCache: Set<string> | null = null;
+  // The IM mapping table is created lazily by IMGatewayManager. Cache only a
+  // positive result so a CoworkStore created before that manager still picks
+  // the mapping up on its first later read. Session lists are refreshed often
+  // and querying sqlite_master for every page was unnecessary work.
+  private imSessionMappingsTableExists = false;
+  private sessionSummaryColumnsCache: string | null = null;
 
   constructor(db: Database.Database, options: { deferRemoteSynchronization?: boolean; botSessions?: BotSessionIndex } = {}) {
     this.db = db;
     this.botSessions = options.botSessions;
+    this.scenarioRuns = new ScenarioRunStore(db);
+    this.scenarioRunService = new ScenarioRunService(this.scenarioRuns);
     this.dshDeletions = new LocalDshSessionDeletions(db);
     this.remote = new RemoteStore(db, {
       deferredProjection: true, deferSynchronization: true,
@@ -1062,10 +1074,12 @@ export class CoworkStore {
   }
 
   private hasIMSessionMappingsTable(): boolean {
+    if (this.imSessionMappingsTableExists) return true;
     const row = this.db
       .prepare("SELECT 1 AS exists_flag FROM sqlite_master WHERE type = 'table' AND name = 'im_session_mappings'")
       .get() as { exists_flag?: number } | undefined;
-    return !!row;
+    this.imSessionMappingsTableExists = !!row;
+    return this.imSessionMappingsTableExists;
   }
 
   private hasCoworkSessionColumn(columnName: string): boolean {
@@ -1081,6 +1095,9 @@ export class CoworkStore {
   }
 
   private getSessionSummaryColumns(sessionAlias = 's'): string {
+    if (sessionAlias === 's' && this.sessionSummaryColumnsCache) {
+      return this.sessionSummaryColumnsCache;
+    }
     const imPlatformColumn = this.hasIMSessionMappingsTable()
       ? `(
           SELECT m.platform
@@ -1105,12 +1122,16 @@ export class CoworkStore {
       ? `${sessionAlias}.source`
       : 'NULL AS source';
 
-    return `${sessionAlias}.id, ${sessionAlias}.title, ${sessionAlias}.scheduled_task_id,
+    const columns = `${sessionAlias}.id, ${sessionAlias}.title, ${sessionAlias}.scheduled_task_id,
       ${sessionAlias}.status, ${sessionAlias}.pinned, ${sessionAlias}.pin_order,
       ${sessionAlias}.cwd, ${sessionAlias}.agent_id, ${imPlatformColumn}, ${sourceColumn},
       ${sessionAlias}.parent_session_id, ${parentSessionTitleColumn}, ${sessionAlias}.forked_at, ${sessionAlias}.fork_mode,
       ${forkGitBranchColumn}, ${sessionAlias}.goal_json,
       ${sessionAlias}.created_at, ${sessionAlias}.updated_at`;
+    if (sessionAlias === 's' && this.imSessionMappingsTableExists) {
+      this.sessionSummaryColumnsCache = columns;
+    }
+    return columns;
   }
 
   private normalizeSessionSource(value: string | null | undefined): CoworkSessionSource | null {
@@ -2519,47 +2540,109 @@ export class CoworkStore {
     if (!Number.isInteger(position) || position < 0) {
       return { startTimestamp: null, usageAnchor: null };
     }
-    const rows = this.db
-      .prepare<[string, number], { id: string; type: string; created_at: number; metadata: string | null }>(
-        `
-        SELECT id, type, created_at, CASE WHEN type = 'user' THEN metadata ELSE NULL END AS metadata
-        FROM (
-          SELECT id, type, created_at, metadata, sequence, ROWID as rowid_
-          FROM cowork_messages
+
+    type TurnContextRow = {
+      id: string;
+      type: string;
+      metadata: string | null;
+      created_at: number;
+      sort_value: number;
+      row_id: number;
+    };
+
+    // Find the page boundary from the covering session-order index. The old
+    // implementation materialized every row from the beginning of the session
+    // and carried tool metadata through the sort. Long tool-heavy sessions
+    // could therefore block the main process while loading one history page.
+    const pivot = this.db
+      .prepare<[string, number], TurnContextRow>(
+        `SELECT id, type, metadata, created_at,
+                COALESCE(sequence, created_at) AS sort_value,
+                ROWID AS row_id
+           FROM cowork_messages
           WHERE session_id = ?
           ORDER BY COALESCE(sequence, created_at) ASC, created_at ASC, ROWID ASC
-          LIMIT ?
-        )
-        ORDER BY COALESCE(sequence, created_at) DESC, created_at DESC, rowid_ DESC
-      `,
+          LIMIT 1 OFFSET ?`,
       )
-      .iterate(sessionId, position + 1);
+      .get(sessionId, position);
+    if (!pivot) return { startTimestamp: null, usageAnchor: null };
 
-    let start: number | null = null;
+    const orderAtOrBefore = (alias: string): string => {
+      const sort = `COALESCE(${alias}.sequence, ${alias}.created_at)`;
+      const created = `${alias}.created_at`;
+      const row = `${alias}.ROWID`;
+      return `(${sort} < ? OR (${sort} = ? AND ${created} < ?)
+        OR (${sort} = ? AND ${created} = ? AND ${row} <= ?))`;
+    };
+    const orderAtOrAfter = (alias: string): string => {
+      const sort = `COALESCE(${alias}.sequence, ${alias}.created_at)`;
+      const created = `${alias}.created_at`;
+      const row = `${alias}.ROWID`;
+      return `(${sort} > ? OR (${sort} = ? AND ${created} > ?)
+        OR (${sort} = ? AND ${created} = ? AND ${row} >= ?))`;
+    };
+    const orderParams = (row: Pick<TurnContextRow, 'sort_value' | 'created_at' | 'row_id'>): [number, number, number, number, number, number] => [
+      row.sort_value,
+      row.sort_value,
+      row.created_at,
+      row.sort_value,
+      row.created_at,
+      row.row_id,
+    ];
+
+    // A user message at the boundary starts a new turn. Otherwise only the
+    // nearest preceding user message can contribute the usage anchor.
+    const previousUserParams: [string, number, number, number, number, number, number] = [sessionId, ...orderParams(pivot)];
+    const previousUser = pivot.type === 'user'
+      ? null
+      : this.db
+        .prepare<[string, number, number, number, number, number, number], TurnContextRow>(
+          `SELECT id, type, metadata, created_at,
+                  COALESCE(sequence, created_at) AS sort_value,
+                  ROWID AS row_id
+             FROM cowork_messages AS m
+            WHERE m.session_id = ?
+              AND m.type = 'user'
+              AND ${orderAtOrBefore('m')}
+            ORDER BY COALESCE(m.sequence, m.created_at) DESC, m.created_at DESC, m.ROWID DESC
+            LIMIT 1`,
+        )
+        .get(...previousUserParams);
+    const lowerBound = pivot.type === 'user' ? pivot : previousUser;
+    const upperClause = orderAtOrBefore('m');
+    const lowerClause = lowerBound ? orderAtOrAfter('m') : '';
+    const timestampParams: [string, ...number[]] = [
+      sessionId,
+      ...orderParams(pivot),
+      ...(lowerBound ? orderParams(lowerBound) : []),
+    ];
+    const timestampRow = this.db
+      .prepare<[string, ...number[]], { start_timestamp: number | null }>(
+        `SELECT MIN(m.created_at) AS start_timestamp
+           FROM cowork_messages AS m
+          WHERE m.session_id = ?
+            AND m.created_at > 0
+            AND ${upperClause}
+            ${lowerClause ? `AND ${lowerClause}` : ''}`,
+      )
+      .get(...timestampParams);
+
     let usageAnchor: CoworkTurnUsageAnchor | null = null;
-    let firstRow = true;
-    for (const row of rows) {
-      const timestamp = normalizeMessageTimestamp(Number(row.created_at));
-      if (timestamp != null) {
-        start = start == null ? timestamp : Math.min(start, timestamp);
-      }
-      if (row.type === 'user') {
-        if (!firstRow) {
-          let turnUsage: CoworkTurnUsage | null = null;
-          if (row.metadata) {
-            try {
-              turnUsage = getCoworkTurnUsage(JSON.parse(row.metadata));
-            } catch {
-              // A malformed user message cannot supply a saved usage summary.
-            }
-          }
-          usageAnchor = { userMessageId: row.id, turnUsage };
+    if (pivot.type !== 'user' && previousUser) {
+      let turnUsage: CoworkTurnUsage | null = null;
+      if (previousUser.metadata) {
+        try {
+          turnUsage = getCoworkTurnUsage(JSON.parse(previousUser.metadata));
+        } catch {
+          // A malformed user message cannot supply a saved usage summary.
         }
-        break;
       }
-      firstRow = false;
+      usageAnchor = { userMessageId: previousUser.id, turnUsage };
     }
-    return { startTimestamp: start, usageAnchor };
+    return {
+      startTimestamp: normalizeMessageTimestamp(timestampRow?.start_timestamp),
+      usageAnchor,
+    };
   }
 
   getTurnStartTimestampAt(sessionId: string, position: number): number | null {

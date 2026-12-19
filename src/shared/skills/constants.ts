@@ -35,5 +35,17 @@ export const CoreSkillId = {
 } as const;
 export type CoreSkillId = typeof CoreSkillId[keyof typeof CoreSkillId];
 
+/** Bundled scenario skills shown in the home showcase. They are enabled by default but remain user-toggleable. */
+export const FeaturedSkillId = {
+  BrandShortfilmRemix: 'brand-shortfilm-remix',
+  MarketingGrowth: 'marketing-growth',
+  ReferenceVideoRemix: 'reference-video-remix',
+  LocalShopVideoCampaign: 'local-shop-video-campaign',
+  OpcVideoSalesKit: 'opc-video-sales-kit',
+  VideoRemixBatch: 'video-remix-batch',
+  StockWatch: 'stock-watch',
+} as const;
+export type FeaturedSkillId = typeof FeaturedSkillId[keyof typeof FeaturedSkillId];
+
 export const EMAIL_SKILL_CONFIG_DIR_NAME = 'email-skill';
 export const SKIN_PACK_RESOURCE_DIR_NAME = 'skin-pack';

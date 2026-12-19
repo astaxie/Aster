@@ -637,14 +637,21 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
   const thinkingSelectionEnabled = controlled && thinkingLevel !== undefined;
   const globalSelectedModel = useSelector((state: RootState) => state.model.defaultSelectedModel);
   const currentAgentId = useSelector((state: RootState) => state.agent.currentAgentId);
-  const auth = useSelector((state: RootState) => state.auth);
-  const { isLoggedIn } = auth;
+  const authIsLoading = useSelector((state: RootState) => state.auth.isLoading);
+  const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn);
+  const authSessionStatus = useSelector((state: RootState) => state.auth.sessionStatus);
+  const authCreditCheckoutEnabled = useSelector((state: RootState) => state.auth.profileSummary?.creditCheckoutEnabled);
+  const authTotalCreditsRemaining = useSelector((state: RootState) => state.auth.profileSummary?.totalCreditsRemaining);
+  const authUserId = useSelector((state: RootState) => state.auth.user?.id);
+  const authUserAccountMode = useSelector((state: RootState) => state.auth.user?.accountMode);
+  const authEnterpriseId = useSelector((state: RootState) => state.auth.quota?.enterpriseId);
   const { loginAllowed, openModelSettings } = React.useContext(AccountUiContext);
-  const accountConnectionState = getAccountConnectionState(auth);
+  const authConnectionSnapshot = { isLoading: authIsLoading, isLoggedIn, sessionStatus: authSessionStatus };
+  const accountConnectionState = getAccountConnectionState(authConnectionSnapshot);
   const serverModelLoadStatus = useSelector((state: RootState) => state.model.serverModelLoadStatus);
   const availableModels = useSelector((state: RootState) => state.model.availableModels);
   const connectionState = getModelConnectionState(
-    auth,
+    authConnectionSnapshot,
     serverModelLoadStatus,
     availableModels.some(model => model.isServerModel),
   );
@@ -1253,8 +1260,8 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
     }
 
     const promptLogin = shouldRenderPlanModelLoginPrompt(availableModels.length, isLoggedIn, loginAllowed);
-    const promptRecharge = isLoggedIn && auth.profileSummary?.creditCheckoutEnabled === true
-      && auth.profileSummary.totalCreditsRemaining === 0;
+    const promptRecharge = isLoggedIn && authCreditCheckoutEnabled === true
+      && authTotalCreditsRemaining === 0;
     const manageModels = ASTER_ACCOUNT_SERVICE && isLoggedIn && serverModelLoadStatus === ServerModelLoadStatus.Ready;
     if (promptRecharge || promptLogin || manageModels || (!loginAllowed && openModelSettings)) {
       const label = i18nService.t(promptRecharge ? 'modelSelectorRecharge'
@@ -1729,7 +1736,7 @@ const ModelSelector: React.FC<ModelSelectorProps> = ({
           </button>
         )}
         {allowContextWindowSelection && hoveredModel.isServerModel && !!hoveredModel.contextWindowOptions?.length && (
-          <ModelContextWindowControl key={`${getModelIdentityKey(hoveredModel)}:${auth.user?.id}:${auth.user?.accountMode}:${auth.quota?.enterpriseId}`} model={hoveredModel}
+          <ModelContextWindowControl key={[getModelIdentityKey(hoveredModel), authUserId, authUserAccountMode, authEnterpriseId].join(':')} model={hoveredModel}
             sessionId={contextWindowSessionId} isSelected={isSelected(hoveredModel)}
             disabled={disabled || contextWindowDisabled || hoveredModel.accessible === false || hoveredModel.busy === true}
             isOpen={isContextWindowMenuOpen} menuStyle={contextWindowMenuStyle} menuRef={contextWindowMenuRef}

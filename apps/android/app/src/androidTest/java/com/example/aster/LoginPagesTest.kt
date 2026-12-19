@@ -65,8 +65,8 @@ class LoginPagesTest {
                     val top = screenshot.getPixel(x, screenshot.height / 100)
                     val red = android.graphics.Color.red(top)
                     val blue = android.graphics.Color.blue(top)
-                    assertTrue("Expected warm login status bar (page=$page, dark=$dark, rgb=${top.toUInt().toString(16)})",
-                        red > blue && if (dark) red < 100 else red > 235)
+                    assertTrue("Expected blue login gradient (page=$page, dark=$dark, rgb=${top.toUInt().toString(16)})",
+                        blue > red && if (dark) blue < 100 else blue > 235)
                 }
                 File(target.cacheDir, "login-$page-$dark.png").outputStream().use {
                     screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)

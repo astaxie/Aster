@@ -5,6 +5,7 @@ import {
 } from '../constants';
 import { DATA_EXAMPLES, DATA_FILTERS } from './dataCatalog';
 import { DOC_EXAMPLES, DOC_FILTERS } from './docCatalog';
+import { MARKETING_EXAMPLES, MARKETING_FILTERS } from './marketingCatalog';
 import { PPT_TEMPLATE_EXAMPLES, PPT_TEMPLATE_FILTERS } from './pptTemplatesCatalog';
 import { RESEARCH_EXAMPLES, RESEARCH_FILTERS } from './researchCatalog';
 import { WEBSITE_EXAMPLES, WEBSITE_FILTERS } from './websiteCatalog';
@@ -23,6 +24,13 @@ export interface BuiltinShowcaseCatalogEntry {
 }
 
 export const BUILTIN_SHOWCASE_CATALOGS: Record<BuiltinShowcaseCategoryId, BuiltinShowcaseCatalogEntry> = {
+  [HomeShowcaseCategoryId.Marketing]: {
+    categoryId: HomeShowcaseCategoryId.Marketing,
+    headingKey: 'homeShowcaseHeadingMarketing',
+    hintKey: 'homeShowcaseHintMarketing',
+    filters: MARKETING_FILTERS,
+    examples: MARKETING_EXAMPLES,
+  },
   [HomeShowcaseCategoryId.DeepResearch]: {
     categoryId: HomeShowcaseCategoryId.DeepResearch,
     headingKey: 'homeShowcaseHeadingDeepResearch',
@@ -82,14 +90,14 @@ export function getBuiltinShowcaseExamples(
 }
 
 const RECOMMENDED_EXAMPLE_IDS: readonly string[] = [
+  'marketing-local-shop-video',
+  'marketing-opc-video-sales',
+  'marketing-reference-video-remix',
+  'marketing-overseas-lead-radar',
   'ppt-tpl-dark-keynote',
-  'ppt-tpl-warm-editorial',
-  'doc-meeting-minutes',
   'doc-contract-review',
   'web-family-trip',
-  'web-interactive-explainer',
   'research-appliance-buy',
-  'data-personal-bill',
 ];
 
 export function getRecommendedShowcaseExamples(): HomeShowcaseExample[] {
@@ -106,6 +114,7 @@ export function getRecommendedShowcaseExamples(): HomeShowcaseExample[] {
 
 export function getAllBuiltinShowcaseExamples(): HomeShowcaseExample[] {
   return [
+    ...MARKETING_EXAMPLES,
     ...PPT_TEMPLATE_EXAMPLES,
     ...DOC_EXAMPLES,
     ...DATA_EXAMPLES,

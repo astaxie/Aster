@@ -9,7 +9,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 
-import { TaskStatus } from '../../../scheduledTask/constants';
+import { PayloadKind, TaskStatus } from '../../../scheduledTask/constants';
 import { hasRunDeliveryFailure } from '../../../scheduledTask/runDelivery';
 import { createRunFilter } from '../../../scheduledTask/runFilter';
 import type { RunFilter, ScheduledTask, ScheduledTaskRun } from '../../../scheduledTask/types';
@@ -236,7 +236,12 @@ const TaskRunHistory: React.FC<TaskRunHistoryProps> = ({ task, runs }) => {
                       ? 'scheduledTasksReportReadyDeliveryFailed' : 'scheduledTasksDeliveryFailed')}
                   </span>
                 )}
-                {run.status === 'error' && run.error && (
+                {task.payload.kind === PayloadKind.StockWatch && !deliveryFailed && !run.error && run.summary && (
+                  <span className="min-w-0 flex-1 truncate text-xs text-secondary">
+                    {run.summary}
+                  </span>
+                )}
+                {run.status === TaskStatus.Error && run.error && (
                   <span
                     className="min-w-0 flex-1 truncate text-xs text-red-500"
                     title={run.error}

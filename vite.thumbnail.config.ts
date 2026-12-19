@@ -26,7 +26,7 @@ export default defineConfig({
     assetsDir: 'library-preview-assets',
     // The main renderer build runs first and owns the dist directory.
     emptyOutDir: false,
-    sourcemap: true,
+    sourcemap: process.env.ASTER_UI_SOURCEMAP === 'true',
     minify: 'esbuild',
     rollupOptions: {
       input: {

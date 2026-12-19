@@ -386,6 +386,9 @@ interface CoworkSessionDetailProps {
   onRespondToPermission?: (result: CoworkPermissionResult) => void;
 }
 
+const EMPTY_SELECTED_TEXT_SNIPPETS: CoworkSelectedTextSnippet[] = [];
+const EMPTY_MESSAGE_RAIL_INDEX: CoworkMessageRailIndexItem[] = [];
+
 const LOCAL_SERVICE_RESOLVED_CANDIDATE_SOURCES = new Set<string>([
   ShareDeploymentCandidateSource.Process,
   ShareDeploymentCandidateSource.ProcessCwd,
@@ -1442,7 +1445,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
     currentAgent?.model ?? '',
   );
   const selectedDraftSnippets = useSelector((state: RootState) =>
-    currentSession?.id ? state.cowork.draftSelectedTextSnippets[currentSession.id] ?? [] : []
+    currentSession?.id ? state.cowork.draftSelectedTextSnippets[currentSession.id] ?? EMPTY_SELECTED_TEXT_SNIPPETS : EMPTY_SELECTED_TEXT_SNIPPETS
   );
   const contextUsage = useSelector((state: RootState) =>
     currentSession?.id ? state.cowork.contextUsageBySessionId[currentSession.id] : undefined
@@ -1463,7 +1466,7 @@ const CoworkSessionDetail: React.FC<CoworkSessionDetailProps> = ({
     );
   });
   const messageRailIndex = useSelector((state: RootState) =>
-    currentSession?.id ? state.cowork.messageRailIndexBySessionId[currentSession.id] ?? [] : []
+    currentSession?.id ? state.cowork.messageRailIndexBySessionId[currentSession.id] ?? EMPTY_MESSAGE_RAIL_INDEX : EMPTY_MESSAGE_RAIL_INDEX
   );
   const currentMessagesWithDetachedTail = useSelector(selectCurrentMessagesWithDetachedTail);
   const isContextCompacting = useSelector((state: RootState) =>

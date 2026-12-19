@@ -166,12 +166,11 @@ const StartupCreditCampaign: React.FC<StartupCreditCampaignProps> = ({
   enabled = true,
   deferred = false,
 }) => {
-  const {
-    isLoggedIn,
-    isLoading: authLoading,
-    user,
-  } = useSelector((state: RootState) => state.auth);
-  const authIdentity = user?.yid ?? user?.userId ?? user?.id ?? null;
+  const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn);
+  const authLoading = useSelector((state: RootState) => state.auth.isLoading);
+  const authIdentity = useSelector((state: RootState) => (
+    state.auth.user?.yid ?? state.auth.user?.userId ?? state.auth.user?.id ?? null
+  ));
   const [snapshot, setSnapshot] = useState<StartupCreditSnapshot | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalView, setModalView] = useState<CampaignModalView>(

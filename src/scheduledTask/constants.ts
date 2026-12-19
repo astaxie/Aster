@@ -23,6 +23,7 @@ export type ScheduleKind = typeof ScheduleKind[keyof typeof ScheduleKind];
 export const PayloadKind = {
   AgentTurn: 'agentTurn',
   SystemEvent: 'systemEvent',
+  StockWatch: 'stockWatch',
 } as const;
 export type PayloadKind = typeof PayloadKind[keyof typeof PayloadKind];
 

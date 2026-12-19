@@ -7,7 +7,7 @@
     "name": "Asta"
   },
   "license": "Apache-2.0",
-  "version": "2026.12.18",
+  "version": "1.0.0",
   "dsh": {
     "version": "0.2.2-rc.5",
     "npm": "@deepseek-ai/dsh",

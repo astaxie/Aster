@@ -211,6 +211,7 @@ export interface DshBootstrapStartOptions {
 
 export interface DshBootstrapOptions {
   resolvePopoScheduleGroup?: ResolvePopoScheduleGroup;
+  resolveStockWatchChat?: (sessionId: string) => ScheduledTask['delivery'] | undefined;
   userDataDir: string;
   db: Database.Database;
   skillsDir: string;
@@ -919,7 +920,7 @@ export class DshBootstrap {
     this.scheduler = new AsterScheduler({
       db: options.db,
       ownership: options.coworkStore,
-      executor: (task, signal, runId) => this.executeScheduledTask(task, signal, runId),
+      executor: (task, signal, runId, manual) => this.executeScheduledTask(task, signal, runId, manual),
     });
 
     this.scheduler.on('statusUpdate', (event: ScheduledTaskStatusEvent) => {
@@ -938,6 +939,7 @@ export class DshBootstrap {
         this.broadcastScheduledTaskEvent(ScheduledTaskIpc.Refresh);
       },
       resolvePopoScheduleGroup: options.resolvePopoScheduleGroup,
+      resolveStockWatchChat: options.resolveStockWatchChat,
       allowRules: combinedAllowRules,
       toolProviders: options.toolProviders,
     });
@@ -1862,18 +1864,14 @@ export class DshBootstrap {
     task: ScheduledTask,
     signal: AbortSignal,
     runId: string,
+    manual: boolean,
   ): Promise<AsterSchedulerRunResult> {
-    signal.throwIfAborted();
-    if (!this.started || !this.hostManager.isReady()) {
-      await this.start();
-    }
-    if (this.initialSyncPromise) {
-      await this.initialSyncPromise;
-    }
-    signal.throwIfAborted();
-
     return executeDshScheduledTask(
       {
+        prepareHost: async () => {
+          if (!this.started || !this.hostManager.isReady()) await this.start();
+          if (this.initialSyncPromise) await this.initialSyncPromise;
+        },
         hostManager: this.hostManager,
         runtimeAdapter: this.runtimeAdapter,
         reconcileSession: this.options.reconcileSession,
@@ -1885,6 +1883,7 @@ export class DshBootstrap {
       task,
       signal,
       runId,
+      manual,
     );
   }
 }

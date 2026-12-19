@@ -872,7 +872,7 @@ class MainActivity : AdaptiveOrientationActivity() {
             else runCatching {
                 val session = LoginGateway.currentSession(this)
                 // Refresh nickname/phone on every restore; the encrypted store may predate these fields.
-                accounts.save(session.identity)
+                accounts.saveIfChanged(it, session.identity)
             }.getOrNull()
         }
         if (user == null) {

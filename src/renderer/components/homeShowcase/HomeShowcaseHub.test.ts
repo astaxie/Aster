@@ -73,13 +73,13 @@ function renderWithStore(node: React.ReactElement, status: ScheduledTaskDataStat
 describe('HomeShowcaseHub shortcuts and cover image gallery', () => {
   test('maps a real cover image asset for every single built-in showcase example', () => {
     const allExamples = getAllBuiltinShowcaseExamples();
-    expect(allExamples).toHaveLength(40);
+    expect(allExamples).toHaveLength(48);
     for (const example of allExamples) {
       expect(SHOWCASE_COVER_IMAGES[example.id]).toBeTruthy();
     }
   });
 
-  test('offers four ready-to-use examples, full discovery and a pair of schedule templates', () => {
+  test('offers five ready-to-use examples, full discovery and three schedule templates', () => {
     i18nService.setLanguage('zh', { persist: false });
     const home = React.createElement(HomeShowcaseHub, {
       selectedCategoryId: null,
@@ -91,11 +91,12 @@ describe('HomeShowcaseHub shortcuts and cover image gallery', () => {
     const html = renderWithStore(home);
     expect(html).toContain('data-home-showcase-hub="overview"');
     expect(Array.from(html.matchAll(/data-showcase-example="([^"]+)"/g), match => match[1])).toEqual([
-      'data-store-sales', 'research-industry-landscape', 'doc-meeting-minutes', 'ppt-tpl-dark-keynote',
+      'marketing-local-shop-video', 'data-store-sales', 'research-industry-landscape', 'doc-meeting-minutes', 'ppt-tpl-dark-keynote',
     ]);
     expect(html).toContain('更多示例');
     expect(html).toContain('技能库');
     expect(html).toContain('管理定时任务');
+    expect(html).toContain('AI 盯盘台');
     expect(html).toContain('工作日 08:30');
     expect(html).toContain('周五 17:30');
     expect(renderWithStore(home, ScheduledTaskDataStatus.Loading)).not.toContain('周五 17:30');
@@ -113,18 +114,22 @@ describe('HomeShowcaseHub shortcuts and cover image gallery', () => {
     );
     expect(html).toContain('md:grid-cols-5');
 
+    const marketingIdx = html.indexOf('data-home-category-card="marketing"');
     const dataIdx = html.indexOf('data-home-category-card="data-analysis"');
     const researchIdx = html.indexOf('data-home-category-card="deep-research"');
     const websiteIdx = html.indexOf('data-home-category-card="website"');
     const imageIdx = html.indexOf('data-home-category-card="image-creation"');
     const moreIdx = html.indexOf('data-home-category-card="explore-more"');
 
+    expect(marketingIdx).toBeGreaterThan(-1);
     expect(dataIdx).toBeGreaterThan(-1);
+    expect(dataIdx).toBeGreaterThan(marketingIdx);
     expect(researchIdx).toBeGreaterThan(dataIdx);
     expect(websiteIdx).toBeGreaterThan(researchIdx);
     expect(imageIdx).toBeGreaterThan(websiteIdx);
     expect(moreIdx).toBeGreaterThan(imageIdx);
 
+    expect(html).toContain('营销获客');
     expect(html).toContain('数据分析');
     expect(html).toContain('深度调研');
     expect(html).toContain('创建网站');

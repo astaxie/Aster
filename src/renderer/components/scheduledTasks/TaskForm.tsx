@@ -7,6 +7,7 @@ import {
 import { isPopoGroupDelivery, isPopoMentionUid } from '@shared/im/popoMentions';
 import { isWeixinChannel } from '@shared/im/weixin';
 import { PlatformRegistry } from '@shared/platform';
+import { STOCK_WATCH_SCHEDULE } from '@shared/stockWatch/constants';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -30,11 +31,14 @@ import {
   getFormScheduleAnalyticsParams,
   getModelAnalyticsParams,
   getPayloadAnalyticsParams,
+  getScheduleAnalyticsParams,
   reportScheduledTaskAction,
   serializeAnalyticsList,
 } from './analytics';
 import ScheduledTaskTemplatePickerModal from './ScheduledTaskTemplatePickerModal';
-import { SCHEDULED_TASK_TEMPLATES, type ScheduledTaskTemplate } from './taskTemplates';
+import { StockWatchFields } from './StockWatch';
+import { type StockWatchDraft, stockWatchTitle, validateStockWatch } from './stockWatchForm';
+import { SCHEDULED_TASK_TEMPLATES, type ScheduledTaskTemplate, ScheduledTaskTemplateId } from './taskTemplates';
 import {
   channelOptionMatchesSelection,
   conversationOptionMatchesValue,
@@ -134,6 +138,7 @@ interface FormState {
   weekdays: number[];
   monthDay: number;
   payloadText: string;
+  stockWatch?: StockWatchDraft;
   notifyChannel: string;
   notifyTo: string;
   popoMentions: string;
@@ -188,11 +193,20 @@ function isIMChannel(channel: string): boolean {
   return PlatformRegistry.isIMChannel(channel);
 }
 
-function applyScheduledTaskTemplate(form: FormState, template: ScheduledTaskTemplate): FormState {
+export function applyScheduledTaskTemplate(form: FormState, template: ScheduledTaskTemplate, fallbackModelRef: string): FormState {
+  if (template.id === ScheduledTaskTemplateId.StockWatch) {
+    return {
+      ...DEFAULT_FORM_STATE,
+      name: stockWatchTitle(''),
+      stockWatch: { symbol: '', changePercent: '3', news: true },
+    };
+  }
   const dateDefaults = nowDefaults();
   return {
     ...form,
     ...dateDefaults,
+    modelId: form.stockWatch ? fallbackModelRef : form.modelId,
+    stockWatch: undefined,
     name: i18nService.t(template.titleKey),
     planType: template.schedule.planType,
     hour: template.schedule.hour,
@@ -215,7 +229,24 @@ export function createScheduledTaskFormState(
 ): FormState {
   if (!task) {
     const form = { ...DEFAULT_FORM_STATE, ...nowDefaults(), modelId: fallbackModelRef };
-    return template ? applyScheduledTaskTemplate(form, template) : form;
+    return template ? applyScheduledTaskTemplate(form, template, fallbackModelRef) : form;
+  }
+
+  const settings = {
+    name: task.name,
+    description: task.description,
+    notifyChannel: task.delivery.channel || 'none',
+    notifyTo: task.delivery.to || '',
+    notifyAccountId: task.delivery.accountId,
+    popoMentions: task.delivery.popoAtUids?.join(', ') || '',
+  };
+  if (task.payload.kind === PayloadKind.StockWatch) {
+    const { symbol, changePercent, news } = task.payload;
+    return {
+      ...DEFAULT_FORM_STATE,
+      ...settings,
+      stockWatch: { symbol, changePercent: String(changePercent), news },
+    };
   }
 
   const planInfo = scheduleToPlanInfo(task.schedule);
@@ -230,8 +261,7 @@ export function createScheduledTaskFormState(
     : '';
 
   return {
-    name: task.name,
-    description: task.description,
+    ...settings,
     planType: planInfo.planType,
     year: planInfo.year,
     month: planInfo.month,
@@ -242,16 +272,21 @@ export function createScheduledTaskFormState(
     weekdays: planInfo.weekdays,
     monthDay: planInfo.monthDay,
     payloadText: task.payload.kind === PayloadKind.SystemEvent ? task.payload.text : task.payload.message,
-    notifyChannel: task.delivery.channel || 'none',
-    notifyTo: task.delivery.to || '',
-    popoMentions: task.delivery.popoAtUids?.join(', ') || '',
     cronExpr: rawCronExpr,
     cronTz: planInfo.cronTz ?? (task.schedule.kind === ScheduleKind.Cron ? (task.schedule.tz ?? '') : ''),
     cronMode,
     cronBuilder,
-    notifyAccountId: task.delivery.accountId,
     modelId: taskModelRef,
   };
+}
+
+export function buildTaskPayload(form: FormState, isSystemEventTask: boolean): ScheduledTaskInput['payload'] {
+  if (form.stockWatch) {
+    const { symbol, changePercent, news } = form.stockWatch;
+    return { kind: PayloadKind.StockWatch, symbol, changePercent: Number(changePercent), news };
+  }
+  if (isSystemEventTask) return { kind: PayloadKind.SystemEvent, text: form.payloadText.trim() };
+  return { kind: PayloadKind.AgentTurn, message: form.payloadText.trim(), model: form.modelId };
 }
 
 export function serializeScheduleFormState(form: FormState): string {
@@ -277,6 +312,7 @@ export function resolveSubmittedSchedule(
   existingTask?: ScheduledTask,
   initialScheduleSnapshot?: string,
 ): ScheduledTaskInput['schedule'] {
+  if (form.stockWatch) return STOCK_WATCH_SCHEDULE;
   if (existingTask) {
     if (form.planType === 'advanced') {
       return existingTask.schedule;
@@ -447,6 +483,8 @@ const TaskForm: React.FC<TaskFormProps> = ({
 
   useEffect(() => {
     const cleanForm = createScheduledTaskFormState(task, fallbackModelRef);
+    // Price checks update task.state even while the user is editing the watch.
+    if (cleanForm.stockWatch && initialFormRef.current === JSON.stringify(cleanForm)) return;
     const nextForm = createScheduledTaskFormState(
       task,
       fallbackModelRef,
@@ -557,23 +595,14 @@ const TaskForm: React.FC<TaskFormProps> = ({
             ...(currentForm.notifyTo ? { to: currentForm.notifyTo } : {}),
             ...(currentForm.notifyAccountId ? { accountId: currentForm.notifyAccountId } : {}),
           };
-    const payload: ScheduledTaskInput['payload'] = isSystemEventTask
-      ? {
-          kind: PayloadKind.SystemEvent,
-          text: currentForm.payloadText.trim(),
-        }
-      : {
-          kind: PayloadKind.AgentTurn,
-          message: currentForm.payloadText.trim(),
-          model: currentForm.modelId,
-        };
+    const payload = buildTaskPayload(currentForm, isSystemEventTask);
 
     return {
       mode,
       hasTemplate: Boolean(appliedTemplate),
       templateId: appliedTemplate?.id,
       templateName: appliedTemplate ? i18nService.t(appliedTemplate.titleKey) : undefined,
-      ...getFormScheduleAnalyticsParams({
+      ...(currentForm.stockWatch ? getScheduleAnalyticsParams(STOCK_WATCH_SCHEDULE) : getFormScheduleAnalyticsParams({
         cronExpr:
           currentForm.cronMode === 'builder'
             ? cronBuilderToExpr(currentForm.cronBuilder)
@@ -586,7 +615,7 @@ const TaskForm: React.FC<TaskFormProps> = ({
         planType: currentForm.planType,
         scheduleKind,
         weekdays: currentForm.weekdays,
-      }),
+      })),
       ...getPayloadAnalyticsParams(payload),
       ...getDeliveryAnalyticsParams(delivery),
       ...getModelAnalyticsParams(
@@ -598,19 +627,20 @@ const TaskForm: React.FC<TaskFormProps> = ({
 
   const handleApplyTemplate = (template: ScheduledTaskTemplate) => {
     setAppliedTemplate(template);
+    const schedule = template.id === ScheduledTaskTemplateId.StockWatch ? undefined : template.schedule;
     reportScheduledTaskAction('template_selected', {
       source: 'scheduled_task_form',
       mode,
       templateId: template.id,
       templateName: i18nService.t(template.titleKey),
-      planType: template.schedule.planType,
-      hour: template.schedule.hour,
-      minute: template.schedule.minute,
-      weekdayCount: template.schedule.weekdays?.length ?? 0,
-      weekdays: serializeAnalyticsList(template.schedule.weekdays ?? []),
-      monthDay: template.schedule.monthDay,
+      planType: schedule?.planType ?? ScheduleKind.Cron,
+      hour: schedule?.hour,
+      minute: schedule?.minute,
+      weekdayCount: schedule?.weekdays?.length ?? 0,
+      weekdays: serializeAnalyticsList(schedule?.weekdays ?? []),
+      monthDay: schedule?.monthDay,
     });
-    setForm(current => applyScheduledTaskTemplate(current, template));
+    setForm(current => applyScheduledTaskTemplate(current, template, fallbackModelRef));
     setErrors({});
     setSubmitError(null);
     setShowTemplatePicker(false);
@@ -631,13 +661,14 @@ const TaskForm: React.FC<TaskFormProps> = ({
     if (!form.name.trim()) {
       nextErrors.name = i18nService.t('scheduledTasksFormValidationNameRequired');
     }
-    if (!form.payloadText.trim()) {
+    if (form.stockWatch) {
+      Object.assign(nextErrors, validateStockWatch(form.stockWatch));
+    } else if (!form.payloadText.trim()) {
       nextErrors.payloadText = i18nService.t('scheduledTasksFormValidationPromptRequired');
     }
-    if (!isSystemEventTask && !form.modelId.trim()) {
-      nextErrors.modelId = i18nService.t('scheduledTasksFormValidationModelRequired');
-    } else if (!isSystemEventTask && !resolvedSelectedModelValue) {
-      nextErrors.modelId = i18nService.t('scheduledTasksFormValidationModelUnavailable');
+    if (!form.stockWatch && !isSystemEventTask && !resolvedSelectedModelValue) {
+      nextErrors.modelId = i18nService.t(form.modelId.trim()
+        ? 'scheduledTasksFormValidationModelUnavailable' : 'scheduledTasksFormValidationModelRequired');
     }
 
     if (form.planType === 'once') {
@@ -717,25 +748,14 @@ const TaskForm: React.FC<TaskFormProps> = ({
         ...buildFormAnalyticsParams(form, schedule.kind),
       });
 
-      const payload: ScheduledTaskInput['payload'] = isSystemEventTask
-        ? {
-            kind: PayloadKind.SystemEvent,
-            text: form.payloadText.trim(),
-          }
-        : {
-            kind: PayloadKind.AgentTurn,
-            message: form.payloadText.trim(),
-            model: form.modelId,
-          };
-
       const input: ScheduledTaskInput = {
         name: form.name.trim(),
-        description: '',
-        enabled: true,
+        description: form.stockWatch ? form.description : '',
+        enabled: form.stockWatch ? task?.enabled ?? true : true,
         schedule,
         sessionTarget: SessionTarget.Isolated,
         wakeMode: WakeMode.Now,
-        payload,
+        payload: buildTaskPayload(form, isSystemEventTask),
         delivery:
           form.notifyChannel === 'none'
             ? { mode: DeliveryMode.None }
@@ -1606,14 +1626,17 @@ const TaskForm: React.FC<TaskFormProps> = ({
           </div>
         ) : (
           <p className={hintClass}>
-            {i18nService.t('scheduledTasksFormNotifyChannelHint')}
+            {i18nService.t(form.stockWatch ? 'scheduledTasksStockWatchLocal' : 'scheduledTasksFormNotifyChannelHint')}
           </p>
         )}
       </div>
     );
   };
 
+  const stockWatch = form.stockWatch;
   const payloadCharCount = form.payloadText.length;
+  const titleKey = stockWatch ? 'scheduledTasksTemplateStockWatchTitle'
+    : mode === 'create' ? 'scheduledTasksFormCreate' : 'scheduledTasksFormUpdate';
 
   return (
     <>
@@ -1624,12 +1647,10 @@ const TaskForm: React.FC<TaskFormProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-xl font-semibold text-foreground">
-                {mode === 'create'
-                  ? i18nService.t('scheduledTasksFormCreate')
-                  : i18nService.t('scheduledTasksFormUpdate')}
+                {i18nService.t(titleKey)}
               </h2>
               <p className="mt-1 text-sm text-secondary">
-                {i18nService.t('scheduledTasksFormSubtitle')}
+                {i18nService.t(stockWatch ? 'scheduledTasksStockWatchSubtitle' : 'scheduledTasksFormSubtitle')}
               </p>
             </div>
             {mode === 'create' && (
@@ -1657,19 +1678,35 @@ const TaskForm: React.FC<TaskFormProps> = ({
               value={form.name}
               onChange={event => updateForm({ name: event.target.value })}
               className={inputClass}
-              placeholder={i18nService.t('scheduledTasksFormNamePlaceholder')}
+              placeholder={i18nService.t(stockWatch ? 'scheduledTasksTemplateStockWatchTitle' : 'scheduledTasksFormNamePlaceholder')}
             />
             {errors.name && <p className={errorClass}>{errors.name}</p>}
           </div>
 
-          {/* Schedule */}
-          <div>
-            {renderScheduleRow()}
-            {errors.schedule && <p className={errorClass}>{errors.schedule}</p>}
-          </div>
+          {stockWatch ? (
+            <StockWatchFields
+              draft={stockWatch}
+              errors={errors}
+              onChange={draft => {
+                updateForm({
+                  stockWatch: draft,
+                  name: form.name === stockWatchTitle(stockWatch.symbol) ? stockWatchTitle(draft.symbol) : form.name,
+                });
+                if (errors.symbol || errors.changePercent) {
+                  const { symbol: _symbol, changePercent: _change, ...other } = errors;
+                  setErrors({ ...other, ...validateStockWatch(draft) });
+                }
+              }}
+            />
+          ) : (
+            <div>
+              {renderScheduleRow()}
+              {errors.schedule && <p className={errorClass}>{errors.schedule}</p>}
+            </div>
+          )}
 
           {/* Prompt / payload */}
-          <div>
+          {!stockWatch && <div>
             <div className={`flex items-end justify-between ${isSystemEventTask ? 'mb-1' : ''}`}>
               <label className={labelClass} style={{ marginBottom: 0 }}>
                 {i18nService.t('scheduledTasksFormPayloadTextAgent')}<span className="text-red-500 dark:text-red-400 ml-0.5">*</span>
@@ -1727,7 +1764,7 @@ const TaskForm: React.FC<TaskFormProps> = ({
               </p>
             )}
             {errors.payloadText && <p className={errorClass}>{errors.payloadText}</p>}
-          </div>
+          </div>}
 
           {/* Notification */}
           {renderNotifyRow()}
@@ -1809,6 +1846,12 @@ const TaskForm: React.FC<TaskFormProps> = ({
             mode,
             closeReason: 'new_blank',
           });
+          if (form.stockWatch) {
+            setForm(createScheduledTaskFormState(undefined, fallbackModelRef));
+            setAppliedTemplate(null);
+            setErrors({});
+            setSubmitError(null);
+          }
           setShowTemplatePicker(false);
         }}
         onSelect={handleApplyTemplate}

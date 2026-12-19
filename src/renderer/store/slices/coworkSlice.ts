@@ -303,7 +303,11 @@ const resolveRailMessageOffset = (
   if (state.currentSession?.id !== sessionId) {
     return fallbackOffset;
   }
-  const messageIndex = state.currentSession.messages.findIndex(item => item.id === message.id);
+  const messages = state.currentSession.messages;
+  const lastMessageIndex = messages.length - 1;
+  const messageIndex = messages[lastMessageIndex]?.id === message.id
+    ? lastMessageIndex
+    : messages.findIndex(item => item.id === message.id);
   return messageIndex >= 0
     ? state.currentSession.messagesOffset + messageIndex
     : fallbackOffset;
@@ -318,7 +322,10 @@ const upsertRailIndexItem = (
   const existingItems = state.messageRailIndexBySessionId[sessionId];
   if (!existingItems) return;
 
-  const existingIndex = existingItems.findIndex(item => item.messageId === message.id);
+  const lastExistingIndex = existingItems.length - 1;
+  const existingIndex = existingItems[lastExistingIndex]?.messageId === message.id
+    ? lastExistingIndex
+    : existingItems.findIndex(item => item.messageId === message.id);
   const existingItem = existingIndex >= 0 ? existingItems[existingIndex] : null;
   const fallbackOffset = existingItem?.messageOffset
     ?? fallbackMessageOffset
@@ -1278,7 +1285,11 @@ const coworkSlice = createSlice({
       const { sessionId, messageId, content, metadata } = action.payload;
 
       if (state.currentSession?.id === sessionId) {
-        const message = state.currentSession.messages.find(item => item.id === messageId)
+        const messages = state.currentSession.messages;
+        const lastMessage = messages[messages.length - 1];
+        const message = (lastMessage?.id === messageId
+          ? lastMessage
+          : messages.find(item => item.id === messageId))
           ?? state.detachedTailMessagesBySessionId[sessionId]?.find(item => item.id === messageId);
         if (message) {
           message.content = content;
@@ -1312,11 +1323,14 @@ const coworkSlice = createSlice({
       const retainedDetails = retainMediaStatusUpdate(state, sessionId, toolCallId, details);
 
       if (state.currentSession?.id === sessionId) {
-        const message = state.currentSession.messages.find(item => (
-          isMediaStatusToolUseMessage(item, toolCallId, retainedDetails)
-        )) ?? state.detachedTailMessagesBySessionId[sessionId]?.find(item => (
-          isMediaStatusToolUseMessage(item, toolCallId, retainedDetails)
-        ));
+        const messages = state.currentSession.messages;
+        const lastMessage = messages[messages.length - 1];
+        const message = (lastMessage && isMediaStatusToolUseMessage(lastMessage, toolCallId, retainedDetails)
+          ? lastMessage
+          : messages.find(item => isMediaStatusToolUseMessage(item, toolCallId, retainedDetails)))
+          ?? state.detachedTailMessagesBySessionId[sessionId]?.find(item => (
+            isMediaStatusToolUseMessage(item, toolCallId, retainedDetails)
+          ));
         if (message) {
           mergeMediaStatusDetailsIntoMessage(message, retainedDetails);
         }

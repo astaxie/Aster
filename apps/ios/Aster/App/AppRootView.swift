@@ -49,6 +49,7 @@ struct AppRootView: View {
     @State private var dailyCheckInStore: DailyCheckInStore?
     @State private var dailyCheckInOwner: String?
     @StateObject private var launchAdCoordinator: ColdLaunchAdCoordinator
+    @State private var showsFirstRunWelcome: Bool
     @State private var isShowingProfile = false
     @State private var isShowingCreditUsage = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -91,12 +92,14 @@ struct AppRootView: View {
         remoteDevicesViewModel: RemoteDevicesViewModel? = nil,
         remoteSessionsViewModel: RemoteSessionsViewModel? = nil,
         coldLaunchAdProvider: ColdLaunchAdProviding = ColdLaunchAdRegistry.shared.provider,
-        isColdLaunchAdEligible: Bool = true
+        isColdLaunchAdEligible: Bool = true,
+        showFirstRunWelcome: Bool = false
     ) {
         self.languageStore = languageStore
         _homeViewModel = StateObject(wrappedValue: homeViewModel)
         _profileViewModel = StateObject(wrappedValue: profileViewModel)
         self.loginClient = loginClient
+        _showsFirstRunWelcome = State(initialValue: showFirstRunWelcome && !loginClient.isLoggedIn)
         _dailyCheckInStore = State(initialValue: loginClient.currentUser.map { DailyCheckInStore(user: $0) })
         _dailyCheckInOwner = State(initialValue: loginClient.currentUser.map { RemoteAuthService.ownerKey(for: $0) })
         _launchAdCoordinator = StateObject(wrappedValue: ColdLaunchAdCoordinator(
@@ -185,7 +188,10 @@ struct AppRootView: View {
 
     private var rootContentStack: some View {
         ZStack {
-            if loginClient.requiresMandatoryLogin {
+            if showsFirstRunWelcome {
+                FirstRunWelcomeView(loginClient: loginClient) { showsFirstRunWelcome = false }
+                    .id(languageStore.locale.identifier)
+            } else if loginClient.requiresMandatoryLogin {
                 MandatoryLoginRootHostView(loginClient: loginClient)
                     .id(languageStore.locale.identifier)
                     .ignoresSafeArea()
@@ -470,6 +476,7 @@ struct AppRootView: View {
             DiagnosticLog.record("account_state logged_in=\(user != nil)")
             os_log("Renderer observed login state; logged_in=%{public}@", log: AppLog.renderer, type: .info, user == nil ? "false" : "true")
             if let user = user {
+                showsFirstRunWelcome = false
                 remoteRealtime.stop()
                 os_log("Remote bootstrap requested after login state update", log: AppLog.renderer, type: .info)
                 remoteCoordinator.synchronize(for: user)
@@ -2125,7 +2132,8 @@ struct InstallationConsentRootView: View {
             if accepted {
                 AppRootView(
                     languageStore: languageStore,
-                    isColdLaunchAdEligible: launchedWithConsent
+                    isColdLaunchAdEligible: launchedWithConsent,
+                    showFirstRunWelcome: !launchedWithConsent
                 )
             } else {
                 consentScreen
@@ -2263,6 +2271,129 @@ struct InstallationConsentRootView: View {
     }
 }
 
+
+private struct FirstRunWelcomeView: View {
+    @ObservedObject var loginClient: LoginClient
+    let continueToApp: () -> Void
+    @Environment(\.asterDuoEnabled) private var duo
+    @Environment(\.sizeCategory) private var sizeCategory
+
+    var body: some View {
+        GeometryReader { geometry in
+            let region = AsterDuoLayout.focusedRegion(in: geometry, enabled: duo)
+            let largeText = sizeCategory.isAccessibilityCategory
+            let compact = region.height < 680 || region.width < 360 || largeText
+            let scrollActions = largeText || region.height < 420
+            VStack(spacing: compact ? 12 : 24) {
+                GeometryReader { available in
+                    ScrollView {
+                        VStack(spacing: compact ? 16 : 32) {
+                            HStack(spacing: 12) {
+                                Image("LaunchLogo")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: compact ? 40 : 48, height: compact ? 40 : 48)
+                                    .shadow(color: AsterTheme.Colors.recommendationViolet.opacity(0.16), radius: 12)
+                                    .accessibilityHidden(true)
+                                Text(L10n.text("consent.welcome"))
+                                    .asterFont(compact ? .sectionTitle : .pageTitle)
+                                    .foregroundColor(AsterTheme.Colors.titleText)
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                            benefits(compact: compact, showArtwork: !largeText && region.width >= 320)
+                            if scrollActions { actions }
+                        }
+                        .padding(.vertical, compact ? 4 : 8)
+                        .frame(maxWidth: .infinity, minHeight: available.size.height)
+                    }
+                }
+                if !scrollActions { actions }
+            }
+            .frame(maxWidth: 360)
+            .padding(.horizontal, compact ? 16 : 24)
+            .padding(.vertical, compact ? 8 : 24)
+            .frame(width: region.width, height: region.height)
+            .position(x: region.midX, y: region.midY)
+        }
+        .background(
+            LinearGradient(colors: [AsterTheme.Colors.recommendationBlue.opacity(0.10), .clear],
+                           startPoint: .top, endPoint: .center)
+                .background(AsterTheme.Colors.surface)
+                .ignoresSafeArea()
+        )
+        .accessibilityIdentifier("app.firstRunWelcome")
+    }
+
+    private func benefits(compact: Bool, showArtwork: Bool) -> some View {
+        func row(_ image: String, _ title: String, _ detail: String) -> some View {
+            HStack(spacing: compact ? 10 : 16) {
+                if showArtwork {
+                    Image(image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: compact ? 56 : 76, height: compact ? 48 : 64)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).asterFont(.navigationTitle).foregroundColor(AsterTheme.Colors.titleText)
+                    Text(detail).asterFont(.secondaryBody).foregroundColor(AsterTheme.Colors.secondaryText)
+                        .lineSpacing(compact ? 0 : 2)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityElement(children: .combine)
+        }
+
+        return VStack(spacing: compact ? 10 : 20) {
+            row("WelcomeSplash", L10n.text("login.welcome.performance.title"), L10n.text("login.welcome.performance.detail"))
+            row("WelcomeHost", L10n.text("login.welcome.skills.title"), L10n.text("login.welcome.skills.detail"))
+            row("WelcomeSocial", L10n.text("login.welcome.assistant.title"), L10n.text("login.welcome.assistant.detail"))
+            row("WelcomeCafe", L10n.text("login.welcome.devices.title"), L10n.text("login.welcome.devices.detail"))
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 6) {
+            if let message = loginClient.errorMessage {
+                Text(message)
+                    .asterFont(.secondaryBody)
+                    .foregroundColor(AsterTheme.Colors.shareError)
+                    .multilineTextAlignment(.center)
+                    .onAppear { UIAccessibility.post(notification: .announcement, argument: message) }
+            }
+            Button {
+                if loginClient.requiresMandatoryLogin {
+                    continueToApp()
+                } else {
+                    loginClient.checkAndLogin { _ in }
+                }
+            } label: {
+                Text(loginClient.isLoginInProgress ? L10n.source("登录中...") : L10n.text("drawer.logged_out.action"))
+                    .asterFont(.buttonLabel)
+                    .foregroundColor(AsterTheme.Colors.primaryActionText)
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(AsterTheme.Colors.primaryActionSurface, in: Capsule())
+            }
+            .accessibilityIdentifier("welcome.signIn")
+            if !loginClient.requiresMandatoryLogin {
+                Button(action: continueToApp) {
+                    Text(L10n.text("login.welcome.guest"))
+                        .asterFont(.secondaryBody)
+                        .foregroundColor(AsterTheme.Colors.secondaryText)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("welcome.guest")
+            }
+        }
+        .buttonStyle(ConsentButtonStyle())
+        .fixedSize(horizontal: false, vertical: true)
+        .disabled(loginClient.isLoginInProgress)
+    }
+}
 
 private struct MandatoryLoginRootHostView: View {
     @ObservedObject var loginClient: LoginClient

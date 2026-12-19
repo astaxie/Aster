@@ -5,6 +5,7 @@ import {
   EllipsisHorizontalIcon,
   GlobeAltIcon,
   MagnifyingGlassCircleIcon,
+  MegaphoneIcon,
   PhotoIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
@@ -63,6 +64,12 @@ interface PrimaryCardMeta {
 }
 
 const PRIMARY_CARDS: Record<HomeShowcasePrimaryEntryId, PrimaryCardMeta> = {
+  [HomeShowcaseCategoryId.Marketing]: {
+    id: HomeShowcaseCategoryId.Marketing,
+    titleKey: 'homeCategoryMarketing',
+    icon: MegaphoneIcon,
+    iconAccent: 'text-rose-500 dark:text-rose-400',
+  },
   [HomeShowcaseCategoryId.DataAnalysis]: {
     id: HomeShowcaseCategoryId.DataAnalysis,
     titleKey: 'homeCategoryDataAnalysis',
@@ -97,6 +104,7 @@ const PRIMARY_CARDS: Record<HomeShowcasePrimaryEntryId, PrimaryCardMeta> = {
 
 const EXPLORE_TAB_LABEL_KEYS: Record<HomeShowcaseExploreTabId, string> = {
   [HOME_SHOWCASE_EXPLORE_RECOMMENDED_ID]: 'homeExploreRecommended',
+  [HomeShowcaseCategoryId.Marketing]: 'homeExploreMarketingTab',
   [HomeShowcaseCategoryId.Pptx]: 'homeExplorePptTab',
   [HomeShowcaseCategoryId.DocWriting]: 'homeExploreDocTab',
   [HomeShowcaseCategoryId.DataAnalysis]: 'homeExploreDataTab',
@@ -106,6 +114,7 @@ const EXPLORE_TAB_LABEL_KEYS: Record<HomeShowcaseExploreTabId, string> = {
 };
 
 const CATEGORY_TITLE_KEYS: Record<HomeShowcaseCategoryId, string> = {
+  [HomeShowcaseCategoryId.Marketing]: 'homeCategoryMarketing',
   [HomeShowcaseCategoryId.DataAnalysis]: 'homeCategoryDataAnalysis',
   [HomeShowcaseCategoryId.DeepResearch]: 'homeCategoryDeepResearch',
   [HomeShowcaseCategoryId.Website]: 'homeCategoryWebsite',
@@ -400,7 +409,7 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
         <div className="[container-type:inline-size] w-full">
           <div
             data-skin-quick-actions="true"
-            className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 [@container_(max-width:559px)]:!grid-cols-3 [@container_(max-width:399px)]:!grid-cols-2"
+            className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 [@container_(max-width:559px)]:!grid-cols-3 [@container_(max-width:399px)]:!grid-cols-2"
           >
             {HOME_SHOWCASE_PRIMARY_ORDER.map((entryId) => {
               const meta = PRIMARY_CARDS[entryId];
@@ -423,7 +432,7 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
         </div>
       )}
 
-      {/* Direct primary category visual cover gallery (Data Analysis / Deep Research / Website) */}
+      {/* Direct primary category visual cover gallery */}
       {activeDirectBuiltinCategory && (
         <section
           data-home-showcase-gallery={activeDirectBuiltinCategory}
@@ -625,6 +634,7 @@ const HomeShowcaseHub: React.FC<HomeShowcaseHubProps> = ({
             <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border/70 px-6 py-2.5 scrollbar-hidden">
               {([
                 'all',
+                HomeShowcaseCategoryId.Marketing,
                 HomeShowcaseCategoryId.Pptx,
                 HomeShowcaseCategoryId.DocWriting,
                 HomeShowcaseCategoryId.DataAnalysis,

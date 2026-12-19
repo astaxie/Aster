@@ -375,7 +375,7 @@ dependencies = [
 
 [[package]]
 name = "aster"
-version = "2026.12.18"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "async-channel",

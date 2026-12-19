@@ -53,7 +53,7 @@ export class WeixinReportDelivery {
       run = page.find(entry => entry.id === runId && entry.taskId === taskId);
       if (run || page.length < 200) break;
     }
-    if (!run || !hasResendableReport(run)) {
+    if (!run || !hasResendableReport(run, task.payload)) {
       throw new Error(WeixinDeliveryError.ReportUnavailable);
     }
     const message = run.summary!.trim();

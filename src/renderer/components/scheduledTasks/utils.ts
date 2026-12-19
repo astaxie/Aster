@@ -1,5 +1,6 @@
 import cronstrue from 'cronstrue/i18n';
 
+import { PayloadKind } from '../../../scheduledTask/constants';
 import type {
   Schedule,
   ScheduleCron,
@@ -8,6 +9,7 @@ import type {
   ScheduledTaskConversationOption,
   ScheduledTaskDelivery,
   ScheduledTaskPayload,
+  StockWatchPayload,
 } from '../../../scheduledTask/types';
 import { RetainedImPlatform } from '../../../shared/dshEngine/hostConstants';
 import { parseFeishuReplyRoute } from '../../../shared/im/feishuTopicRoute';
@@ -260,6 +262,12 @@ export function formatScheduleLabel(schedule: Schedule): string {
   return formatCronExpr(schedule);
 }
 
+export function formatTaskSchedule(task: ScheduledTask): string {
+  if (task.payload.kind !== PayloadKind.StockWatch) return formatScheduleLabel(task.schedule);
+  return i18nService.t(task.payload.news
+    ? 'scheduledTasksTemplateStockWatchSchedule' : 'scheduledTasksStockWatchPriceSchedule');
+}
+
 /**
  * Locale-aware date-time formatting.
  * Chinese → 24-hour clock; English → 12-hour clock with AM/PM.
@@ -357,7 +365,8 @@ export function formatNextRunRelative(nextRunAtMs: number | null): string | null
 }
 
 export function formatPayloadLabel(payload: ScheduledTaskPayload): string {
-  if (payload.kind === 'systemEvent') {
+  if (payload.kind === PayloadKind.StockWatch) return formatStockWatchSummary(payload);
+  if (payload.kind === PayloadKind.SystemEvent) {
     return `${i18nService.t('scheduledTasksFormPayloadKindSystemEvent')} · ${payload.text}`;
   }
   const timeoutLabel =
@@ -693,8 +702,17 @@ export function scheduleToPlanInfo(schedule: Schedule): PlanInfo {
   return cronPlan;
 }
 
+function formatStockWatchSummary(payload: StockWatchPayload): string {
+  const summary = tpl(i18nService.t('scheduledTasksStockWatchSummary'), {
+    symbol: payload.symbol,
+    percent: String(payload.changePercent),
+  });
+  return payload.news ? `${summary} · ${i18nService.t('scheduledTasksStockWatchNews')}` : summary;
+}
+
 export function getTaskPromptText(task: ScheduledTask): string {
-  return task.payload.kind === 'systemEvent' ? task.payload.text : task.payload.message;
+  if (task.payload.kind === PayloadKind.StockWatch) return formatStockWatchSummary(task.payload);
+  return task.payload.kind === PayloadKind.SystemEvent ? task.payload.text : task.payload.message;
 }
 
 /**

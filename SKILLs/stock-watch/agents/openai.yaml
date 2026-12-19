@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 盯盘台"
+  short_description: "跟踪沪深个股涨跌和新报道，提醒中附上行情时间与原文链接"
+  default_prompt: "请用 $stock-watch 帮我盯住 600519，当日涨跌达到 3% 或有相关新闻时提醒我。"

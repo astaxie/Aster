@@ -99,6 +99,28 @@ internal class AccountStore(context: Context) {
         return identity
     }
 
+    /**
+     * Restoring an account happens on the cold-start path. Avoid re-encrypting
+     * and committing the same identity on every launch when the auth SDK has
+     * not changed any profile fields.
+     */
+    fun saveIfChanged(previous: LoginUser, user: AuthIdentity): LoginUser {
+        val normalizedProviderId = user.providerUserId?.trim()?.takeIf(String::isNotEmpty)
+        val normalizedPhone = user.phone?.trim()?.takeIf(String::isNotEmpty)
+        val normalizedNickname = user.nickname?.trim()?.takeIf(String::isNotEmpty)
+        val normalizedAvatar = validatedAvatarUrl(user.avatarUrl)
+        if (previous.accountId == user.accountId &&
+            previous.providerUserId == normalizedProviderId &&
+            previous.phone == normalizedPhone &&
+            previous.nickname == normalizedNickname &&
+            previous.avatarUrl == normalizedAvatar &&
+            previous.browserOrigin == user.browserOrigin
+        ) {
+            return previous
+        }
+        return save(user)
+    }
+
     fun updateProfileNickname(user: LoginUser, nickname: String?): LoginUser {
         val normalized = nickname?.trim()?.takeIf(String::isNotEmpty)
         check(prefs.edit().putEncryptedOrRemove("profile_nickname", normalized).commit()) {

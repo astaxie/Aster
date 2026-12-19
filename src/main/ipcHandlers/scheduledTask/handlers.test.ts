@@ -22,6 +22,11 @@ import {
   TaskStatus,
   WakeMode,
 } from '../../../scheduledTask/constants';
+import { RetainedImPlatform } from '../../../shared/dshEngine/hostConstants';
+import { DEFAULT_IM_INSTANCE_ID } from '../../../shared/im/agentBinding';
+import { WeixinPlugin } from '../../../shared/im/weixin';
+import type { Platform } from '../../../shared/platform';
+import { IMStore } from '../../im/imStore';
 import { AsterScheduler } from '../../scheduledTask/asterScheduler';
 import {
   type CronJobServiceFacade,
@@ -477,6 +482,39 @@ describe('registerScheduledTaskHandlers', () => {
       agentId: 'agent-feishu-bot-1',
     });
     expect(cronJobService.runJob).toHaveBeenCalledWith('job-1');
+  });
+
+  test('lists native Weixin DMs for a saved default account without mixing bot or session scopes', async () => {
+    const db = new Database(':memory:');
+    try {
+      const store = new IMStore(db);
+      const platform = RetainedImPlatform.Weixin;
+      const otherBot = 'work-bot';
+      store.createSessionMapping('Home@im.wechat', platform, 'home');
+      store.createSessionMapping('hidden@im.wechat', platform, 'hidden');
+      store.createSessionMapping('work@im.wechat', `${platform}:${otherBot}` as Platform, 'work');
+      store.createSessionMapping('legacy-bot:direct:old@im.wechat', platform, 'old');
+      const { deps, listSessionMappings } = makeDeps();
+      listSessionMappings.mockImplementation((name, accountId?: string) =>
+        store.listSessionMappings(name as Platform, accountId).map(row => ({ ...row, lastActiveAt: String(row.lastActiveAt) })),
+      );
+      deps.canViewSession = id => id !== 'hidden';
+      deps.canUseImInstance = (_platform, id) => id === DEFAULT_IM_INSTANCE_ID || id === otherBot;
+      registerScheduledTaskHandlers(deps);
+      const list = registeredHandlers.get(ScheduledTaskIpc.ListChannelConversations)!;
+      expect(await list(null, WeixinPlugin.Id, DEFAULT_IM_INSTANCE_ID, DEFAULT_IM_INSTANCE_ID)).toMatchObject({
+        success: true,
+        conversations: [{ conversationId: 'Home@im.wechat', coworkSessionId: 'home' }],
+      });
+      expect(await list(null, WeixinPlugin.Id, otherBot)).toMatchObject({
+        success: true,
+        conversations: [{ conversationId: 'work@im.wechat', coworkSessionId: 'work' }],
+      });
+      deps.canUseImInstance = () => false;
+      expect(await list(null, WeixinPlugin.Id, DEFAULT_IM_INSTANCE_ID)).toEqual({ success: true, conversations: [] });
+    } finally {
+      db.close();
+    }
   });
 
   test('lists each Feishu topic once with its native thread, saved anchor and case intact', async () => {

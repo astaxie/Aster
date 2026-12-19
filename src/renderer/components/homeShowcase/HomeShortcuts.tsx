@@ -18,6 +18,7 @@ import { ShowcaseCardThumbnail } from './ShowcasePreviewCard';
 
 const examples = getAllBuiltinShowcaseExamples();
 const picks = [
+  { id: 'marketing-local-shop-video', title: 'homeCategoryMarketing', detail: 'homeCategoryMarketingSub' },
   { id: 'data-store-sales', title: 'coworkHomeSales', detail: 'coworkHomeSalesDetail' },
   { id: 'research-industry-landscape', title: 'coworkHomeResearch', detail: 'coworkHomeResearchDetail' },
   { id: 'doc-meeting-minutes', title: 'coworkHomeMinutes', detail: 'coworkHomeMinutesDetail' },
@@ -25,7 +26,9 @@ const picks = [
 ].map(pick => ({ ...pick, example: examples.find(example => example.id === pick.id) }));
 
 const templates = SCHEDULED_TASK_TEMPLATES.filter(template =>
-  template.id === ScheduledTaskTemplateId.TechBriefing || template.id === ScheduledTaskTemplateId.WeeklyReport,
+  template.id === ScheduledTaskTemplateId.StockWatch
+  || template.id === ScheduledTaskTemplateId.TechBriefing
+  || template.id === ScheduledTaskTemplateId.WeeklyReport,
 );
 const linkClass = 'inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-secondary hover:bg-surface-raised hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary';
 const taskClass = 'flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-primary';
@@ -67,7 +70,7 @@ function ScheduledShortcuts({ onOpen }: { onOpen: () => void }) {
           <ArrowRightIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-secondary" />
         </button>
       ) : (
-        <div className="grid grid-cols-2 gap-3 [@container_(max-width:459px)]:grid-cols-1">
+        <div className="grid grid-cols-3 gap-3 [@container_(max-width:659px)]:grid-cols-1">
           {templates.map(template => {
             const Icon = templateIconComponents[template.icon];
             return (
@@ -114,7 +117,7 @@ export default function HomeShortcuts({ onExample, onExplore, onShowScheduledTas
             )}
           </div>
         </div>
-        <div className="grid grid-cols-4 gap-3 [@container_(max-width:599px)]:grid-cols-2">
+        <div className="grid grid-cols-5 gap-3 [@container_(max-width:799px)]:grid-cols-4 [@container_(max-width:599px)]:grid-cols-2">
           {picks.map(({ id, title, detail, example }) => example && (
             <button
               key={id}

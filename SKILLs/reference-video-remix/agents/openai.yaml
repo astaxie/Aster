@@ -1,0 +1,3 @@
+interface:
+  display_name: "参考视频创意改编"
+  short_description: "从参考片生成原创故事、分镜和视频提示词"

@@ -40,6 +40,16 @@ import webLocalShop from '../../assets/home-showcase/web-local-shop.jpg';
 import webProductLaunch from '../../assets/home-showcase/web-product-launch.jpg';
 
 export const SHOWCASE_COVER_IMAGES: Record<string, string> = {
+  // Marketing & Growth reuses the existing editorial covers until dedicated campaign art lands.
+  'marketing-overseas-lead-radar': researchIndustryLandscape,
+  'marketing-competitor-intelligence': researchCompanyInterview,
+  'marketing-content-pack': docArticleWriter,
+  'marketing-brand-shortfilm-remix': webProductLaunch,
+  'marketing-reference-video-remix': webInteractiveExplainer,
+  'marketing-local-shop-video': webLocalShop,
+  'marketing-opc-video-sales': webProductLaunch,
+  'marketing-video-remix-batch': webAnnualGallery,
+
   // Data Analysis (8)
   'data-personal-bill': dataPersonalBill,
   'data-store-sales': dataStoreSales,

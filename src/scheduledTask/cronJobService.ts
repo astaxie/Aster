@@ -313,6 +313,9 @@ function toGatewaySchedule(schedule: Schedule): GatewaySchedule {
 }
 
 function toGatewayPayload(payload: ScheduledTaskPayload): GatewayPayload {
+  if (payload.kind === PayloadKind.StockWatch) {
+    throw new Error('Stock watches require the local Aster scheduler');
+  }
   if (payload.kind === PayloadKind.SystemEvent) {
     return {
       kind: PayloadKind.SystemEvent,

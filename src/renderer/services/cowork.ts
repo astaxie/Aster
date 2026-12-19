@@ -315,13 +315,17 @@ class CoworkService {
     options?: { markRunning?: boolean },
   ): void {
     const { sessionId, messageId, content, metadata } = update;
-    const session = store.getState().cowork.sessions.find(s => s.id === sessionId);
+    const coworkState = store.getState().cowork;
+    const sessionStatus = coworkState.currentSession?.id === sessionId
+      ? coworkState.currentSession.status
+      : coworkState.sessions.find(s => s.id === sessionId)?.status;
     if (
       options?.markRunning !== false
       && this.isLiveStreamingMessageUpdate(metadata)
-      && session?.status !== 'completed'
+      && sessionStatus !== CoworkSessionStatusValue.Running
+      && sessionStatus !== CoworkSessionStatusValue.Completed
     ) {
-      store.dispatch(updateSessionStatus({ sessionId, status: 'running' }));
+      store.dispatch(updateSessionStatus({ sessionId, status: CoworkSessionStatusValue.Running }));
       this.queuedFollowUpCoordinator.handleSessionRunning(sessionId);
     }
     if (metadata?.isFinal === true && typeof metadata.model === 'string' && metadata.model.trim()) {
@@ -485,7 +489,7 @@ class CoworkService {
       // A new user turn means this session is actively running again
       // (especially important for IM-triggered turns that do not call continueSession from renderer).
       if (message.type === 'user' || message.type === 'assistant' || message.type === 'tool_use' || message.type === 'tool_result') {
-        store.dispatch(updateSessionStatus({ sessionId, status: 'running' }));
+        store.dispatch(updateSessionStatus({ sessionId, status: CoworkSessionStatusValue.Running }));
         this.queuedFollowUpCoordinator.handleSessionRunning(sessionId);
       }
       if (beforeMessageId) {
@@ -518,9 +522,16 @@ class CoworkService {
     this.streamListenerCleanups.push(messageUpdateCleanup);
 
     const mediaStatusPollCleanup = cowork.onMediaStatusPollUpdate?.(({ sessionId, toolCallId, details }) => {
-      const session = store.getState().cowork.sessions.find(s => s.id === sessionId);
-      if (details.protocolVersion !== MediaProtocol.Durable && session?.status !== 'completed') {
-        store.dispatch(updateSessionStatus({ sessionId, status: 'running' }));
+      const coworkState = store.getState().cowork;
+      const sessionStatus = coworkState.currentSession?.id === sessionId
+        ? coworkState.currentSession.status
+        : coworkState.sessions.find(s => s.id === sessionId)?.status;
+      if (
+        details.protocolVersion !== MediaProtocol.Durable
+        && sessionStatus !== CoworkSessionStatusValue.Running
+        && sessionStatus !== CoworkSessionStatusValue.Completed
+      ) {
+        store.dispatch(updateSessionStatus({ sessionId, status: CoworkSessionStatusValue.Running }));
         this.queuedFollowUpCoordinator.handleSessionRunning(sessionId);
       }
       store.dispatch(updateToolUseMediaStatus({ sessionId, toolCallId, details }));

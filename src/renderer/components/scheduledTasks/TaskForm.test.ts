@@ -1,10 +1,17 @@
-import { describe, expect, test } from 'vitest';
+import { STOCK_WATCH_SCHEDULE } from '@shared/stockWatch/constants';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { assert, describe, expect, test } from 'vitest';
 
 import { DeliveryMode, PayloadKind, ScheduleKind, SessionTarget, WakeMode } from '../../../scheduledTask/constants';
 import type { ScheduledTask, ScheduledTaskChannelOption } from '../../../scheduledTask/types';
 import { i18nService } from '../../services/i18n';
-import { getScheduleAnalyticsParams } from './analytics';
+import { getPayloadAnalyticsParams, getScheduleAnalyticsParams } from './analytics';
+import { StockWatchQuote } from './StockWatch';
+import { stockWatchTitle, validateStockWatch } from './stockWatchForm';
 import {
+  applyScheduledTaskTemplate,
+  buildTaskPayload,
   createScheduledTaskFormState,
   resolveSubmittedSchedule,
   serializeScheduleFormState,
@@ -19,6 +26,8 @@ import {
   formatChannelOptionLabel,
   formatConversationOptionLabel,
   formatDeliveryLabel,
+  formatTaskSchedule,
+  getTaskPromptText,
   pickDefaultConversation,
   scheduleToPlanInfo,
 } from './utils';
@@ -154,17 +163,93 @@ describe('createScheduledTaskFormState', () => {
       item => item.id === ScheduledTaskTemplateId.TechBriefing,
     );
 
-    expect(template).toBeDefined();
+    assert(template?.id === ScheduledTaskTemplateId.TechBriefing);
 
     const form = createScheduledTaskFormState(undefined, fallbackModelRef, template);
 
-    expect(form.name).toBe(i18nService.t(template!.titleKey));
-    expect(form.payloadText).toBe(i18nService.t(template!.promptKey));
+    expect(form.name).toBe(i18nService.t(template.titleKey));
+    expect(form.payloadText).toBe(i18nService.t(template.promptKey));
     expect(form.planType).toBe(ScheduledTaskTemplatePlanType.Weekly);
     expect(form.hour).toBe(8);
     expect(form.minute).toBe(30);
     expect(form.weekdays).toEqual([1, 2, 3, 4, 5]);
     expect(form.modelId).toBe(fallbackModelRef);
+  });
+});
+
+describe('stock watch template', () => {
+  const stockTemplate = SCHEDULED_TASK_TEMPLATES.find(item => item.id === ScheduledTaskTemplateId.StockWatch);
+
+  test('defaults to local alerts and serializes an A-share code without losing its leading zeros', () => {
+    const form = createScheduledTaskFormState(undefined, fallbackModelRef, stockTemplate);
+    expect(form.stockWatch).toEqual({ symbol: '', changePercent: '3', news: true });
+    expect(form.modelId).toBe('');
+    expect(form.payloadText).toBe('');
+    expect(form.notifyChannel).toBe(DeliveryMode.None);
+    expect(resolveSubmittedSchedule(form)).toEqual(STOCK_WATCH_SCHEDULE);
+
+    const stockWatch = { symbol: '000001', changePercent: '2.75', news: false };
+    expect(stockWatchTitle(stockWatch.symbol)).toContain('000001');
+    expect(validateStockWatch(stockWatch)).toEqual({});
+    const payload = buildTaskPayload({ ...form, stockWatch }, false);
+    expect(payload).toEqual({ kind: PayloadKind.StockWatch, symbol: '000001', changePercent: 2.75, news: false });
+    expect(getPayloadAnalyticsParams(payload)).toEqual({
+      payloadKind: PayloadKind.StockWatch, payloadTextLength: 0, hasPrompt: false,
+    });
+  });
+
+  test('retains the watch and its chat target on edit and displays the effective schedule', () => {
+    const task = makeTask({
+      name: 'Custom alert',
+      payload: { kind: PayloadKind.StockWatch, symbol: '600519', changePercent: 0.01, news: false },
+      schedule: STOCK_WATCH_SCHEDULE,
+      delivery: { mode: DeliveryMode.Announce, channel: 'feishu', to: 'chat', accountId: 'account' },
+    });
+    const form = createScheduledTaskFormState(task, fallbackModelRef);
+    expect(form).toMatchObject({
+      name: task.name, modelId: '', payloadText: '', cronExpr: '',
+      stockWatch: { symbol: '600519', changePercent: '0.01', news: false },
+      notifyChannel: 'feishu', notifyTo: 'chat', notifyAccountId: 'account',
+    });
+    expect(buildTaskPayload(form, false)).toEqual(task.payload);
+    expect(resolveSubmittedSchedule(form, task)).toEqual(STOCK_WATCH_SCHEDULE);
+    expect(formatTaskSchedule(task)).toBe(i18nService.t('scheduledTasksStockWatchPriceSchedule'));
+    expect(getTaskPromptText(task)).toContain('600519');
+    expect(getTaskPromptText(task)).toContain('0.01%');
+    expect(getTaskPromptText(task)).not.toContain(i18nService.t('scheduledTasksStockWatchNews'));
+  });
+
+  test('switching back to a prompt template restores the model and regular schedule', () => {
+    const watch = createScheduledTaskFormState(undefined, fallbackModelRef, stockTemplate);
+    const template = SCHEDULED_TASK_TEMPLATES.find(item => item.id === ScheduledTaskTemplateId.TechBriefing);
+    assert(template?.id === ScheduledTaskTemplateId.TechBriefing);
+    const form = applyScheduledTaskTemplate(watch, template, fallbackModelRef);
+    expect(form.stockWatch).toBeUndefined();
+    expect(resolveSubmittedSchedule(form)).toEqual({ kind: ScheduleKind.Cron, expr: '30 8 * * 1,2,3,4,5' });
+    expect(buildTaskPayload(form, false)).toEqual({
+      kind: PayloadKind.AgentTurn, message: i18nService.t(template.promptKey), model: fallbackModelRef,
+    });
+  });
+
+  test('identifies the Shanghai timestamp on an older quote and shows the move from previous close', () => {
+    const html = renderToStaticMarkup(createElement(StockWatchQuote, {
+      quote: { name: 'Example', previousClose: 100, price: 103.5, timestamp: Date.parse('2025-09-01T06:40:05Z') },
+    }));
+    expect(html).toContain('2025');
+    expect(html).toContain('14:40:05');
+    expect(html).toContain('¥103.50');
+    expect(html).toContain('+3.50%');
+    expect(html).toContain('¥100.00');
+  });
+
+  test.each(['', '0', '-2', '1.001', '10.000', '100.01', '1e1', '0x12'])('rejects invalid thresholds (%s)', changePercent => {
+    const errors = validateStockWatch({ symbol: '600519', changePercent, news: false });
+    expect(errors.changePercent).toBe(i18nService.t('scheduledTasksStockWatchChangeInvalid'));
+  });
+
+  test.each(['', '100', 'AAPL', '123456', '6005190'])('rejects unsupported codes (%s)', symbol => {
+    const errors = validateStockWatch({ symbol, changePercent: '100', news: true });
+    expect(errors).toEqual({ symbol: i18nService.t('scheduledTasksStockWatchSymbolInvalid') });
   });
 });
 

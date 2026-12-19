@@ -76,6 +76,10 @@ function pdfJsStaticAssetsPlugin(): Plugin {
 
 export default defineConfig(({ command }) => {
   const productionMinify = command === 'build' ? 'esbuild' : false;
+  // Source maps are useful for an explicit diagnostic build, but shipping them
+  // with every desktop build adds more than 100 MB to the renderer assets and
+  // makes the host scan and retain many extra files during startup.
+  const sourceMapEnabled = process.env.ASTER_UI_SOURCEMAP === 'true';
   return {
   define: {
     // KaTeX ESM bundle references this compile-time constant.
@@ -110,7 +114,7 @@ export default defineConfig(({ command }) => {
     target: rendererTarget,
     outDir: 'dist',
     emptyOutDir: true,
-    sourcemap: true,
+    sourcemap: sourceMapEnabled,
     minify: productionMinify,
     rollupOptions: {
       // library-thumbnail.html is built by vite.thumbnail.config.ts so the

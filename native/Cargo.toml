@@ -1,7 +1,7 @@
 [package]
 name = "aster"
 license = "Apache-2.0"
-version = "2026.12.18"
+version = "1.0.0"
 edition = "2024"
 publish = false
 
@@ -42,3 +42,8 @@ incremental = false
 
 [profile.release]
 strip = true
+# Keep the shipped host small and let LLVM inline across crate boundaries.
+# The host is launched for every desktop session, so the reduced instruction
+# count and relocation work are worth the longer release build.
+lto = "thin"
+codegen-units = 1

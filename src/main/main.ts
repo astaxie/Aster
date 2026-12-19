@@ -2453,6 +2453,7 @@ const getDshBootstrap = (): DshBootstrap => {
     const storeInstance = getCoworkStore();
     dshBootstrap = new DshBootstrap({
       resolvePopoScheduleGroup: (sessionId, group) => imInboundHandler?.resolvePopoScheduleGroup(sessionId, group),
+      resolveStockWatchChat: sessionId => imInboundHandler?.resolveStockWatchChat(sessionId),
       toolProviders: [
         createFeishuHistoryToolProvider(
           sessionId => imInboundHandler?.getFeishuHistory(sessionId),
@@ -3474,7 +3475,7 @@ const syncOpenClawConfig = async (options: {
         disabledIds,
         skillsDir: getSkillManager().getSkillsRoot(),
         bundledDir: getSkillManager().getBundledSkillsRoot(),
-        bundledIds: [...getSkillManager().listBuiltInSkillIds()],
+        bundledIds: [...getSkillManager().listBuiltInSkillIds()].filter(id => !disabledIds.includes(id)),
         modelHiddenIds: getSkillManager().hasEnabledEmailAccount() ? [] : [CoreSkillId.Email],
       },
       memoryEnabled: getCoworkStore().getConfig().memoryEnabled !== false,

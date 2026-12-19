@@ -5,12 +5,14 @@ import {
   ChartBarIcon,
   CodeBracketSquareIcon,
   NewspaperIcon,
+  PresentationChartLineIcon,
 } from '@heroicons/react/24/outline';
 import type React from 'react';
 
 import type { PlanType } from './utils';
 
 export const ScheduledTaskTemplateId = {
+  StockWatch: 'stock_watch',
   TechBriefing: 'tech_briefing',
   WorkdayWrap: 'workday_wrap',
   MeetingPrep: 'meeting_prep',
@@ -22,6 +24,7 @@ export type ScheduledTaskTemplateId =
   typeof ScheduledTaskTemplateId[keyof typeof ScheduledTaskTemplateId];
 
 export const ScheduledTaskTemplateIcon = {
+  ChartLine: 'chart_line',
   Newspaper: 'newspaper',
   Briefcase: 'briefcase',
   Calendar: 'calendar',
@@ -36,6 +39,7 @@ export const templateIconComponents: Record<
   ScheduledTaskTemplateIcon,
   React.ElementType<{ className?: string }>
 > = {
+  [ScheduledTaskTemplateIcon.ChartLine]: PresentationChartLineIcon,
   [ScheduledTaskTemplateIcon.Newspaper]: NewspaperIcon,
   [ScheduledTaskTemplateIcon.Briefcase]: BriefcaseIcon,
   [ScheduledTaskTemplateIcon.Calendar]: CalendarDaysIcon,
@@ -58,17 +62,28 @@ interface ScheduledTaskTemplateSchedule {
   monthDay?: number;
 }
 
-export interface ScheduledTaskTemplate {
-  id: ScheduledTaskTemplateId;
+export type ScheduledTaskTemplate = {
   icon: ScheduledTaskTemplateIcon;
   titleKey: string;
   descriptionKey: string;
   scheduleLabelKey: string;
-  promptKey: string;
-  schedule: ScheduledTaskTemplateSchedule;
-}
+} & (
+  | { id: typeof ScheduledTaskTemplateId.StockWatch }
+  | {
+    id: Exclude<ScheduledTaskTemplateId, typeof ScheduledTaskTemplateId.StockWatch>;
+    promptKey: string;
+    schedule: ScheduledTaskTemplateSchedule;
+  }
+);
 
 export const SCHEDULED_TASK_TEMPLATES: readonly ScheduledTaskTemplate[] = [
+  {
+    id: ScheduledTaskTemplateId.StockWatch,
+    icon: ScheduledTaskTemplateIcon.ChartLine,
+    titleKey: 'scheduledTasksTemplateStockWatchTitle',
+    descriptionKey: 'scheduledTasksTemplateStockWatchDesc',
+    scheduleLabelKey: 'scheduledTasksTemplateStockWatchSchedule',
+  },
   {
     id: ScheduledTaskTemplateId.TechBriefing,
     icon: ScheduledTaskTemplateIcon.Newspaper,

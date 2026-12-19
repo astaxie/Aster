@@ -134,6 +134,9 @@ export function getScheduleAnalyticsParams(schedule: Schedule): AnalyticsParams 
 }
 
 export function getPayloadAnalyticsParams(payload: ScheduledTaskPayload): AnalyticsParams {
+  if (payload.kind === PayloadKind.StockWatch) {
+    return { payloadKind: payload.kind, payloadTextLength: 0, hasPrompt: false };
+  }
   const payloadText =
     payload.kind === PayloadKind.SystemEvent ? payload.text : payload.message;
   const text = typeof payloadText === 'string' ? payloadText : '';
@@ -148,7 +151,7 @@ export function getTaskAnalyticsParams(
   task: ScheduledTask,
   availableModels: Model[] = [],
 ): AnalyticsParams {
-  const taskModelRef = task.payload.kind === 'agentTurn' ? task.payload.model : undefined;
+  const taskModelRef = task.payload.kind === PayloadKind.AgentTurn ? task.payload.model : undefined;
   return {
     enabled: task.enabled,
     taskStatus: task.state.runningAtMs ? 'running' : 'idle',

@@ -12,6 +12,15 @@
 
 "login.title" = "手机号登录";
 "login.headline" = "欢迎登录 Aster";
+"login.welcome.performance.title" = "极致性能，轻量运行";
+"login.welcome.performance.detail" = "电脑端启动快，少占 CPU 和内存，多任务并行更流畅。";
+"login.welcome.skills.title" = "精选技能";
+"login.welcome.skills.detail" = "用自己的素材剪出 15 秒广告，再配一张数字人海报。";
+"login.welcome.assistant.title" = "7×24 小时助手";
+"login.welcome.assistant.detail" = "让电脑每天追踪竞品，每周汇总公众号和 X 的表现。";
+"login.welcome.devices.title" = "手机与电脑互通";
+"login.welcome.devices.detail" = "用同一 Pro 账号连接在线电脑，在手机上派任务、查进度、做审批。";
+"login.welcome.guest" = "以访客身份继续";
 "login.phone.placeholder" = "请输入手机号";
 "login.code.placeholder" = "请输入验证码";
 "login.code.send" = "获取验证码";
